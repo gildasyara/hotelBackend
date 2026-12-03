@@ -17,55 +17,105 @@ de celles des autres, et peuvent être sauvegardées ou restaurées sans toucher
 
 ### Prérequis
 
-- PHP ≥ 8.3 avec les extensions `pdo_mysql`, `mbstring`, `openssl`, `intl`, `zip`, `gd`, `sodium`, `fileinfo`
-- Composer 2
-- Node.js ≥ 20 et npm
-- Angular CLI (`npm install -g @angular/cli`)
-- MySQL 8 : l'utilisateur MySQL doit avoir le droit **CREATE DATABASE**
-  (une base est créée à chaque inscription d'hôtel)
-- Git
+| Outil | Version | Vérifier avec |
+|---|---|---|
+| PHP | ≥ 8.3 | `php -v` |
+| Composer | 2.x | `composer --version` |
+| Node.js | 20.19+, 22.12+ ou 24+ | `node -v` |
+| MySQL | 8.x, démarré | `mysql --version` |
+| Git | — | `git --version` |
 
-### Backend
+**Extensions PHP** à activer dans `php.ini` (retirer le `;` devant la ligne) :
+
+- `pdo_mysql`, `mbstring`, `openssl` : **obligatoires**. `composer install` refuse de s'exécuter sans elles.
+- `intl`, `zip`, `gd`, `sodium`, `fileinfo` : recommandées. L'installateur signale celles qui manquent.
+
+**Utilisateur MySQL** : il doit avoir le droit **CREATE**, car une base est créée à chaque
+inscription d'hôtel. En développement, `root` convient.
+
+### Backend : une seule commande
 
 ```bash
 cd backend
-composer install
-cp .env.example .env            # puis renseigner DB_USERNAME / DB_PASSWORD
-php artisan key:generate
+composer setup
 ```
 
-Créer la base centrale (une seule fois) :
+`composer setup` installe les dépendances, puis lance l'installateur
+`php artisan gestionhotel:installer`, qui :
 
-```sql
-CREATE DATABASE gestionhotel_central CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
+1. vérifie PHP et ses extensions ;
+2. crée `.env` à partir de `.env.example` et génère la clé de l'application ;
+3. teste la connexion à MySQL. **S'il manque les identifiants, il les demande** et les
+   enregistre dans `.env` ;
+4. crée la base centrale `gestionhotel_central` si elle n'existe pas ;
+5. lance les migrations centrales et enregistre les formules d'abonnement ;
+6. met à jour les bases des hôtels déjà inscrits.
 
-Puis lancer les migrations centrales et le seeder des formules :
+Ensuite :
 
 ```bash
-php artisan migrate --seed
 php artisan serve               # http://localhost:8000
 ```
 
 > Le fichier `.env` contient les identifiants MySQL : il n'est **jamais** versionné.
 > Seul `.env.example` (sans mot de passe) est dans Git.
 
+Si les questions interactives ne s'affichent pas (certains terminaux Windows), renseignez
+`DB_USERNAME` et `DB_PASSWORD` dans `backend/.env`, puis lancez directement
+`php artisan gestionhotel:installer`.
+
 ### Frontend
 
 ```bash
 cd frontend
-npm install
-ng serve                        # http://localhost:4200
+npm ci                          # installe exactement les versions de package-lock.json
+npm start                       # http://localhost:4200
 ```
 
-La page d'accueil appelle `GET /api/ping` et indique si l'API répond (test du CORS).
+La page d'accueil appelle `GET /api/ping` et affiche « API connectée » si le backend répond.
+
+### Après chaque `git pull`
+
+```bash
+cd backend
+composer install
+php artisan gestionhotel:installer   # applique les nouvelles migrations (centrale + tous les hôtels)
+cd ../frontend
+npm ci
+```
+
+L'installateur peut être relancé autant de fois que nécessaire : il ne supprime jamais rien.
 
 ### Tests
 
 ```bash
 cd backend  && php artisan test
-cd frontend && ng test --watch=false
+cd frontend && npm test -- --watch=false
 ```
+
+Les tests backend vérifient notamment que **toutes les migrations** (centrales et hôtel)
+s'exécutent et s'annulent sans erreur, et que les noms de tables sont en minuscules.
+Lancez-les avant chaque commit qui touche une migration.
+
+### En cas de problème
+
+| Message | Cause, puis solution |
+|---|---|
+| `requires ext-pdo_mysql` (composer) | Extension désactivée : l'activer dans `php.ini` |
+| `Access denied for user` | Mauvais identifiants : relancer l'installateur, ou corriger `backend/.env` |
+| `Connection refused` / `No connection could be made` | MySQL n'est pas démarré : lancer le service `MySQL80` (Windows) |
+| `Impossible de creer la base` | L'utilisateur MySQL n'a pas le droit CREATE |
+| `Unsupported engine` (npm) | Version de Node.js trop ancienne |
+
+### Règles pour l'équipe : migrations
+
+- **Ne jamais modifier une migration déjà poussée sur `develop`.** Créez une nouvelle migration
+  qui modifie la table. Les collègues, et les bases des hôtels déjà créées, ne rejoueraient pas
+  une migration modifiée.
+- Une table **centrale** va dans `database/migrations/`. Une table **d'hôtel** va dans
+  `database/migrations/hotel/`.
+- Créer une migration d'hôtel :
+  `php artisan make:migration create_xxx_table --path=database/migrations/hotel`
 
 ---
 
