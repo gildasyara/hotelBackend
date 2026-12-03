@@ -1,0 +1,29 @@
+# --- Secrets : jamais versionnes ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Dependances ---
+node_modules/
+vendor/
+
+# --- Builds et caches ---
+dist/
+.angular/
+.phpunit.result.cache
+.phpunit.cache/
+
+# --- Sauvegardes de bases (module M8) ---
+*.sql
+*.sql.gz
+backups/
+
+# --- Systeme / editeurs ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.swp
+*.log

@@ -1,0 +1,12 @@
+<section class="accueil">
+  <h1>Gestion Hôtel</h1>
+  <p>Socle technique (M0)</p>
+
+  @if (etatApi(); as etat) {
+    <p class="ok">API connectée : {{ etat.application }} ({{ etat.statut }})</p>
+  } @else if (erreur()) {
+    <p class="ko">{{ erreur() }}</p>
+  } @else {
+    <p>Connexion à l'API…</p>
+  }
+</section>
