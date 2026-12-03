@@ -1,31 +1,22 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
 
-import { ApiService } from '../../core/services/api.service';
-
-interface EtatApi {
-  application: string;
-  statut: string;
-}
+import { RoleUtilisateur } from '../../core/models/enums';
+import { AuthentificationService } from '../../core/services/authentification.service';
 
 /**
- * Page d'accueil provisoire (M0) : vérifie que l'API Laravel répond
- * et que le CORS est correctement configuré.
+ * Page d'accueil de l'utilisateur connecté (provisoire : remplacée par le tableau de bord en M6).
  */
 @Component({
   selector: 'app-accueil',
+  imports: [RouterLink, MatButtonModule, MatCardModule, MatIconModule],
   templateUrl: './accueil.html',
   styleUrl: './accueil.scss',
 })
-export class Accueil implements OnInit {
-  private readonly api = inject(ApiService);
-
-  protected readonly etatApi = signal<EtatApi | null>(null);
-  protected readonly erreur = signal<string | null>(null);
-
-  ngOnInit(): void {
-    this.api.get<EtatApi>('ping').subscribe({
-      next: (reponse) => this.etatApi.set(reponse),
-      error: () => this.erreur.set("L'API ne répond pas (backend lancé ? CORS ?)"),
-    });
-  }
+export class Accueil {
+  protected readonly authentification = inject(AuthentificationService);
+  protected readonly estGerant = () => this.authentification.aLeRole(RoleUtilisateur.GERANT);
 }

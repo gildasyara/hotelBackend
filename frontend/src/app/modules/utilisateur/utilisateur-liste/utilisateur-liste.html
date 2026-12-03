@@ -1,0 +1,67 @@
+<header class="entete-page">
+  <div>
+    <h1>Utilisateurs</h1>
+    <p>Les comptes de votre équipe. Un compte désactivé ne peut plus se connecter.</p>
+  </div>
+  <button mat-flat-button (click)="ajouter()">
+    <mat-icon>person_add</mat-icon>
+    Ajouter
+  </button>
+</header>
+
+<div class="tableau">
+  @if (chargement()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <table mat-table [dataSource]="utilisateurs()">
+    <ng-container matColumnDef="nomPrenom">
+      <th mat-header-cell *matHeaderCellDef>Nom et prénom</th>
+      <td mat-cell *matCellDef="let utilisateur">
+        {{ utilisateur.nomPrenom }}
+        @if (estMoiMeme(utilisateur)) {
+          <span class="moi">(vous)</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="login">
+      <th mat-header-cell *matHeaderCellDef>Identifiant</th>
+      <td mat-cell *matCellDef="let utilisateur">{{ utilisateur.login }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="role">
+      <th mat-header-cell *matHeaderCellDef>Rôle</th>
+      <td mat-cell *matCellDef="let utilisateur">{{ utilisateur.roleLibelle }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actif">
+      <th mat-header-cell *matHeaderCellDef>État</th>
+      <td mat-cell *matCellDef="let utilisateur">
+        <mat-chip-set>
+          <mat-chip [class.inactif]="!utilisateur.actif" disableRipple>
+            {{ utilisateur.actif ? 'Actif' : 'Désactivé' }}
+          </mat-chip>
+        </mat-chip-set>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let utilisateur" class="actions">
+        <button mat-icon-button (click)="modifier(utilisateur)" matTooltip="Modifier" aria-label="Modifier">
+          <mat-icon>edit</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="colonnes"></tr>
+    <tr mat-row *matRowDef="let utilisateur; columns: colonnes" [class.ligne-inactive]="!utilisateur.actif"></tr>
+
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell vide" [attr.colspan]="colonnes.length">
+        {{ chargement() ? 'Chargement…' : 'Aucun utilisateur.' }}
+      </td>
+    </tr>
+  </table>
+</div>

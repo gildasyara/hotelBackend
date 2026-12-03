@@ -1,0 +1,58 @@
+<main class="page-authentification">
+  <mat-card class="carte" appearance="outlined">
+    @if (envoiEnCours()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <mat-card-header>
+      <mat-icon mat-card-avatar class="logo">hotel</mat-icon>
+      <mat-card-title>Gestion Hôtel</mat-card-title>
+      <mat-card-subtitle>Connectez-vous à votre espace</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="formulaire" (ngSubmit)="connecter()" novalidate>
+        @if (messageGeneral()) {
+          <p class="message-erreur" role="alert">{{ messageGeneral() }}</p>
+        }
+
+        <mat-form-field appearance="outline">
+          <mat-label>Identifiant</mat-label>
+          <mat-icon matPrefix>person</mat-icon>
+          <input matInput formControlName="login" autocomplete="username" autocapitalize="none" />
+          <mat-error>{{ messageErreur(formulaire.controls.login) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Mot de passe</mat-label>
+          <mat-icon matPrefix>lock</mat-icon>
+          <input
+            matInput
+            formControlName="motDePasse"
+            [type]="motDePasseVisible() ? 'text' : 'password'"
+            autocomplete="current-password"
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="motDePasseVisible.set(!motDePasseVisible())"
+            [attr.aria-label]="motDePasseVisible() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+          >
+            <mat-icon>{{ motDePasseVisible() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error>{{ messageErreur(formulaire.controls.motDePasse) }}</mat-error>
+        </mat-form-field>
+
+        <button mat-flat-button type="submit" class="bouton-principal" [disabled]="envoiEnCours()">
+          Se connecter
+        </button>
+      </form>
+    </mat-card-content>
+
+    <mat-card-actions class="pied">
+      <span>Nouvel hôtel ?</span>
+      <a mat-button routerLink="/inscription">Créer mon espace</a>
+    </mat-card-actions>
+  </mat-card>
+</main>

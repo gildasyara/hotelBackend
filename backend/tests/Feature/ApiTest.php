@@ -21,4 +21,17 @@ class ApiTest extends TestCase
     {
         $this->getJson('/api/moi')->assertUnauthorized();
     }
+
+    public function test_les_erreurs_http_sont_en_francais_et_sans_trace_meme_en_mode_debogage(): void
+    {
+        config(['app.debug' => true]);
+
+        $this->getJson('/api/adresse-inexistante')
+            ->assertNotFound()
+            ->assertExactJson(['message' => 'Élément introuvable.']);
+
+        $this->deleteJson('/api/ping')
+            ->assertMethodNotAllowed()
+            ->assertExactJson(['message' => 'Cette action n\'est pas possible à cette adresse.']);
+    }
 }

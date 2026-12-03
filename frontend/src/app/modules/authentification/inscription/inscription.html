@@ -1,0 +1,94 @@
+<main class="page-authentification">
+  <mat-card class="carte large" appearance="outlined">
+    @if (envoiEnCours()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <mat-card-header>
+      <mat-icon mat-card-avatar class="logo">add_business</mat-icon>
+      <mat-card-title>Créer l'espace de votre hôtel</mat-card-title>
+      <mat-card-subtitle>Quelques informations suffisent pour démarrer</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="formulaire" (ngSubmit)="inscrire()" novalidate>
+        @if (messageGeneral()) {
+          <p class="message-erreur" role="alert">{{ messageGeneral() }}</p>
+        }
+
+        <ng-container formGroupName="hotel">
+          <h3>Votre hôtel</h3>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Nom de l'hôtel</mat-label>
+            <input matInput formControlName="designation" autocomplete="organization" />
+            <mat-error>{{ messageErreur(formulaire.controls.hotel.controls.designation) }}</mat-error>
+          </mat-form-field>
+
+          <div class="ligne">
+            <mat-form-field appearance="outline">
+              <mat-label>Téléphone</mat-label>
+              <input matInput formControlName="telephone" type="tel" autocomplete="tel" />
+              <mat-error>{{ messageErreur(formulaire.controls.hotel.controls.telephone) }}</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>E-mail (facultatif)</mat-label>
+              <input matInput formControlName="email" type="email" autocomplete="email" />
+              <mat-error>{{ messageErreur(formulaire.controls.hotel.controls.email) }}</mat-error>
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Adresse (facultatif)</mat-label>
+            <input matInput formControlName="adresse" autocomplete="street-address" />
+            <mat-error>{{ messageErreur(formulaire.controls.hotel.controls.adresse) }}</mat-error>
+          </mat-form-field>
+        </ng-container>
+
+        <ng-container formGroupName="gerant">
+          <h3>Votre compte gérant</h3>
+
+          <div class="ligne">
+            <mat-form-field appearance="outline">
+              <mat-label>Nom et prénom</mat-label>
+              <input matInput formControlName="nomPrenom" autocomplete="name" />
+              <mat-error>{{ messageErreur(formulaire.controls.gerant.controls.nomPrenom) }}</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Identifiant de connexion</mat-label>
+              <input matInput formControlName="login" autocomplete="username" autocapitalize="none" />
+              <mat-hint>Ex. : awa.traore</mat-hint>
+              <mat-error>{{ messageErreur(formulaire.controls.gerant.controls.login) }}</mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="ligne">
+            <mat-form-field appearance="outline">
+              <mat-label>Mot de passe</mat-label>
+              <input matInput formControlName="motDePasse" type="password" autocomplete="new-password" />
+              <mat-hint>8 caractères minimum, avec lettres et chiffres</mat-hint>
+              <mat-error>{{ messageErreur(formulaire.controls.gerant.controls.motDePasse) }}</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Confirmation du mot de passe</mat-label>
+              <input matInput formControlName="confirmationMotDePasse" type="password" autocomplete="new-password" />
+              <mat-error>{{ messageErreur(formulaire.controls.gerant.controls.confirmationMotDePasse) }}</mat-error>
+            </mat-form-field>
+          </div>
+        </ng-container>
+
+        <button mat-flat-button type="submit" class="bouton-principal" [disabled]="envoiEnCours()">
+          {{ envoiEnCours() ? 'Création de votre espace…' : 'Créer mon espace' }}
+        </button>
+      </form>
+    </mat-card-content>
+
+    <mat-card-actions class="pied">
+      <span>Déjà inscrit ?</span>
+      <a mat-button routerLink="/connexion">Se connecter</a>
+    </mat-card-actions>
+  </mat-card>
+</main>

@@ -1,8 +1,12 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+|--------------------------------------------------------------------------
+| Taches planifiees (lancees par "php artisan schedule:run" toutes les minutes en production)
+|--------------------------------------------------------------------------
+*/
+
+// Supprime les jetons de connexion expires depuis plus de 24 h.
+Schedule::command('sanctum:prune-expired --hours=24')->daily();

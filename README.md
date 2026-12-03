@@ -72,7 +72,13 @@ npm ci                          # installe exactement les versions de package-lo
 npm start                       # http://localhost:4200
 ```
 
-La page d'accueil appelle `GET /api/ping` et affiche « API connectée » si le backend répond.
+Le backend (`php artisan serve`) doit tourner **en même temps**, dans un autre terminal.
+
+En développement, Angular appelle l'API sur sa propre adresse (`http://localhost:4200/api/...`), et
+`ng serve` transmet ces appels au backend `http://127.0.0.1:8000` (fichier `proxy.conf.json`).
+Cela évite deux problèmes : les blocages CORS, et le cas de Windows où `localhost` désigne
+l'adresse IPv6 `::1`, sur laquelle `php artisan serve` n'écoute pas. En production, l'API est
+servie sous `/api` sur le même domaine.
 
 ### Après chaque `git pull`
 
@@ -106,6 +112,8 @@ Lancez-les avant chaque commit qui touche une migration.
 | `Connection refused` / `No connection could be made` | MySQL n'est pas démarré : lancer le service `MySQL80` (Windows) |
 | `Impossible de creer la base` | L'utilisateur MySQL n'a pas le droit CREATE |
 | `Unsupported engine` (npm) | Version de Node.js trop ancienne |
+| « Le serveur est injoignable » dans l'application | Le backend n'est pas lancé (`php artisan serve` dans un terminal séparé), ou le frontend a été démarré autrement que par `npm start` / `ng serve`, qui utilisent le proxy `proxy.conf.json` |
+| `Vitest failed to find the runner` (tests Angular, Windows) | Le terminal est ouvert sur `d:\...` au lieu de `D:\...` : lancer les tests depuis le chemin avec la lettre du lecteur en **majuscule** (`cd D:\GestionHotel\frontend`) |
 
 ### Règles pour l'équipe : migrations
 
@@ -125,24 +133,89 @@ Lancez-les avant chaque commit qui touche une migration.
 GestionHotel/
 ├── backend/                     API Laravel
 │   ├── app/
+│   │   ├── Console/Commands/    gestionhotel:installer
 │   │   ├── Enums/               Enums PHP (EtatChambre, ModePaiement...)
-│   │   ├── Http/Middleware/     InitialiserHotel (bascule sur la base de l'hôtel)
+│   │   ├── Http/
+│   │   │   ├── Controllers/     Contrôleurs de l'API (un par ressource)
+│   │   │   ├── Middleware/      InitialiserHotel (bascule de base), VerifierRole (rôles)
+│   │   │   ├── Requests/        Validation des données reçues (FormRequest)
+│   │   │   └── Resources/       Forme des réponses JSON (champs exposés)
 │   │   ├── Models/
 │   │   │   ├── central/         Modèles de la base centrale
 │   │   │   └── hotel/           Modèles de la base de chaque hôtel
-│   │   └── Providers/           TenancyServiceProvider (création des bases)
+│   │   ├── Providers/           TenancyServiceProvider (création des bases)
+│   │   └── Services/            Logique métier (InscriptionService...)
+│   ├── lang/fr/                 Messages de validation en français
 │   ├── config/tenancy.php       Configuration multi-base
 │   ├── database/
 │   │   ├── migrations/          Migrations de la base CENTRALE
 │   │   ├── migrations/hotel/    Migrations des bases HÔTEL
 │   │   └── seeders/             FormuleSeeder (central), HotelSeeder (hôtel)
 │   └── routes/api.php           Routes de l'API
-└── frontend/                    Application Angular
+└── frontend/                    Application Angular (Angular Material)
     └── src/app/
-        ├── core/                Services uniques (API, jeton), intercepteurs, guards, modèles/enums
-        ├── shared/              Composants, pipes, directives réutilisables
-        └── modules/             Un dossier par module fonctionnel (accueil, clients, réservations...)
+        ├── core/
+        │   ├── guards/          connecteGuard, visiteurGuard, roleGuard
+        │   ├── interceptors/    jeton (Bearer) puis erreurs (401, 403, 500...)
+        │   ├── layout/          Mise en page : barre du haut + menu latéral (MENU)
+        │   ├── models/          Interfaces et enums TypeScript (miroir de l'API)
+        │   └── services/        ApiService, AuthentificationService, NotificationService
+        ├── shared/
+        │   └── formulaire/      Règles et messages d'erreur communs aux formulaires
+        └── modules/             Un dossier par module : authentification, accueil, utilisateur, compte...
 ```
+
+### Ajouter une page dans un module (frontend)
+
+1. Créer le composant dans `modules/<module>/`.
+2. Déclarer la route dans `app.routes.ts`, dans les `children` de la mise en page, avec
+   `canActivate: [roleGuard]` et `data: { roles: [...] }` si elle est réservée à certains rôles.
+3. Ajouter l'entrée du menu dans `MENU` (`core/layout/mise-en-page/mise-en-page.ts`).
+4. Utiliser les mêmes rôles que la route de l'API (`role:...` dans `routes/api.php`).
+
+### Authentification et rôles (module M1)
+
+#### API
+
+| Méthode et adresse | Accès | Rôle |
+|---|---|---|
+| `POST /api/inscription` | public (5 par heure et par IP) | Crée l'hôtel, sa base et le gérant ; renvoie un jeton |
+| `POST /api/connexion` | public (5 essais par minute) | `{ login, motDePasse }` → `{ jeton, expiration, utilisateur, hotel }` |
+| `POST /api/deconnexion` | connecté | Révoque le jeton courant |
+| `GET /api/moi` | connecté | Utilisateur et hôtel courants |
+| `PUT /api/moi/mot-de-passe` | connecté | Change son mot de passe et ferme ses autres sessions |
+| `GET/POST /api/utilisateurs` | gérant | Liste / crée les utilisateurs de **son** hôtel |
+| `GET/PUT /api/utilisateurs/{id}` | gérant | Consulte / modifie (rôle, activation, réinitialisation du mot de passe) |
+
+- **Jeton** : envoyé dans l'en-tête `Authorization: Bearer <jeton>`. Il est valable 12 h
+  (`SANCTUM_EXPIRATION_MINUTES`), et les jetons expirés sont purgés chaque jour (`routes/console.php`).
+- **Login** : unique sur toute la plateforme, enregistré en minuscules.
+- **Mot de passe** : 8 caractères minimum, avec au moins une lettre et un chiffre (`Password::defaults`).
+- **Erreurs** : toujours au format `{ "message": "...", "errors": { "champ": ["..."] } }`, en français.
+
+#### Règles de gestion des utilisateurs
+
+- Un gérant ne voit et ne modifie que les utilisateurs de son hôtel. Ceux d'un autre hôtel
+  sont traités comme inexistants (404).
+- Il n'y a **pas de suppression** : un utilisateur est désactivé, pour garder l'historique de ce
+  qu'il a enregistré.
+- Désactiver un compte ou réinitialiser son mot de passe **ferme ses sessions ouvertes**.
+- Un gérant ne peut ni se désactiver, ni changer son propre rôle, et l'hôtel garde toujours
+  **au moins un gérant actif**.
+
+#### Protéger une route par rôle
+
+```php
+// backend : routes/api.php
+Route::middleware(['auth:sanctum', 'hotel', 'role:GERANT,COMPTABLE'])->group(...);
+```
+
+```ts
+// frontend : app.routes.ts
+{ path: 'etats', canActivate: [roleGuard], data: { roles: [RoleUtilisateur.GERANT, RoleUtilisateur.COMPTABLE] }, ... }
+```
+
+La protection côté Angular ne sert qu'au confort d'affichage : **la sécurité est assurée par l'API**.
 
 ### Deux niveaux de base de données
 
@@ -156,14 +229,18 @@ Le préfixe se règle avec `TENANCY_DB_PREFIX` dans `.env`.
 
 ### Inscription d'un hôtel
 
-```php
-Societe::create([...]);
-```
-
-déclenche automatiquement, dans `TenancyServiceProvider` :
+`POST /api/inscription` appelle `App\Services\InscriptionService`. L'enregistrement de la
+`Societe` déclenche automatiquement, dans `TenancyServiceProvider` :
 
 1. la création de la base `gestionhotel_hotel_<idSociete>` ;
 2. l'exécution des migrations de `database/migrations/hotel`.
+
+Le service crée ensuite le compte du gérant. **Si une étape échoue, tout ce qui a été créé est
+supprimé**, y compris la base : aucun hôtel ne reste à moitié inscrit.
+
+Si le nom de base est déjà pris, par exemple par une ancienne base conservée après une remise à
+zéro de la base centrale, un suffixe est ajouté (`gestionhotel_hotel_1_2`). Une base existante
+n'est donc jamais réutilisée ni effacée.
 
 > **Supprimer une Société ne supprime PAS sa base**, par sécurité. La suppression d'une base
 > d'hôtel est irréversible : ce sera une action explicite, précédée d'une sauvegarde (module M8).
@@ -267,7 +344,7 @@ Remarques :
 | Module | Contenu | État |
 |---|---|---|
 | M0 | Socle technique | ✅ |
-| M1 | Inscription d'un hôtel, authentification, utilisateurs et rôles | |
+| M1 | Inscription d'un hôtel, authentification, utilisateurs et rôles | ✅ |
 | M2 | Paramétrage de l'hôtel (infos, catégories, chambres) | |
 | M3 | Clients | |
 | M4 | Réservations | |

@@ -1,0 +1,61 @@
+// Styles communs aux pages de connexion et d'inscription.
+
+.page-authentification {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  background: var(--mat-sys-surface-container-low);
+}
+
+.carte {
+  width: 100%;
+  max-width: 420px;
+  overflow: hidden;
+
+  &.large {
+    max-width: 640px;
+  }
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mat-sys-on-primary);
+  background: var(--mat-sys-primary);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 16px;
+}
+
+h3 {
+  margin: 16px 0 8px;
+  font: var(--mat-sys-title-small);
+  color: var(--mat-sys-primary);
+}
+
+.ligne {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 16px;
+}
+
+.bouton-principal {
+  margin-top: 8px;
+  height: 48px;
+}
+
+.pied {
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 16px;
+  color: var(--mat-sys-on-surface-variant);
+}
