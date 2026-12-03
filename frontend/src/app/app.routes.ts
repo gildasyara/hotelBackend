@@ -1,9 +1,53 @@
 import { Routes } from '@angular/router';
 
+import { connecteGuard, roleGuard, visiteurGuard } from './core/guards/authentification.guard';
+import { RoleUtilisateur } from './core/models/enums';
+
+/**
+ * Routes de l'application. Les pages sont chargées à la demande (loadComponent).
+ * Les rôles indiqués ici doivent correspondre à ceux de l'API (routes/api.php) et du menu.
+ */
 export const routes: Routes = [
+  // Visiteurs non connectés
+  {
+    path: 'connexion',
+    title: 'Connexion · Gestion Hôtel',
+    canActivate: [visiteurGuard],
+    loadComponent: () => import('./modules/authentification/connexion/connexion').then((m) => m.Connexion),
+  },
+  {
+    path: 'inscription',
+    title: 'Inscription · Gestion Hôtel',
+    canActivate: [visiteurGuard],
+    loadComponent: () => import('./modules/authentification/inscription/inscription').then((m) => m.Inscription),
+  },
+
+  // Utilisateurs connectés : pages affichées dans la mise en page (menu + barre du haut)
   {
     path: '',
-    loadComponent: () => import('./modules/accueil/accueil').then((m) => m.Accueil),
+    loadComponent: () => import('./core/layout/mise-en-page/mise-en-page').then((m) => m.MiseEnPage),
+    canActivate: [connecteGuard],
+    children: [
+      {
+        path: '',
+        title: 'Accueil · Gestion Hôtel',
+        loadComponent: () => import('./modules/accueil/accueil').then((m) => m.Accueil),
+      },
+      {
+        path: 'utilisateurs',
+        title: 'Utilisateurs · Gestion Hôtel',
+        canActivate: [roleGuard],
+        data: { roles: [RoleUtilisateur.GERANT] },
+        loadComponent: () =>
+          import('./modules/utilisateur/utilisateur-liste/utilisateur-liste').then((m) => m.UtilisateurListe),
+      },
+      {
+        path: 'compte',
+        title: 'Mon compte · Gestion Hôtel',
+        loadComponent: () => import('./modules/compte/compte').then((m) => m.Compte),
+      },
+    ],
   },
+
   { path: '**', redirectTo: '' },
 ];

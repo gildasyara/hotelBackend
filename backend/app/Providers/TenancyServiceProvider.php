@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Stancl\JobPipeline\JobPipeline;
+use Stancl\Tenancy\Contracts\TenantWithDatabase;
+use Stancl\Tenancy\DatabaseConfig;
 use Stancl\Tenancy\Events;
 use Stancl\Tenancy\Jobs;
 use Stancl\Tenancy\Listeners;
@@ -93,10 +95,33 @@ class TenancyServiceProvider extends ServiceProvider
 
     public function boot()
     {
+        $this->definirNomDesBases();
         $this->bootEvents();
         // Pas de routes/tenant.php : l'hotel est deduit de l'utilisateur connecte (routes/api.php).
 
         $this->makeTenancyMiddlewareHighestPriority();
+    }
+
+    /**
+     * Nom de la base d'un nouvel hotel : TENANCY_DB_PREFIX + idSociete (ex. gestionhotel_hotel_1).
+     *
+     * Si ce nom est deja pris (ancienne base conservee apres une remise a zero de la base centrale),
+     * un suffixe est ajoute (gestionhotel_hotel_1_2...) : on ne reutilise jamais une base existante,
+     * et une inscription qui echoue ne peut supprimer que la base qu'elle vient de creer.
+     */
+    protected function definirNomDesBases(): void
+    {
+        DatabaseConfig::generateDatabaseNamesUsing(function (TenantWithDatabase $societe): string {
+            $nomDeBase = config('tenancy.database.prefix').$societe->getTenantKey().config('tenancy.database.suffix');
+            $gestionnaire = $societe->database()->manager();
+
+            $nom = $nomDeBase;
+            for ($suffixe = 2; $gestionnaire->databaseExists($nom); $suffixe++) {
+                $nom = "{$nomDeBase}_{$suffixe}";
+            }
+
+            return $nom;
+        });
     }
 
     protected function bootEvents()

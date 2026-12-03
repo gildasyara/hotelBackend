@@ -1,0 +1,64 @@
+<h1>Mon compte</h1>
+
+<div class="grille">
+  @if (authentification.utilisateur(); as utilisateur) {
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Mes informations</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <dl>
+          <dt>Nom et prénom</dt>
+          <dd>{{ utilisateur.nomPrenom }}</dd>
+          <dt>Identifiant</dt>
+          <dd>{{ utilisateur.login }}</dd>
+          <dt>Rôle</dt>
+          <dd>{{ utilisateur.roleLibelle }}</dd>
+          <dt>Hôtel</dt>
+          <dd>{{ authentification.hotel()?.designation }}</dd>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Changer mon mot de passe</mat-card-title>
+      <mat-card-subtitle>Vos autres sessions ouvertes seront fermées.</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <form
+        [formGroup]="formulaire"
+        #directive="ngForm"
+        (ngSubmit)="changerMotDePasse(directive)"
+        novalidate
+        class="formulaire"
+      >
+        @if (messageGeneral()) {
+          <p class="message-erreur" role="alert">{{ messageGeneral() }}</p>
+        }
+
+        <mat-form-field appearance="outline">
+          <mat-label>Mot de passe actuel</mat-label>
+          <input matInput formControlName="motDePasseActuel" type="password" autocomplete="current-password" />
+          <mat-error>{{ messageErreur(formulaire.controls.motDePasseActuel) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Nouveau mot de passe</mat-label>
+          <input matInput formControlName="nouveauMotDePasse" type="password" autocomplete="new-password" />
+          <mat-hint>8 caractères minimum, avec lettres et chiffres</mat-hint>
+          <mat-error>{{ messageErreur(formulaire.controls.nouveauMotDePasse) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Confirmation</mat-label>
+          <input matInput formControlName="confirmationMotDePasse" type="password" autocomplete="new-password" />
+          <mat-error>{{ messageErreur(formulaire.controls.confirmationMotDePasse) }}</mat-error>
+        </mat-form-field>
+
+        <button mat-flat-button type="submit" [disabled]="envoiEnCours()">Enregistrer</button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -25,17 +25,17 @@ class InitialiserHotel
         $utilisateur = $request->user();
 
         if ($utilisateur === null) {
-            abort(Response::HTTP_UNAUTHORIZED, 'Utilisateur non authentifie.');
+            abort(Response::HTTP_UNAUTHORIZED, 'Vous n\'êtes pas connecté.');
         }
 
         if (! $utilisateur->actif) {
-            abort(Response::HTTP_FORBIDDEN, 'Ce compte utilisateur est desactive.');
+            abort(Response::HTTP_FORBIDDEN, 'Ce compte utilisateur est désactivé.');
         }
 
         $societe = $utilisateur->societe;
 
         if ($societe === null || ! $societe->estActive()) {
-            abort(Response::HTTP_FORBIDDEN, 'Cet hotel est suspendu. Contactez le support.');
+            abort(Response::HTTP_FORBIDDEN, 'Cet hôtel est suspendu. Contactez le support.');
         }
 
         tenancy()->initialize($societe);

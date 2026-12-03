@@ -1,0 +1,16 @@
+.champs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: min(440px, 80vw);
+
+  mat-slide-toggle {
+    margin: 8px 0;
+  }
+}
+
+.erreur-champ {
+  margin: -4px 0 8px;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-error);
+}

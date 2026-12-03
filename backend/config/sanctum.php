@@ -50,7 +50,7 @@ return [
     |
     */
 
-    'expiration' => null,
+    'expiration' => (int) env('SANCTUM_EXPIRATION_MINUTES', 720), // duree de vie d'un jeton : 12 h par defaut
 
     /*
     |--------------------------------------------------------------------------

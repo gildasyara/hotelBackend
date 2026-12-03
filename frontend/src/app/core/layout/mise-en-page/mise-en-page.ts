@@ -1,0 +1,73 @@
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatIconModule } from '@angular/material/icon';
+import { MatListModule } from '@angular/material/list';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { map } from 'rxjs';
+
+import { RoleUtilisateur } from '../../models/enums';
+import { AuthentificationService } from '../../services/authentification.service';
+
+interface EntreeMenu {
+  libelle: string;
+  icone: string;
+  lien: string;
+  /** Rôles autorisés ; absent = tous les utilisateurs connectés. */
+  roles?: RoleUtilisateur[];
+}
+
+/**
+ * Menu de l'application. Chaque module y ajoutera son entrée (M2 : chambres, M3 : clients...).
+ * Les rôles doivent correspondre à ceux des routes (app.routes.ts) et de l'API.
+ */
+const MENU: EntreeMenu[] = [
+  { libelle: 'Accueil', icone: 'home', lien: '/' },
+  { libelle: 'Utilisateurs', icone: 'group', lien: '/utilisateurs', roles: [RoleUtilisateur.GERANT] },
+  { libelle: 'Mon compte', icone: 'account_circle', lien: '/compte' },
+];
+
+/**
+ * Structure des pages de l'utilisateur connecté : barre du haut, menu latéral, contenu.
+ */
+@Component({
+  selector: 'app-mise-en-page',
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    MatButtonModule,
+    MatDividerModule,
+    MatIconModule,
+    MatListModule,
+    MatMenuModule,
+    MatSidenavModule,
+    MatToolbarModule,
+  ],
+  templateUrl: './mise-en-page.html',
+  styleUrl: './mise-en-page.scss',
+})
+export class MiseEnPage {
+  protected readonly authentification = inject(AuthentificationService);
+
+  /** Sur petit écran, le menu se superpose au contenu et se ferme après un clic. */
+  protected readonly ecranReduit = toSignal(
+    inject(BreakpointObserver)
+      .observe([Breakpoints.XSmall, Breakpoints.Small])
+      .pipe(map((resultat) => resultat.matches)),
+    { initialValue: false },
+  );
+
+  protected readonly entreesMenu = computed(() =>
+    MENU.filter((entree) => !entree.roles || this.authentification.aLeRole(...entree.roles)),
+  );
+
+  protected deconnecter(): void {
+    this.authentification.deconnecter();
+  }
+}

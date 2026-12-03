@@ -1,0 +1,67 @@
+<h2 mat-dialog-title>{{ estCreation ? 'Nouvel utilisateur' : 'Modifier ' + utilisateur?.nomPrenom }}</h2>
+
+<form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
+  <mat-dialog-content class="champs">
+    @if (messageGeneral()) {
+      <p class="message-erreur" role="alert">{{ messageGeneral() }}</p>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Nom et prénom</mat-label>
+      <input matInput formControlName="nomPrenom" cdkFocusInitial />
+      <mat-error>{{ messageErreur(formulaire.controls.nomPrenom) }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Identifiant de connexion</mat-label>
+      <input matInput formControlName="login" autocomplete="off" autocapitalize="none" />
+      <mat-error>{{ messageErreur(formulaire.controls.login) }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Rôle</mat-label>
+      <mat-select formControlName="role">
+        @for (role of roles; track role.valeur) {
+          <mat-option [value]="role.valeur">{{ role.libelle }}</mat-option>
+        }
+      </mat-select>
+      @if (estMoiMeme) {
+        <mat-hint>Vous ne pouvez pas modifier votre propre rôle.</mat-hint>
+      }
+      <mat-error>{{ messageErreur(formulaire.controls.role) }}</mat-error>
+    </mat-form-field>
+
+    <mat-slide-toggle formControlName="actif">Compte actif</mat-slide-toggle>
+    @if (formulaire.controls.actif.hasError('serveur')) {
+      <p class="erreur-champ">{{ messageErreur(formulaire.controls.actif) }}</p>
+    }
+
+    @if (!estCreation) {
+      <mat-slide-toggle [checked]="reinitialiserMotDePasse()" (change)="basculerReinitialisation($event.checked)">
+        Réinitialiser le mot de passe
+      </mat-slide-toggle>
+    }
+
+    @if (reinitialiserMotDePasse()) {
+      <mat-form-field appearance="outline">
+        <mat-label>{{ estCreation ? 'Mot de passe' : 'Nouveau mot de passe' }}</mat-label>
+        <input matInput formControlName="motDePasse" type="password" autocomplete="new-password" />
+        <mat-hint>8 caractères minimum, avec lettres et chiffres</mat-hint>
+        <mat-error>{{ messageErreur(formulaire.controls.motDePasse) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Confirmation</mat-label>
+        <input matInput formControlName="confirmationMotDePasse" type="password" autocomplete="new-password" />
+        <mat-error>{{ messageErreur(formulaire.controls.confirmationMotDePasse) }}</mat-error>
+      </mat-form-field>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Annuler</button>
+    <button mat-flat-button type="submit" [disabled]="envoiEnCours()">
+      {{ estCreation ? 'Créer' : 'Enregistrer' }}
+    </button>
+  </mat-dialog-actions>
+</form>

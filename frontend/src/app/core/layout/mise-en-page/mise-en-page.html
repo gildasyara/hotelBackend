@@ -1,0 +1,70 @@
+<mat-sidenav-container class="conteneur">
+  <mat-sidenav
+    #menuLateral
+    class="menu-lateral"
+    [mode]="ecranReduit() ? 'over' : 'side'"
+    [opened]="!ecranReduit()"
+  >
+    <div class="entete-menu">
+      <mat-icon>hotel</mat-icon>
+      <span class="nom-hotel">{{ authentification.hotel()?.designation }}</span>
+    </div>
+    <mat-divider />
+
+    <mat-nav-list>
+      @for (entree of entreesMenu(); track entree.lien) {
+        <a
+          mat-list-item
+          [routerLink]="entree.lien"
+          routerLinkActive
+          #lienActif="routerLinkActive"
+          [routerLinkActiveOptions]="{ exact: entree.lien === '/' }"
+          [activated]="lienActif.isActive"
+          (click)="ecranReduit() && menuLateral.close()"
+        >
+          <mat-icon matListItemIcon>{{ entree.icone }}</mat-icon>
+          <span matListItemTitle>{{ entree.libelle }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="contenu">
+    <mat-toolbar class="barre-haut">
+      @if (ecranReduit()) {
+        <button mat-icon-button (click)="menuLateral.toggle()" aria-label="Ouvrir le menu">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <span class="titre">Gestion Hôtel</span>
+      <span class="espace"></span>
+
+      @if (authentification.utilisateur(); as utilisateur) {
+        <button mat-button [matMenuTriggerFor]="menuUtilisateur" class="bouton-utilisateur">
+          <mat-icon>account_circle</mat-icon>
+          <span class="nom-utilisateur">{{ utilisateur.nomPrenom }}</span>
+        </button>
+
+        <mat-menu #menuUtilisateur="matMenu" xPosition="before">
+          <div class="info-utilisateur" mat-menu-item disabled>
+            <span>{{ utilisateur.nomPrenom }}</span>
+            <small>{{ utilisateur.roleLibelle }}</small>
+          </div>
+          <mat-divider />
+          <a mat-menu-item routerLink="/compte">
+            <mat-icon>manage_accounts</mat-icon>
+            <span>Mon compte</span>
+          </a>
+          <button mat-menu-item (click)="deconnecter()">
+            <mat-icon>logout</mat-icon>
+            <span>Se déconnecter</span>
+          </button>
+        </mat-menu>
+      }
+    </mat-toolbar>
+
+    <main class="page">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

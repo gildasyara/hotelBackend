@@ -1,14 +1,23 @@
-.accueil {
-  max-width: 40rem;
-  margin: 4rem auto;
-  font-family: system-ui, sans-serif;
-  text-align: center;
+.accueil h1 {
+  margin: 0;
+  font: var(--mat-sys-headline-medium);
 }
 
-.ok {
-  color: #1b7a3a;
+.sous-titre {
+  margin: 4px 0 24px;
+  color: var(--mat-sys-on-surface-variant);
 }
 
-.ko {
-  color: #b3261e;
+.cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+
+  mat-icon[mat-card-avatar] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--mat-sys-on-primary-container);
+    background: var(--mat-sys-primary-container);
+  }
 }
