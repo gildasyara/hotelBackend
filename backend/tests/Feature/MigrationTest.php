@@ -23,7 +23,7 @@ class MigrationTest extends TestCase
         'utilisateur' => 'idUtilisateur',
         'formule' => 'idFormule',
         'abonnement' => 'idAbonnement',
-        'paiementabonnement' => 'idPaiement',
+        'paiementabonnement' => 'idPaiementAbonnement',
     ];
 
     private const TABLES_HOTEL = [

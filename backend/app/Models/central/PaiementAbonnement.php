@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Paiement d'un abonnement.
  *
- * @property int $idPaiement
+ * @property int $idPaiementAbonnement
  * @property \Illuminate\Support\Carbon $datePaiement
  * @property string $montant
  * @property ModePaiement $modePaiement
@@ -18,7 +18,7 @@ class PaiementAbonnement extends ModeleCentral
 {
     protected $table = 'paiementabonnement';
 
-    protected $primaryKey = 'idPaiement';
+    protected $primaryKey = 'idPaiementAbonnement';
 
     protected $fillable = [
         'datePaiement',
