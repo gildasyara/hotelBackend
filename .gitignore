@@ -17,6 +17,8 @@ dist/
 
 # --- Sauvegardes de bases (module M8) ---
 *.sql
+# Exception : le script de creation des bases (a remettre au superviseur)
+!backend/database/sql/gestionhotel.sql
 *.sql.gz
 backups/
 

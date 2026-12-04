@@ -227,6 +227,13 @@ La protection côté Angular ne sert qu'au confort d'affichage : **la sécurité
 Le nom de la base d'un hôtel est stocké dans `societe.nomBase`.
 Le préfixe se règle avec `TENANCY_DB_PREFIX` dans `.env`.
 
+**Script SQL de référence :** [`backend/database/sql/gestionhotel.sql`](backend/database/sql/gestionhotel.sql)
+crée la base centrale et un exemple de base d'hôtel (`gestionhotel_hotel_exemple`). Chaque table est
+préfixée par le nom de sa base : on peut l'exécuter depuis MySQL Workbench, phpMyAdmin ou
+`mysql -u root -p < gestionhotel.sql` sans sélectionner de base. Il sert à consulter le modèle ;
+l'application, elle, crée ses bases avec `composer setup` et les migrations.
+Si une migration change, régénérez-le (structure seule, sans données) avec `mysqldump --no-data`.
+
 ### Inscription d'un hôtel
 
 `POST /api/inscription` appelle `App\Services\InscriptionService`. L'enregistrement de la
