@@ -384,7 +384,7 @@ Remarques :
 |---|---|---|
 | M0 | Socle technique | ✅ |
 | M1 | Inscription d'un hôtel, authentification, utilisateurs et rôles | ✅ |
-| M2 | Paramétrage de l'hôtel (infos, catégories, chambres) | |
+| M2 | Paramétrage de l'hôtel (infos, catégories, chambres) | ✅ |
 | M3 | Clients | |
 | M4 | Réservations | |
 | M5 | Occupations (check-in, check-out, facture, fiche de police) | |
