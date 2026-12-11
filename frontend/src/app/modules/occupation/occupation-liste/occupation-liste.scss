@@ -1,0 +1,49 @@
+// Styles communs (.entete-page, .tableau) : src/styles.scss.
+
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+  margin-bottom: 16px;
+
+  .recherche {
+    width: min(320px, 100%);
+  }
+}
+
+.numero {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.secondaire {
+  display: block;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.droite {
+  text-align: right;
+}
+
+.a-payer {
+  font-weight: 600;
+}
+
+.depasse {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font: var(--mat-sys-label-small);
+  color: #b71c1c;
+  background: #ffcdd2;
+}
+
+.cliquable {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-low);
+  }
+}

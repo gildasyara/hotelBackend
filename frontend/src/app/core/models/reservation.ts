@@ -31,6 +31,20 @@ export interface Reservation {
   dateCreation: string | null;
 }
 
+/**
+ * Le client de cette réservation peut-il être installé aujourd'hui ?
+ * Réservation en attente ou confirmée, arrivée prévue passée ou aujourd'hui, départ à venir.
+ */
+export function peutArriver(reservation: Reservation, aujourdHui = dateDuJour()): boolean {
+  return reservation.modifiable && reservation.dateArriveePrevue <= aujourdHui && aujourdHui < reservation.dateDepartPrevue;
+}
+
+/** Date du jour AAAA-MM-JJ en heure locale. */
+function dateDuJour(): string {
+  const maintenant = new Date();
+  return new Date(maintenant.getTime() - maintenant.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
+
 /** Libellés des statuts, identiques à StatutReservation::libelle() côté backend. */
 export const LIBELLES_STATUT_RESERVATION: Record<StatutReservation, string> = {
   [StatutReservation.EN_ATTENTE]: 'En attente',

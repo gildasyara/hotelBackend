@@ -58,6 +58,18 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./modules/reservation/reservation-planning/reservation-planning').then((m) => m.ReservationPlanning),
       },
+      // M5 : séjours
+      {
+        path: 'sejours',
+        title: 'Séjours · Gestion Hôtel',
+        loadComponent: () => import('./modules/occupation/occupation-liste/occupation-liste').then((m) => m.OccupationListe),
+      },
+      {
+        path: 'sejours/:idOccupation',
+        title: 'Séjour · Gestion Hôtel',
+        loadComponent: () =>
+          import('./modules/occupation/occupation-detail/occupation-detail').then((m) => m.OccupationDetail),
+      },
       {
         path: 'categories',
         title: 'Catégories de chambres · Gestion Hôtel',

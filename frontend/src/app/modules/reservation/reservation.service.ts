@@ -30,6 +30,8 @@ export interface RechercheReservation {
   /** Période (AAAA-MM-JJ) : réservations dont le séjour prévu la touche. */
   du?: string | null;
   au?: string | null;
+  /** Réservations dont le client peut arriver aujourd'hui. */
+  aArriver?: boolean;
   page?: number;
   parPage?: number;
 }
@@ -64,6 +66,9 @@ export class ReservationService {
     }
     if (parametres.au) {
       params = params.set('au', parametres.au);
+    }
+    if (parametres.aArriver) {
+      params = params.set('aArriver', 1);
     }
     if (parametres.page && parametres.page > 1) {
       params = params.set('page', parametres.page);

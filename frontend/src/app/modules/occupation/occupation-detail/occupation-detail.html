@@ -1,0 +1,163 @@
+<a mat-button routerLink="/sejours" class="retour">
+  <mat-icon>arrow_back</mat-icon>
+  Séjours
+</a>
+
+@if (chargement() && !occupation()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (introuvable()) {
+  <p class="vide">Ce séjour est introuvable.</p>
+}
+
+@if (occupation(); as o) {
+  <header class="entete-page">
+    <div>
+      <h1>
+        Séjour {{ o.numeroOccupation }}
+        <span class="statut" [class.en-cours]="o.enCours">{{ o.enCours ? 'En cours' : 'Terminé' }}</span>
+      </h1>
+      <p>
+        {{ o.client?.nomPrenom }} · chambre {{ o.chambre?.numeroChambre }}
+        @if (o.numeroReservation) {
+          · réservation {{ o.numeroReservation }}
+        }
+      </p>
+    </div>
+    <div class="boutons">
+      <button mat-stroked-button (click)="document(o, 'fiche-police')">
+        <mat-icon>badge</mat-icon>
+        Fiche de police
+      </button>
+      <button mat-stroked-button (click)="document(o, 'facture')">
+        <mat-icon>receipt_long</mat-icon>
+        {{ o.enCours ? 'Facture provisoire' : 'Facture' }}
+      </button>
+    </div>
+  </header>
+
+  @if (o.departDepasse) {
+    <p class="alerte" role="alert">
+      <mat-icon>warning</mat-icon>
+      Le départ était prévu le {{ o.dateDepartPrevue | date: 'dd/MM/yyyy' }} : prolongez le séjour ou enregistrez le départ.
+    </p>
+  }
+
+  <div class="cartes">
+    <mat-card appearance="outlined">
+      <mat-card-header><mat-card-title>Séjour</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <dl>
+          <dt>Arrivée</dt>
+          <dd>{{ o.dateArrivee | date: 'EEEE d MMMM y' }} à {{ o.heureArrivee }}</dd>
+          @if (o.enCours) {
+            <dt>Départ prévu</dt>
+            <dd>{{ o.dateDepartPrevue | date: 'EEEE d MMMM y' }}</dd>
+          } @else {
+            <dt>Départ</dt>
+            <dd>{{ o.dateDepart | date: 'EEEE d MMMM y' }} à {{ o.heureDepart }}</dd>
+          }
+          <dt>Durée</dt>
+          <dd>{{ o.nombreNuitees }} nuitée(s){{ o.enCours ? ' prévue(s)' : '' }} · {{ o.nombrePersonnes }} personne(s)</dd>
+          <dt>Venant de</dt>
+          <dd>{{ o.provenance || '—' }}</dd>
+          <dt>Allant à</dt>
+          <dd>{{ o.destination || '—' }}</dd>
+          <dt>Motif</dt>
+          <dd>{{ o.motif || '—' }}</dd>
+          <dt>Transport</dt>
+          <dd>
+            {{ o.moyenTransportLibelle || '—' }}
+            @if (o.immatriculation) {
+              · {{ o.immatriculation }}
+            }
+          </dd>
+        </dl>
+      </mat-card-content>
+      @if (peutModifier() && o.enCours) {
+        <mat-card-actions>
+          <button mat-button (click)="modifier(o)">
+            <mat-icon>edit_calendar</mat-icon>
+            Prolonger ou modifier
+          </button>
+        </mat-card-actions>
+      }
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-header><mat-card-title>Montants</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <dl>
+          <dt>Prix de la nuitée</dt>
+          <dd>{{ o.prixNuitee | number: '1.0-0' }} F</dd>
+          <dt>{{ o.enCours ? 'Montant prévu' : 'Montant facturé' }}</dt>
+          <dd>{{ o.montantTotal | number: '1.0-0' }} F</dd>
+          <dt>Versé</dt>
+          <dd>{{ o.montantVerse | number: '1.0-0' }} F</dd>
+          <dt>Reste à payer</dt>
+          <dd class="fort">{{ o.resteAPayer | number: '1.0-0' }} F</dd>
+        </dl>
+        @if (o.auDepart; as solde) {
+          <p class="au-depart">
+            S'il part aujourd'hui : {{ solde.nombreNuitees }} nuitée(s), {{ solde.montantTotal | number: '1.0-0' }} F ·
+            @if (solde.resteAPayer >= 0) {
+              solde {{ solde.resteAPayer | number: '1.0-0' }} F
+            } @else {
+              {{ -solde.resteAPayer | number: '1.0-0' }} F à lui rendre
+            }
+          </p>
+        }
+      </mat-card-content>
+      @if (peutModifier() && o.enCours) {
+        <mat-card-actions>
+          <button mat-button (click)="encaisser(o)">
+            <mat-icon>payments</mat-icon>
+            Encaisser
+          </button>
+          <button mat-flat-button (click)="partir(o)">
+            <mat-icon>logout</mat-icon>
+            Départ du client
+          </button>
+        </mat-card-actions>
+      }
+    </mat-card>
+  </div>
+
+  <h2>Versements</h2>
+  <div class="tableau">
+    <table class="versements">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Libellé</th>
+          <th>Mode</th>
+          <th class="droite">Montant</th>
+          @if (estGerant() && o.enCours) {
+            <th></th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of o.paiements ?? []; track p.idPaiementOccupation) {
+          <tr>
+            <td>{{ p.datePaiement | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ p.libelle || 'Versement' }}</td>
+            <td>{{ p.modePaiementLibelle }}</td>
+            <td class="droite" [class.negatif]="p.montant < 0">{{ p.montant | number: '1.0-0' }} F</td>
+            @if (estGerant() && o.enCours) {
+              <td class="actions">
+                <button mat-icon-button (click)="supprimerPaiement(o, p)" matTooltip="Supprimer (erreur de saisie)" aria-label="Supprimer le versement">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td class="vide" colspan="5">Aucun versement.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

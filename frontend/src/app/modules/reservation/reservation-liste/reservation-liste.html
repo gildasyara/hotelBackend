@@ -108,6 +108,11 @@
       <th mat-header-cell *matHeaderCellDef></th>
       <td mat-cell *matCellDef="let r" class="actions">
         @if (peutModifier() && r.modifiable) {
+          @if (peutArriver(r)) {
+            <button mat-icon-button (click)="arriver(r); $event.stopPropagation()" matTooltip="Arrivée du client" aria-label="Arrivée du client">
+              <mat-icon>login</mat-icon>
+            </button>
+          }
           @if (r.statut === enAttente) {
             <button mat-icon-button (click)="confirmer(r); $event.stopPropagation()" matTooltip="Confirmer" aria-label="Confirmer">
               <mat-icon>check_circle</mat-icon>

@@ -98,7 +98,7 @@ INSERT INTO `gestionhotel_central`.`formule` (`idFormule`, `designation`, `prixM
 
 
 -- ---------------------------------------------------------------------
--- 2. BASE D'UN HOTEL (exemple) : chambres, clients, reservations, occupations
+-- 2. BASE D'UN HOTEL (exemple) : chambres, clients, reservations, sejours et versements
 -- ---------------------------------------------------------------------
 CREATE DATABASE IF NOT EXISTS `gestionhotel_hotel_exemple` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -188,7 +188,6 @@ CREATE TABLE `gestionhotel_hotel_exemple`.`occupation` (
   `prixNuitee` decimal(12,2) NOT NULL,
   `montantTotal` decimal(12,2) NOT NULL,
   `montantVerse` decimal(12,2) NOT NULL DEFAULT '0.00',
-  `modePaiement` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Enum ModePaiement',
   `dateDepart` date DEFAULT NULL COMMENT 'Renseignee au check-out',
   `heureDepart` time DEFAULT NULL,
   `provenance` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
@@ -209,6 +208,20 @@ CREATE TABLE `gestionhotel_hotel_exemple`.`occupation` (
   CONSTRAINT `occupation_idchambre_foreign` FOREIGN KEY (`idChambre`) REFERENCES `gestionhotel_hotel_exemple`.`chambre` (`idChambre`) ON DELETE RESTRICT,
   CONSTRAINT `occupation_idclient_foreign` FOREIGN KEY (`idClient`) REFERENCES `gestionhotel_hotel_exemple`.`client` (`idClient`) ON DELETE RESTRICT,
   CONSTRAINT `occupation_idreservation_foreign` FOREIGN KEY (`idReservation`) REFERENCES `gestionhotel_hotel_exemple`.`reservation` (`idReservation`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `gestionhotel_hotel_exemple`.`paiementoccupation` (
+  `idPaiementOccupation` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `idOccupation` bigint unsigned NOT NULL,
+  `datePaiement` datetime NOT NULL,
+  `montant` decimal(12,2) NOT NULL COMMENT 'Negatif pour un remboursement',
+  `modePaiement` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Enum ModePaiement',
+  `libelle` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Ex. : Avance de la reservation RES-2026-00001',
+  `idUtilisateur` bigint unsigned DEFAULT NULL COMMENT 'Utilisateur (base centrale) ayant encaisse',
+  `dateCreation` timestamp NULL DEFAULT NULL,
+  `dateModification` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`idPaiementOccupation`),
+  KEY `paiementoccupation_idoccupation_datepaiement_index` (`idOccupation`,`datePaiement`),
+  CONSTRAINT `paiementoccupation_idoccupation_foreign` FOREIGN KEY (`idOccupation`) REFERENCES `gestionhotel_hotel_exemple`.`occupation` (`idOccupation`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;

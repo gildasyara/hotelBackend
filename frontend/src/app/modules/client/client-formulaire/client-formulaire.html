@@ -30,12 +30,13 @@
     <div class="ligne">
       <mat-form-field appearance="outline">
         <mat-label>Nationalité</mat-label>
-        <input matInput formControlName="nationalite" list="nationalites" autocomplete="off" />
-        <datalist id="nationalites">
-          @for (nationalite of nationalites; track nationalite) {
-            <option [value]="nationalite"></option>
+        <input matInput formControlName="nationalite" [matAutocomplete]="listeNationalites" (blur)="corrigerNationalite()" />
+        <mat-autocomplete #listeNationalites>
+          @for (nationalite of nationalites(); track nationalite) {
+            <mat-option [value]="nationalite">{{ nationalite }}</mat-option>
           }
-        </datalist>
+        </mat-autocomplete>
+        <mat-hint>Tapez les premières lettres, ou saisissez librement</mat-hint>
         <mat-error>{{ messageErreur(formulaire.controls.nationalite) }}</mat-error>
       </mat-form-field>
 

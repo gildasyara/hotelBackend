@@ -28,18 +28,3 @@ export const LIBELLES_TYPE_PIECE: Record<TypePiece, string> = {
   [TypePiece.PERMIS_CONDUIRE]: 'Permis de conduire',
   [TypePiece.CARTE_CONSULAIRE]: 'Carte consulaire',
 };
-
-/** Nationalités proposées à la saisie (la saisie libre reste possible). */
-export const NATIONALITES_COURANTES = [
-  'Burkinabè',
-  'Ivoirienne',
-  'Malienne',
-  'Nigérienne',
-  'Togolaise',
-  'Béninoise',
-  'Ghanéenne',
-  'Sénégalaise',
-  'Guinéenne',
-  'Nigériane',
-  'Française',
-];

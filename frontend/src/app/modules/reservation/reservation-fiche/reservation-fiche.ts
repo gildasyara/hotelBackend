@@ -5,7 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 
 import { StatutReservation } from '../../../core/models/enums';
-import { Reservation } from '../../../core/models/reservation';
+import { Reservation, peutArriver } from '../../../core/models/reservation';
 
 /** Données de la fiche : la réservation, et si l'utilisateur peut agir dessus. */
 export interface DonneesFicheReservation {
@@ -14,7 +14,7 @@ export interface DonneesFicheReservation {
 }
 
 /** Action demandée depuis la fiche. */
-export type ActionFicheReservation = 'modifier' | 'confirmer' | 'annuler' | undefined;
+export type ActionFicheReservation = 'modifier' | 'confirmer' | 'annuler' | 'arrivee' | undefined;
 
 /**
  * Fiche d'une réservation en lecture (tous les rôles), avec les actions du gérant et du réceptionniste.
@@ -30,4 +30,6 @@ export class ReservationFiche {
   protected readonly reservation = this.donnees.reservation;
   protected readonly peutAgir = this.donnees.peutModifier && this.reservation.modifiable;
   protected readonly peutConfirmer = this.peutAgir && this.reservation.statut === StatutReservation.EN_ATTENTE;
+  /** Le client peut être installé aujourd'hui (M5). */
+  protected readonly peutEnregistrerArrivee = this.peutAgir && peutArriver(this.reservation);
 }

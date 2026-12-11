@@ -33,7 +33,7 @@ class ReservationController extends Controller
     public function __construct(private readonly ReservationService $service) {}
 
     /**
-     * GET /api/reservations?recherche=&statut=&du=&au=&idClient=&page=&parPage=
+     * GET /api/reservations?recherche=&statut=&du=&au=&idClient=&aArriver=&page=&parPage=
      * du / au : reservations dont le sejour prevu touche cette periode.
      */
     public function index(Request $request): AnonymousResourceCollection
@@ -44,6 +44,8 @@ class ReservationController extends Controller
             'du' => ['nullable', 'date_format:Y-m-d'],
             'au' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:du'],
             'idClient' => ['nullable', 'integer'],
+            // Reservations dont le client peut arriver aujourd'hui (arrivee prevue passee, depart a venir).
+            'aArriver' => ['nullable', 'boolean'],
             'parPage' => ['nullable', 'integer', 'min:1', 'max:'.self::PAR_PAGE_MAX],
         ]);
 
@@ -53,6 +55,10 @@ class ReservationController extends Controller
             ->with(['client', 'chambre.categorieChambre'])
             ->when($filtres['statut'] ?? null, fn ($requete, $statut) => $requete->where('statut', $statut))
             ->when($filtres['idClient'] ?? null, fn ($requete, $id) => $requete->where('idClient', $id))
+            ->when($filtres['aArriver'] ?? false, fn ($requete) => $requete
+                ->whereIn('statut', array_map(fn (StatutReservation $statut) => $statut->value, StatutReservation::actifs()))
+                ->where('dateArriveePrevue', '<=', Carbon::today()->toDateString())
+                ->where('dateDepartPrevue', '>', Carbon::today()->toDateString()))
             // Le depart est exclu : un client parti le 10 n'apparait pas "au 10".
             ->when($filtres['du'] ?? null, fn ($requete, $du) => $requete->where('dateDepartPrevue', '>', $du))
             ->when($filtres['au'] ?? null, fn ($requete, $au) => $requete->where('dateArriveePrevue', '<=', $au))

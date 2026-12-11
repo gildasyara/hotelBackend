@@ -91,9 +91,15 @@
     </button>
   }
   @if (peutConfirmer) {
-    <button mat-flat-button [mat-dialog-close]="'confirmer'">
+    <button mat-stroked-button [mat-dialog-close]="'confirmer'">
       <mat-icon>check</mat-icon>
       Confirmer
+    </button>
+  }
+  @if (peutEnregistrerArrivee) {
+    <button mat-flat-button [mat-dialog-close]="'arrivee'">
+      <mat-icon>login</mat-icon>
+      Arrivée du client
     </button>
   }
 </mat-dialog-actions>

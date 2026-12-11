@@ -300,12 +300,42 @@ La liste paginée a la forme `{ data: [...], meta: { current_page, per_page, tot
 - Une réservation n'est **jamais supprimée** : annulée, elle reste dans l'historique (avance
   comprise) et libère la chambre. Le statut « Convertie » sera posé à l'arrivée du client (M5).
 
+### Séjours (module M5)
+
+#### API
+
+| Méthode et adresse | Accès | Rôle |
+|---|---|---|
+| `GET /api/occupations?statut=EN_COURS\|TERMINE&recherche=&du=&au=&page=&parPage=` | connecté | Séjours (en cours : départs les plus proches d'abord) ; recherche sur le numéro, le client et la chambre |
+| `GET /api/occupations/{id}` | connecté | Un séjour, avec ses versements et `auDepart` (ce que coûte un départ aujourd'hui) |
+| `GET /api/occupations/{id}/facture`, `.../fiche-police` | connecté | Documents PDF, avec l'en-tête et le logo de l'hôtel (facture « provisoire » tant que le client est là) |
+| `POST /api/occupations` | gérant, réceptionniste | Arrivée : avec `idReservation` (la réservation passe à « Convertie ») ou avec `idClient` |
+| `PUT /api/occupations/{id}` | gérant, réceptionniste | Prolonger, changer le prix ou les informations de la fiche de police |
+| `POST /api/occupations/{id}/paiements` | gérant, réceptionniste | Versement `{ montant, modePaiement }` |
+| `DELETE /api/occupations/{id}/paiements/{idPaiement}` | gérant | Supprime un versement saisi par erreur (séjour en cours) |
+| `POST /api/occupations/{id}/depart` | gérant, réceptionniste | Départ, avec le solde `{ montant, modePaiement }` si besoin |
+| `GET /api/reservations?aArriver=1` | connecté | Réservations dont le client peut arriver aujourd'hui |
+
+#### Règles
+
+- À l'arrivée, la chambre doit être **Libre** et ne pas être réservée par un autre client sur la durée
+  prévue ; elle passe à **Occupée**. Date et heure d'arrivée : celles du serveur.
+- Avec une réservation : client, chambre, prix et durée restante sont repris ; l'**avance** devient
+  le premier versement. Arrivée possible de la date prévue à la veille du départ prévu.
+- Versements : historique dans `paiementoccupation` ; `occupation.montantVerse` en est la somme.
+  Un versement ne dépasse pas le reste à payer sur la durée prévue (prolonger d'abord).
+- Au départ, on facture les **nuits réellement passées** (au moins une). Le client ne part pas avec un
+  solde impayé. S'il a payé plus de nuits qu'il n'en a passé, le trop-perçu est rendu (versement négatif).
+  La chambre passe à **À nettoyer**.
+- Numéro attribué automatiquement : `SEJ-2026-00001`.
+- PDF générés par le serveur avec `barryvdh/laravel-dompdf` (vues dans `resources/views/pdf`).
+
 ### Deux niveaux de base de données
 
 | Base | Nom | Contenu |
 |---|---|---|
 | **Centrale** (une seule) | `gestionhotel_central` | `societe`, `utilisateur`, `formule`, `abonnement`, `paiementabonnement`, jetons Sanctum |
-| **Hôtel** (une par société) | `gestionhotel_hotel_<idSociete>` | `categoriechambre`, `chambre`, `client`, `reservation`, `occupation` |
+| **Hôtel** (une par société) | `gestionhotel_hotel_<idSociete>` | `categoriechambre`, `chambre`, `client`, `reservation`, `occupation`, `paiementoccupation` |
 
 Le nom de la base d'un hôtel est stocké dans `societe.nomBase`.
 Le préfixe se règle avec `TENANCY_DB_PREFIX` dans `.env`.

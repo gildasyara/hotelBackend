@@ -1,11 +1,13 @@
 import { DecimalPipe } from '@angular/common';
 import { Injectable, LOCALE_ID, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
+import { Router } from '@angular/router';
 import { Observable, map, of, switchMap } from 'rxjs';
 
 import { Reservation } from '../../core/models/reservation';
 import { NotificationService } from '../../core/services/notification.service';
 import { demanderConfirmation } from '../../shared/confirmation/confirmation';
+import { OccupationActionsService } from '../occupation/occupation-actions.service';
 import { ActionFicheReservation, DonneesFicheReservation, ReservationFiche } from './reservation-fiche/reservation-fiche';
 import { DonneesFormulaireReservation, ReservationFormulaire } from './reservation-formulaire/reservation-formulaire';
 import { ReservationService } from './reservation.service';
@@ -20,6 +22,8 @@ export class ReservationActionsService {
   private readonly reservationService = inject(ReservationService);
   private readonly notification = inject(NotificationService);
   private readonly dialogue = inject(MatDialog);
+  private readonly occupations = inject(OccupationActionsService);
+  private readonly router = inject(Router);
   private readonly nombres = new DecimalPipe(inject(LOCALE_ID));
 
   /** Fiche en lecture, puis l'action choisie (modifier, confirmer, annuler). */
@@ -39,6 +43,8 @@ export class ReservationActionsService {
               return this.confirmer(reservation);
             case 'annuler':
               return this.annuler(reservation);
+            case 'arrivee':
+              return this.arriver(reservation);
             default:
               return of(false);
           }
@@ -67,6 +73,19 @@ export class ReservationActionsService {
           return true;
         }),
       );
+  }
+
+  /** Installe le client de la réservation (M5), puis ouvre la fiche du séjour. */
+  arriver(reservation: Reservation): Observable<boolean> {
+    return this.occupations.arriver(reservation).pipe(
+      map((occupation) => {
+        if (!occupation) {
+          return false;
+        }
+        this.router.navigate(['/sejours', occupation.idOccupation]);
+        return true;
+      }),
+    );
   }
 
   confirmer(reservation: Reservation): Observable<boolean> {
