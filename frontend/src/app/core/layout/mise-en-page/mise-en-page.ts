@@ -30,6 +30,7 @@ interface EntreeMenu {
 const MENU: EntreeMenu[] = [
   { libelle: 'Accueil', icone: 'home', lien: '/' },
   { libelle: 'Chambres', icone: 'bed', lien: '/chambres' },
+  { libelle: 'Clients', icone: 'people', lien: '/clients' },
   { libelle: 'Catégories', icone: 'category', lien: '/categories', roles: [RoleUtilisateur.GERANT] },
   { libelle: 'Mon hôtel', icone: 'apartment', lien: '/hotel', roles: [RoleUtilisateur.GERANT] },
   { libelle: 'Utilisateurs', icone: 'group', lien: '/utilisateurs', roles: [RoleUtilisateur.GERANT] },

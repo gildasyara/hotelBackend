@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthentificationController;
 use App\Http\Controllers\CategorieChambreController;
 use App\Http\Controllers\ChambreController;
+use App\Http\Controllers\ClientController;
 use App\Http\Controllers\CompteController;
 use App\Http\Controllers\HotelController;
 use App\Http\Controllers\UtilisateurController;
@@ -84,5 +85,18 @@ Route::middleware(['auth:sanctum', 'hotel'])->group(function () {
         Route::delete('/chambres/{idChambre}', [ChambreController::class, 'destroy'])->whereNumber('idChambre');
     });
 
-    // Les routes des modules M3 a M6 (clients, reservations...) viendront ici.
+    // M3 : clients ----------------------------------------------------
+    Route::get('/clients', [ClientController::class, 'index']);
+    Route::get('/clients/{idClient}', [ClientController::class, 'show'])->whereNumber('idClient');
+
+    Route::middleware('role:GERANT,RECEPTIONNISTE')->group(function () {
+        Route::post('/clients', [ClientController::class, 'store']);
+        Route::put('/clients/{idClient}', [ClientController::class, 'update'])->whereNumber('idClient');
+    });
+
+    Route::delete('/clients/{idClient}', [ClientController::class, 'destroy'])
+        ->whereNumber('idClient')
+        ->middleware('role:GERANT');
+
+    // Les routes des modules M4 a M6 (reservations, occupations...) viendront ici.
 });

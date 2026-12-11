@@ -113,6 +113,15 @@ return [
         'ventile' => 'ventilateur',
         'prix' => 'prix de la nuitée',
         'etat' => 'état',
+        // Client (M3)
+        'dateNaissance' => 'date de naissance',
+        'lieuNaissance' => 'lieu de naissance',
+        'nationalite' => 'nationalité',
+        'profession' => 'profession',
+        'typePiece' => 'type de pièce',
+        'numeroPiece' => 'numéro de pièce',
+        'dateDelivrancePiece' => 'date de délivrance',
+        'lieuDelivrancePiece' => 'lieu de délivrance',
         // Inscription (champs imbriques)
         'hotel.designation' => 'nom de l\'hôtel',
         'hotel.telephone' => 'téléphone de l\'hôtel',

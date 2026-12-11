@@ -1,0 +1,18 @@
+// Styles communs (.entete-page, .tableau) : src/styles.scss.
+
+.recherche {
+  width: min(420px, 100%);
+  margin-bottom: 16px;
+}
+
+.nom {
+  font-weight: 500;
+}
+
+.cliquable {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-low);
+  }
+}

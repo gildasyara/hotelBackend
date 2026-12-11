@@ -1,0 +1,57 @@
+<h2 mat-dialog-title>{{ client.nomPrenom }}</h2>
+
+<mat-dialog-content class="fiche">
+  <section>
+    <h3>Identité</h3>
+    <dl>
+      <dt>Né(e) le</dt>
+      <dd>{{ client.dateNaissance ? (client.dateNaissance | date: 'dd/MM/yyyy') : '—' }}</dd>
+      <dt>À</dt>
+      <dd>{{ client.lieuNaissance || '—' }}</dd>
+      <dt>Nationalité</dt>
+      <dd>{{ client.nationalite || '—' }}</dd>
+      <dt>Profession</dt>
+      <dd>{{ client.profession || '—' }}</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h3>Contact</h3>
+    <dl>
+      <dt>Téléphone</dt>
+      <dd>{{ client.telephone || '—' }}</dd>
+      <dt>Adresse</dt>
+      <dd>{{ client.adresse || '—' }}</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h3>Pièce d'identité</h3>
+    <dl>
+      <dt>Pièce</dt>
+      <dd>{{ client.typePieceLibelle }} n° {{ client.numeroPiece }}</dd>
+      <dt>Délivrée le</dt>
+      <dd>{{ client.dateDelivrancePiece ? (client.dateDelivrancePiece | date: 'dd/MM/yyyy') : '—' }}</dd>
+      <dt>À</dt>
+      <dd>{{ client.lieuDelivrancePiece || '—' }}</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h3>Historique</h3>
+    <p class="historique">
+      <mat-icon>event</mat-icon> {{ client.nombreReservations ?? 0 }} réservation(s)
+      <mat-icon>hotel</mat-icon> {{ client.nombreOccupations ?? 0 }} séjour(s)
+    </p>
+  </section>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Fermer</button>
+  @if (donnees.peutModifier) {
+    <button mat-flat-button [mat-dialog-close]="'modifier'">
+      <mat-icon>edit</mat-icon>
+      Modifier
+    </button>
+  }
+</mat-dialog-actions>

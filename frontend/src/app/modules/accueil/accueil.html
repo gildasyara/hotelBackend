@@ -17,6 +17,17 @@
         </mat-card-actions>
       </mat-card>
 
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>people</mat-icon>
+          <mat-card-title>Clients</mat-card-title>
+          <mat-card-subtitle>Fiches clients et pièces d'identité</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-actions>
+          <a mat-button routerLink="/clients">Voir les clients</a>
+        </mat-card-actions>
+      </mat-card>
+
       @if (estGerant()) {
         <mat-card appearance="outlined">
           <mat-card-header>

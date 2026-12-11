@@ -39,6 +39,12 @@ export const routes: Routes = [
         title: 'Chambres · Gestion Hôtel',
         loadComponent: () => import('./modules/chambre/chambre-liste/chambre-liste').then((m) => m.ChambreListe),
       },
+      // M3 : clients
+      {
+        path: 'clients',
+        title: 'Clients · Gestion Hôtel',
+        loadComponent: () => import('./modules/client/client-liste/client-liste').then((m) => m.ClientListe),
+      },
       {
         path: 'categories',
         title: 'Catégories de chambres · Gestion Hôtel',
