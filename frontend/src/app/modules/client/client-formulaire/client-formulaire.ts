@@ -8,15 +8,9 @@ import { MatSelectModule } from '@angular/material/select';
 
 import { Client, LIBELLES_TYPE_PIECE, NATIONALITES_COURANTES } from '../../../core/models/client';
 import { TypePiece } from '../../../core/models/enums';
+import { aujourdHui } from '../../../shared/dates/dates';
 import { appliquerErreursServeur, messageErreur } from '../../../shared/formulaire/formulaire';
 import { ClientService, DonneesClient } from '../client.service';
-
-/** Date du jour au format AAAA-MM-JJ, en heure locale (borne des champs date). */
-function aujourdHui(): string {
-  const maintenant = new Date();
-  const decalage = maintenant.getTimezoneOffset() * 60_000;
-  return new Date(maintenant.getTime() - decalage).toISOString().slice(0, 10);
-}
 
 /**
  * Fenêtre de création / modification d'une fiche client (gérant, réceptionniste).

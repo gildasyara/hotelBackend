@@ -1,0 +1,106 @@
+<header class="entete-page">
+  <div>
+    <h1>Planning des réservations</h1>
+    <p>Du {{ debut() | date: 'd MMMM' }} au {{ fin() | date: 'd MMMM y' }} · chaque colonne est une nuit.</p>
+  </div>
+  <a mat-stroked-button routerLink="/reservations">
+    <mat-icon>list</mat-icon>
+    Liste des réservations
+  </a>
+</header>
+
+<div class="navigation">
+  <button mat-icon-button (click)="deplacer(-7)" matTooltip="Semaine précédente" aria-label="Semaine précédente">
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+  <button mat-stroked-button (click)="revenirAujourdHui()">Aujourd'hui</button>
+  <button mat-icon-button (click)="deplacer(7)" matTooltip="Semaine suivante" aria-label="Semaine suivante">
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+  <label class="aller-a">
+    À partir du
+    <input #champDate type="date" [value]="debut()" (change)="allerA(champDate.value)" />
+  </label>
+</div>
+
+<div class="tableau planning">
+  @if (chargement()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <div class="defilement">
+    <table>
+      <thead>
+        <tr>
+          <th class="colonne-chambre">Chambre</th>
+          @for (jour of jours(); track jour.date) {
+            <th [class.aujourdhui]="jour.aujourdHui" [class.week-end]="jour.weekEnd">
+              <span class="jour-semaine">{{ jour.date | date: 'EEE' }}</span>
+              <span class="jour-mois">{{ jour.date | date: 'd' }}</span>
+              <span class="mois">{{ jour.date | date: 'MMM' }}</span>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (ligne of lignes(); track ligne.chambre.idChambre) {
+          <tr>
+            <th class="colonne-chambre" scope="row">
+              {{ ligne.chambre.numeroChambre }}
+              <small>{{ ligne.chambre.categorie?.designation }} · {{ ligne.chambre.capacite }} pers.</small>
+            </th>
+            @for (c of ligne.cases; track $index) {
+              @if (c.type === 'reservation') {
+                <td [attr.colspan]="c.nuits" class="occupee">
+                  <button
+                    type="button"
+                    class="bloc statut-reservation"
+                    [class]="c.reservation.statut"
+                    [class.commence-avant]="c.commenceAvant"
+                    [class.finit-apres]="c.finitApres"
+                    [matTooltip]="infobulle(c.reservation)"
+                    (click)="voir(c.reservation)"
+                  >
+                    {{ c.reservation.client?.nomPrenom }}
+                  </button>
+                </td>
+              } @else {
+                <td class="libre" [class.passee]="c.passee">
+                  @if (peutModifier() && !c.passee) {
+                    <button
+                      type="button"
+                      class="ajouter"
+                      (click)="reserver(ligne.chambre, c.date)"
+                      [attr.aria-label]="'Réserver la chambre ' + ligne.chambre.numeroChambre + ' le ' + (c.date | date: 'dd/MM/yyyy')"
+                    >
+                      <mat-icon>add</mat-icon>
+                    </button>
+                  }
+                </td>
+              }
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td class="vide" [attr.colspan]="jours().length + 1">
+              @if (chargement()) {
+                Chargement…
+              } @else {
+                Aucune chambre : ajoutez d'abord vos chambres (menu Chambres).
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<p class="legende">
+  <span class="statut-reservation EN_ATTENTE">En attente</span>
+  <span class="statut-reservation CONFIRMEE">Confirmée</span>
+  <span class="statut-reservation CONVERTIE">Client arrivé</span>
+  @if (peutModifier()) {
+    <span class="aide">Cliquez sur une case vide pour réserver, sur une réservation pour l'ouvrir.</span>
+  }
+</p>

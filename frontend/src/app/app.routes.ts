@@ -45,6 +45,19 @@ export const routes: Routes = [
         title: 'Clients · Gestion Hôtel',
         loadComponent: () => import('./modules/client/client-liste/client-liste').then((m) => m.ClientListe),
       },
+      // M4 : réservations
+      {
+        path: 'reservations',
+        title: 'Réservations · Gestion Hôtel',
+        loadComponent: () =>
+          import('./modules/reservation/reservation-liste/reservation-liste').then((m) => m.ReservationListe),
+      },
+      {
+        path: 'reservations/planning',
+        title: 'Planning des réservations · Gestion Hôtel',
+        loadComponent: () =>
+          import('./modules/reservation/reservation-planning/reservation-planning').then((m) => m.ReservationPlanning),
+      },
       {
         path: 'categories',
         title: 'Catégories de chambres · Gestion Hôtel',

@@ -6,6 +6,7 @@ use App\Http\Controllers\ChambreController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\CompteController;
 use App\Http\Controllers\HotelController;
+use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\UtilisateurController;
 use Illuminate\Support\Facades\Route;
 
@@ -98,5 +99,18 @@ Route::middleware(['auth:sanctum', 'hotel'])->group(function () {
         ->whereNumber('idClient')
         ->middleware('role:GERANT');
 
-    // Les routes des modules M4 a M6 (reservations, occupations...) viendront ici.
+    // M4 : reservations ----------------------------------------------
+    Route::get('/reservations', [ReservationController::class, 'index']);
+    Route::get('/reservations/planning', [ReservationController::class, 'planning']);
+    Route::get('/reservations/chambres-disponibles', [ReservationController::class, 'chambresDisponibles']);
+    Route::get('/reservations/{idReservation}', [ReservationController::class, 'show'])->whereNumber('idReservation');
+
+    Route::middleware('role:GERANT,RECEPTIONNISTE')->group(function () {
+        Route::post('/reservations', [ReservationController::class, 'store']);
+        Route::put('/reservations/{idReservation}', [ReservationController::class, 'update'])->whereNumber('idReservation');
+        Route::patch('/reservations/{idReservation}/confirmer', [ReservationController::class, 'confirmer'])->whereNumber('idReservation');
+        Route::patch('/reservations/{idReservation}/annuler', [ReservationController::class, 'annuler'])->whereNumber('idReservation');
+    });
+
+    // Les routes des modules M5 et M6 (occupations, tableau de bord) viendront ici.
 });

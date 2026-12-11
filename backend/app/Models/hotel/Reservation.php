@@ -2,6 +2,7 @@
 
 namespace App\Models\hotel;
 
+use App\Casts\DateSansHeure;
 use App\Enums\ModePaiement;
 use App\Enums\StatutReservation;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -52,9 +53,9 @@ class Reservation extends ModeleHotel
     protected function casts(): array
     {
         return [
-            'dateReservation' => 'date',
-            'dateArriveePrevue' => 'date',
-            'dateDepartPrevue' => 'date',
+            'dateReservation' => DateSansHeure::class,
+            'dateArriveePrevue' => DateSansHeure::class,
+            'dateDepartPrevue' => DateSansHeure::class,
             'nombreNuitees' => 'integer',
             'nombrePersonnes' => 'integer',
             'prixNuitee' => 'decimal:2',

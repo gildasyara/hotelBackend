@@ -2,6 +2,7 @@
 
 namespace App\Models\hotel;
 
+use App\Casts\DateSansHeure;
 use App\Enums\ModePaiement;
 use App\Enums\MoyenTransport;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -50,8 +51,8 @@ class Occupation extends ModeleHotel
     protected function casts(): array
     {
         return [
-            'dateArrivee' => 'date',
-            'dateDepart' => 'date',
+            'dateArrivee' => DateSansHeure::class,
+            'dateDepart' => DateSansHeure::class,
             'nombreNuitees' => 'integer',
             'nombrePersonnes' => 'integer',
             'prixNuitee' => 'decimal:2',
