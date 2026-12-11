@@ -217,6 +217,38 @@ Route::middleware(['auth:sanctum', 'hotel', 'role:GERANT,COMPTABLE'])->group(...
 
 La protection côté Angular ne sert qu'au confort d'affichage : **la sécurité est assurée par l'API**.
 
+### Paramétrage de l'hôtel (module M2)
+
+#### API
+
+| Méthode et adresse | Accès | Rôle |
+|---|---|---|
+| `GET /api/hotel` | connecté | Informations de l'hôtel (`possedeLogo` indique s'il a un logo) |
+| `PUT /api/hotel` | gérant | Modifie désignation, téléphone, e-mail, adresse, en-tête des documents |
+| `GET /api/hotel/logo` | connecté | Image du logo (404 s'il n'y en a pas) |
+| `POST /api/hotel/logo` | gérant | Envoie le logo (multipart, champ `logo` : PNG, JPG ou WEBP, 2 Mo max) |
+| `DELETE /api/hotel/logo` | gérant | Supprime le logo |
+| `GET /api/categories` | connecté | Catégories, avec leur nombre de chambres |
+| `POST /api/categories`, `PUT/DELETE /api/categories/{id}` | gérant | Crée, renomme, supprime une catégorie |
+| `GET /api/chambres?idCategorieChambre=&etat=` | connecté | Chambres, triées par numéro, filtrables |
+| `GET /api/chambres/{id}` | connecté | Une chambre |
+| `POST /api/chambres`, `PUT/DELETE /api/chambres/{id}` | gérant | Crée, modifie, supprime une chambre |
+| `PATCH /api/chambres/{id}/etat` | gérant, réceptionniste | `{ etat }` : `LIBRE`, `A_NETTOYER` ou `EN_MAINTENANCE` |
+
+#### Règles
+
+- Le numéro d'une chambre et le nom d'une catégorie sont uniques **dans un hôtel**. Deux hôtels
+  peuvent avoir chacun une chambre 101 : elles sont dans deux bases différentes.
+- Une catégorie utilisée par des chambres ne peut pas être supprimée (409).
+- Une chambre occupée, ou qui a déjà des réservations ou des séjours, ne peut pas être supprimée (409) :
+  on la passe « En maintenance ».
+- **L'état « Occupée » ne se choisit jamais à la main.** Il sera posé à l'arrivée du client et retiré
+  à son départ (M5). Le `PUT` d'une chambre ne modifie pas son état.
+- Le **logo** est un fichier privé de l'hôtel, rangé dans `storage/hotel_<idSociete>/app/logo/`.
+  Il n'est pas publié sur le web : Angular le télécharge avec le jeton et l'affiche localement.
+  Ces dossiers ne sont jamais versionnés.
+- Le comptable consulte les chambres sans rien modifier.
+
 ### Deux niveaux de base de données
 
 | Base | Nom | Contenu |

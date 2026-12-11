@@ -101,6 +101,18 @@ return [
         'nouveauMotDePasse' => 'nouveau mot de passe',
         'role' => 'rôle',
         'actif' => 'actif',
+        // Parametrage de l'hotel (M2)
+        'entete' => 'en-tête des documents',
+        'logo' => 'logo',
+        'numeroChambre' => 'numéro de chambre',
+        'idCategorieChambre' => 'catégorie',
+        'nombreLits' => 'nombre de lits',
+        'capacite' => 'capacité',
+        'climatisation' => 'climatisation',
+        'television' => 'télévision',
+        'ventile' => 'ventilateur',
+        'prix' => 'prix de la nuitée',
+        'etat' => 'état',
         // Inscription (champs imbriques)
         'hotel.designation' => 'nom de l\'hôtel',
         'hotel.telephone' => 'téléphone de l\'hôtel',

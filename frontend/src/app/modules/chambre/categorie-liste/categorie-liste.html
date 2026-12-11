@@ -1,0 +1,62 @@
+<header class="entete-page">
+  <div>
+    <h1>Catégories de chambres</h1>
+    <p>Les types de chambres de votre hôtel : Standard, VIP, Suite…</p>
+  </div>
+  <button mat-flat-button (click)="ouvrirFormulaire(null)">
+    <mat-icon>add</mat-icon>
+    Ajouter
+  </button>
+</header>
+
+<div class="tableau">
+  @if (chargement()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <table mat-table [dataSource]="categories()">
+    <ng-container matColumnDef="designation">
+      <th mat-header-cell *matHeaderCellDef>Catégorie</th>
+      <td mat-cell *matCellDef="let categorie">{{ categorie.designation }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="nombreChambres">
+      <th mat-header-cell *matHeaderCellDef>Chambres</th>
+      <td mat-cell *matCellDef="let categorie">{{ categorie.nombreChambres }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let categorie" class="actions">
+        <button mat-icon-button (click)="ouvrirFormulaire(categorie)" matTooltip="Modifier" aria-label="Modifier">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          (click)="supprimer(categorie)"
+          [disabled]="categorie.nombreChambres > 0"
+          [matTooltip]="categorie.nombreChambres > 0 ? 'Utilisée par des chambres' : 'Supprimer'"
+          aria-label="Supprimer"
+        >
+          <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="colonnes"></tr>
+    <tr mat-row *matRowDef="let categorie; columns: colonnes"></tr>
+
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell vide" [attr.colspan]="colonnes.length">
+        {{ chargement() ? 'Chargement…' : 'Aucune catégorie. Commencez par en ajouter une, puis créez vos chambres.' }}
+      </td>
+    </tr>
+  </table>
+</div>
+
+<p class="suite">
+  <a mat-button routerLink="/chambres">
+    <mat-icon>bed</mat-icon>
+    Voir les chambres
+  </a>
+</p>

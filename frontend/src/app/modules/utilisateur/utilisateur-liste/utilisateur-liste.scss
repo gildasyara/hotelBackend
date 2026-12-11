@@ -1,31 +1,4 @@
-.entete-page {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 24px;
-
-  h1 {
-    margin: 0;
-    font: var(--mat-sys-headline-small);
-  }
-
-  p {
-    margin: 4px 0 0;
-    color: var(--mat-sys-on-surface-variant);
-  }
-}
-
-.tableau {
-  overflow-x: auto;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 12px;
-
-  table {
-    width: 100%;
-  }
-}
+// Styles communs (.entete-page, .tableau, .vide, .actions) : src/styles.scss.
 
 .moi {
   margin-left: 4px;
@@ -42,11 +15,4 @@ mat-chip.inactif {
 
 .actions {
   width: 56px;
-  text-align: right;
-}
-
-.vide {
-  padding: 24px;
-  text-align: center;
-  color: var(--mat-sys-on-surface-variant);
 }

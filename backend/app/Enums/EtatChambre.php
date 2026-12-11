@@ -34,4 +34,15 @@ enum EtatChambre: string
     {
         return array_column(self::cases(), 'value');
     }
+
+    /**
+     * Etats qu'un utilisateur peut choisir lui-meme.
+     * OCCUPEE est pose et retire automatiquement par l'arrivee et le depart du client (M5).
+     *
+     * @return list<string>
+     */
+    public static function etatsManuels(): array
+    {
+        return [self::LIBRE->value, self::A_NETTOYER->value, self::EN_MAINTENANCE->value];
+    }
 }

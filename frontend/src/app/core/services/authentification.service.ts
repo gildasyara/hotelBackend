@@ -78,6 +78,11 @@ export class AuthentificationService {
     this.hotelCourant.set(null);
   }
 
+  /** Après une modification des informations de l'hôtel (M2) : met à jour la session affichée. */
+  mettreAJourHotel(hotel: Hotel): void {
+    this.hotelCourant.set(hotel);
+  }
+
   aLeRole(...roles: RoleUtilisateur[]): boolean {
     const utilisateur = this.utilisateurCourant();
     return utilisateur !== null && roles.includes(utilisateur.role);

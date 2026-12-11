@@ -6,7 +6,11 @@
     [opened]="!ecranReduit()"
   >
     <div class="entete-menu">
-      <mat-icon>hotel</mat-icon>
+      @if (urlLogo(); as url) {
+        <img class="logo" [src]="url" alt="" />
+      } @else {
+        <mat-icon>hotel</mat-icon>
+      }
       <span class="nom-hotel">{{ authentification.hotel()?.designation }}</span>
     </div>
     <mat-divider />

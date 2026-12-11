@@ -68,3 +68,80 @@ app-root {
   --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error);
   --mat-snack-bar-button-color: var(--mat-sys-on-error);
 }
+
+// ---------------------------------------------------------------------
+// Pages en liste (utilisateurs, chambres, categories...)
+// ---------------------------------------------------------------------
+
+// Titre de la page, texte d'aide et bouton principal.
+.entete-page {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+
+  h1 {
+    margin: 0;
+    font: var(--mat-sys-headline-small);
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+// Cadre d'un tableau Material.
+.tableau {
+  overflow-x: auto;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+
+  table {
+    width: 100%;
+  }
+
+  // Ligne affichee quand le tableau est vide.
+  .vide {
+    padding: 24px;
+    text-align: center;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  // Colonne des boutons d'action, alignee a droite.
+  .actions {
+    white-space: nowrap;
+    text-align: right;
+  }
+}
+
+// Pastille d'etat d'une chambre (EtatChambre).
+.etat-chambre {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font: var(--mat-sys-label-medium);
+  white-space: nowrap;
+
+  &.LIBRE {
+    color: #1b5e20;
+    background: #c8e6c9;
+  }
+
+  &.OCCUPEE {
+    color: #b71c1c;
+    background: #ffcdd2;
+  }
+
+  &.A_NETTOYER {
+    color: #8a4b00;
+    background: #ffe0b2;
+  }
+
+  &.EN_MAINTENANCE {
+    color: var(--mat-sys-on-surface-variant);
+    background: var(--mat-sys-surface-container-highest);
+  }
+}

@@ -15,6 +15,10 @@ dist/
 .phpunit.result.cache
 .phpunit.cache/
 
+# --- Fichiers propres a chaque hotel (logo...) : jamais versionnes ---
+backend/storage/hotel_*/
+backend/storage/test_hotel_*/
+
 # --- Sauvegardes de bases (module M8) ---
 *.sql
 # Exception : le script de creation des bases (a remettre au superviseur)

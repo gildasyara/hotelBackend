@@ -1,0 +1,75 @@
+<h2 mat-dialog-title>{{ estCreation ? 'Nouvelle chambre' : 'Modifier la chambre ' + chambre?.numeroChambre }}</h2>
+
+<form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
+  <mat-dialog-content class="champs">
+    @if (messageGeneral()) {
+      <p class="message-erreur" role="alert">{{ messageGeneral() }}</p>
+    }
+
+    <div class="ligne">
+      <mat-form-field appearance="outline">
+        <mat-label>Numéro</mat-label>
+        <input matInput formControlName="numeroChambre" cdkFocusInitial />
+        <mat-hint>Ex. : 101, A12</mat-hint>
+        <mat-error>{{ message('numeroChambre') }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Catégorie</mat-label>
+        <mat-select formControlName="idCategorieChambre">
+          @for (categorie of categories; track categorie.idCategorieChambre) {
+            <mat-option [value]="categorie.idCategorieChambre">{{ categorie.designation }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ message('idCategorieChambre') }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="ligne trois">
+      <mat-form-field appearance="outline">
+        <mat-label>Lits</mat-label>
+        <input matInput formControlName="nombreLits" type="number" min="1" max="20" />
+        <mat-error>{{ message('nombreLits') }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Capacité (personnes)</mat-label>
+        <input matInput formControlName="capacite" type="number" min="1" max="20" />
+        <mat-error>{{ message('capacite') }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Prix de la nuitée</mat-label>
+        <input matInput formControlName="prix" type="number" min="0" step="500" />
+        <span matTextSuffix>&nbsp;F CFA</span>
+        <mat-error>{{ message('prix') }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <fieldset class="equipements">
+      <legend>Équipements</legend>
+      <mat-checkbox formControlName="climatisation">Climatisation</mat-checkbox>
+      <mat-checkbox formControlName="ventile">Ventilateur</mat-checkbox>
+      <mat-checkbox formControlName="television">Télévision</mat-checkbox>
+    </fieldset>
+
+    @if (estCreation) {
+      <mat-form-field appearance="outline">
+        <mat-label>État</mat-label>
+        <mat-select formControlName="etat">
+          @for (etat of etats; track etat.valeur) {
+            <mat-option [value]="etat.valeur">{{ etat.libelle }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>« Occupée » est posé automatiquement à l'arrivée d'un client.</mat-hint>
+      </mat-form-field>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Annuler</button>
+    <button mat-flat-button type="submit" [disabled]="envoiEnCours()">
+      {{ estCreation ? 'Créer' : 'Enregistrer' }}
+    </button>
+  </mat-dialog-actions>
+</form>

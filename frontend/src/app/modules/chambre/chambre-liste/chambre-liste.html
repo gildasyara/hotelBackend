@@ -1,0 +1,170 @@
+<header class="entete-page">
+  <div>
+    <h1>Chambres</h1>
+    <p>
+      @if (peutChangerEtat()) {
+        Après le ménage, passez la chambre « Libre » avec le bouton <mat-icon inline>sync_alt</mat-icon>.
+      } @else {
+        L'état des chambres de l'hôtel.
+      }
+    </p>
+  </div>
+  @if (estGerant()) {
+    <button mat-flat-button (click)="ouvrirFormulaire(null)" [disabled]="categories().length === 0">
+      <mat-icon>add</mat-icon>
+      Ajouter
+    </button>
+  }
+</header>
+
+@if (estGerant() && !chargement() && categories().length === 0) {
+  <p class="conseil">
+    <mat-icon>info</mat-icon>
+    <span>Avant de créer des chambres, créez au moins une catégorie (Standard, VIP…).</span>
+    <a mat-button routerLink="/categories">Créer une catégorie</a>
+  </p>
+}
+
+<div class="barre-filtres">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Catégorie</mat-label>
+    <mat-select [ngModel]="filtreCategorie()" (ngModelChange)="filtrerParCategorie($event)">
+      <mat-option [value]="null">Toutes</mat-option>
+      @for (categorie of categories(); track categorie.idCategorieChambre) {
+        <mat-option [value]="categorie.idCategorieChambre">{{ categorie.designation }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>État</mat-label>
+    <mat-select [ngModel]="filtreEtat()" (ngModelChange)="filtrerParEtat($event)">
+      <mat-option [value]="null">Tous</mat-option>
+      @for (etat of tousLesEtats; track etat.valeur) {
+        <mat-option [value]="etat.valeur">{{ etat.libelle }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  @if (filtresActifs()) {
+    <button mat-button (click)="effacerFiltres()">
+      <mat-icon>filter_alt_off</mat-icon>
+      Effacer les filtres
+    </button>
+  }
+
+  <span class="espace"></span>
+
+  <div class="resume">
+    @for (etat of resume(); track etat.valeur) {
+      <span class="etat-chambre {{ etat.valeur }}">{{ etat.nombre }} {{ etat.libelle | lowercase }}</span>
+    }
+  </div>
+</div>
+
+<div class="tableau">
+  @if (chargement()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <table mat-table [dataSource]="chambres()">
+    <ng-container matColumnDef="numeroChambre">
+      <th mat-header-cell *matHeaderCellDef>N°</th>
+      <td mat-cell *matCellDef="let chambre" class="numero">{{ chambre.numeroChambre }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="categorie">
+      <th mat-header-cell *matHeaderCellDef>Catégorie</th>
+      <td mat-cell *matCellDef="let chambre">{{ chambre.categorie?.designation }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="couchage">
+      <th mat-header-cell *matHeaderCellDef>Lits / personnes</th>
+      <td mat-cell *matCellDef="let chambre">
+        {{ chambre.nombreLits }} lit{{ chambre.nombreLits > 1 ? 's' : '' }} · {{ chambre.capacite }} pers.
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="equipements">
+      <th mat-header-cell *matHeaderCellDef>Équipements</th>
+      <td mat-cell *matCellDef="let chambre" class="equipements">
+        @if (chambre.climatisation) {
+          <mat-icon matTooltip="Climatisation" aria-label="Climatisation">ac_unit</mat-icon>
+        }
+        @if (chambre.ventile) {
+          <mat-icon matTooltip="Ventilateur" aria-label="Ventilateur">air</mat-icon>
+        }
+        @if (chambre.television) {
+          <mat-icon matTooltip="Télévision" aria-label="Télévision">tv</mat-icon>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="prix">
+      <th mat-header-cell *matHeaderCellDef class="droite">Prix / nuit</th>
+      <td mat-cell *matCellDef="let chambre" class="droite">{{ chambre.prix | number: '1.0-0' }} F</td>
+    </ng-container>
+
+    <ng-container matColumnDef="etat">
+      <th mat-header-cell *matHeaderCellDef>État</th>
+      <td mat-cell *matCellDef="let chambre">
+        <span class="etat-chambre {{ chambre.etat }}">{{ chambre.etatLibelle }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let chambre" class="actions">
+        <button
+          mat-icon-button
+          [matMenuTriggerFor]="menuEtat"
+          [matMenuTriggerData]="{ chambre: chambre }"
+          [disabled]="chambre.etat === 'OCCUPEE'"
+          [matTooltip]="chambre.etat === 'OCCUPEE' ? 'Libérée au départ du client' : 'Changer l\'état'"
+          aria-label="Changer l'état"
+        >
+          <mat-icon>sync_alt</mat-icon>
+        </button>
+        @if (estGerant()) {
+          <button mat-icon-button (click)="ouvrirFormulaire(chambre)" matTooltip="Modifier" aria-label="Modifier">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            (click)="supprimer(chambre)"
+            [disabled]="chambre.etat === 'OCCUPEE'"
+            matTooltip="Supprimer"
+            aria-label="Supprimer"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        }
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="colonnes()"></tr>
+    <tr mat-row *matRowDef="let chambre; columns: colonnes()"></tr>
+
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell vide" [attr.colspan]="colonnes().length">
+        @if (chargement()) {
+          Chargement…
+        } @else if (filtresActifs()) {
+          Aucune chambre ne correspond aux filtres.
+        } @else {
+          Aucune chambre pour le moment.
+        }
+      </td>
+    </tr>
+  </table>
+</div>
+
+<mat-menu #menuEtat="matMenu">
+  <ng-template matMenuContent let-chambre="chambre">
+    @for (etat of etatsManuels; track etat) {
+      <button mat-menu-item (click)="changerEtat(chambre, etat)" [disabled]="chambre.etat === etat">
+        <span class="etat-chambre {{ etat }}">{{ libelleEtat[etat] }}</span>
+      </button>
+    }
+  </ng-template>
+</mat-menu>

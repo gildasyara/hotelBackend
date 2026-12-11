@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\AuthentificationController;
+use App\Http\Controllers\CategorieChambreController;
+use App\Http\Controllers\ChambreController;
 use App\Http\Controllers\CompteController;
+use App\Http\Controllers\HotelController;
 use App\Http\Controllers\UtilisateurController;
 use Illuminate\Support\Facades\Route;
 
@@ -53,5 +56,33 @@ Route::middleware(['auth:sanctum', 'hotel'])->group(function () {
         Route::put('/utilisateurs/{idUtilisateur}', [UtilisateurController::class, 'update'])->whereNumber('idUtilisateur');
     });
 
-    // Les routes des modules M2 a M6 (chambres, clients, reservations...) viendront ici.
+    // M2 : parametrage de l'hotel ------------------------------------
+    // Lecture : tous les roles.
+    Route::get('/hotel', [HotelController::class, 'show']);
+    Route::get('/hotel/logo', [HotelController::class, 'afficherLogo']);
+    Route::get('/categories', [CategorieChambreController::class, 'index']);
+    Route::get('/chambres', [ChambreController::class, 'index']);
+    Route::get('/chambres/{idChambre}', [ChambreController::class, 'show'])->whereNumber('idChambre');
+
+    // Etat d'une chambre (apres le menage, maintenance) : gerant et receptionniste.
+    Route::patch('/chambres/{idChambre}/etat', [ChambreController::class, 'changerEtat'])
+        ->whereNumber('idChambre')
+        ->middleware('role:GERANT,RECEPTIONNISTE');
+
+    // Modification du parametrage : gerant.
+    Route::middleware('role:GERANT')->group(function () {
+        Route::put('/hotel', [HotelController::class, 'update']);
+        Route::post('/hotel/logo', [HotelController::class, 'envoyerLogo']);
+        Route::delete('/hotel/logo', [HotelController::class, 'supprimerLogo']);
+
+        Route::post('/categories', [CategorieChambreController::class, 'store']);
+        Route::put('/categories/{idCategorieChambre}', [CategorieChambreController::class, 'update'])->whereNumber('idCategorieChambre');
+        Route::delete('/categories/{idCategorieChambre}', [CategorieChambreController::class, 'destroy'])->whereNumber('idCategorieChambre');
+
+        Route::post('/chambres', [ChambreController::class, 'store']);
+        Route::put('/chambres/{idChambre}', [ChambreController::class, 'update'])->whereNumber('idChambre');
+        Route::delete('/chambres/{idChambre}', [ChambreController::class, 'destroy'])->whereNumber('idChambre');
+    });
+
+    // Les routes des modules M3 a M6 (clients, reservations...) viendront ici.
 });

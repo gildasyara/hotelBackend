@@ -1,5 +1,5 @@
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { Component, computed, inject } from '@angular/core';
+import { Component, OnInit, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
@@ -11,6 +11,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
 
+import { HotelService } from '../../../modules/hotel/hotel.service';
 import { RoleUtilisateur } from '../../models/enums';
 import { AuthentificationService } from '../../services/authentification.service';
 
@@ -28,6 +29,9 @@ interface EntreeMenu {
  */
 const MENU: EntreeMenu[] = [
   { libelle: 'Accueil', icone: 'home', lien: '/' },
+  { libelle: 'Chambres', icone: 'bed', lien: '/chambres' },
+  { libelle: 'Catégories', icone: 'category', lien: '/categories', roles: [RoleUtilisateur.GERANT] },
+  { libelle: 'Mon hôtel', icone: 'apartment', lien: '/hotel', roles: [RoleUtilisateur.GERANT] },
   { libelle: 'Utilisateurs', icone: 'group', lien: '/utilisateurs', roles: [RoleUtilisateur.GERANT] },
   { libelle: 'Mon compte', icone: 'account_circle', lien: '/compte' },
 ];
@@ -52,8 +56,16 @@ const MENU: EntreeMenu[] = [
   templateUrl: './mise-en-page.html',
   styleUrl: './mise-en-page.scss',
 })
-export class MiseEnPage {
+export class MiseEnPage implements OnInit {
   protected readonly authentification = inject(AuthentificationService);
+  private readonly hotelService = inject(HotelService);
+
+  /** Logo de l'hôtel affiché en haut du menu (s'il en a un). */
+  protected readonly urlLogo = this.hotelService.urlLogo;
+
+  ngOnInit(): void {
+    this.hotelService.chargerLogo();
+  }
 
   /** Sur petit écran, le menu se superpose au contenu et se ferme après un clic. */
   protected readonly ecranReduit = toSignal(

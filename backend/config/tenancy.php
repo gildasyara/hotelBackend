@@ -69,8 +69,12 @@ return [
         'tag_base' => 'hotel_',
     ],
 
+    /*
+     * Fichiers de chaque hotel (logo...) : storage/hotel_<idSociete>/app/.
+     * En test, un autre prefixe (phpunit.xml) evite de toucher aux dossiers des vrais hotels.
+     */
     'filesystem' => [
-        'suffix_base' => 'hotel_',
+        'suffix_base' => env('TENANCY_STORAGE_PREFIX', 'hotel_'),
         'disks' => [
             'local',
             'public',

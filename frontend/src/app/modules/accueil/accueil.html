@@ -6,7 +6,40 @@
     </p>
 
     <div class="cartes">
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>bed</mat-icon>
+          <mat-card-title>Chambres</mat-card-title>
+          <mat-card-subtitle>État des chambres : libres, à nettoyer, en maintenance</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-actions>
+          <a mat-button routerLink="/chambres">Voir les chambres</a>
+        </mat-card-actions>
+      </mat-card>
+
       @if (estGerant()) {
+        <mat-card appearance="outlined">
+          <mat-card-header>
+            <mat-icon mat-card-avatar>apartment</mat-icon>
+            <mat-card-title>Mon hôtel</mat-card-title>
+            <mat-card-subtitle>Informations et logo imprimés sur les documents</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-actions>
+            <a mat-button routerLink="/hotel">Modifier</a>
+          </mat-card-actions>
+        </mat-card>
+
+        <mat-card appearance="outlined">
+          <mat-card-header>
+            <mat-icon mat-card-avatar>category</mat-icon>
+            <mat-card-title>Catégories</mat-card-title>
+            <mat-card-subtitle>Standard, VIP, Suite…</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-actions>
+            <a mat-button routerLink="/categories">Gérer les catégories</a>
+          </mat-card-actions>
+        </mat-card>
+
         <mat-card appearance="outlined">
           <mat-card-header>
             <mat-icon mat-card-avatar>group</mat-icon>
