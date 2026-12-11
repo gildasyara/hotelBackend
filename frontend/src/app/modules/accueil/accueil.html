@@ -28,6 +28,18 @@
         </mat-card-actions>
       </mat-card>
 
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>event</mat-icon>
+          <mat-card-title>Réservations</mat-card-title>
+          <mat-card-subtitle>Chambres retenues à l'avance, avances et planning</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-actions>
+          <a mat-button routerLink="/reservations">Voir les réservations</a>
+          <a mat-button routerLink="/reservations/planning">Planning</a>
+        </mat-card-actions>
+      </mat-card>
+
       @if (estGerant()) {
         <mat-card appearance="outlined">
           <mat-card-header>

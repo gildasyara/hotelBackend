@@ -272,6 +272,34 @@ La liste paginée a la forme `{ data: [...], meta: { current_page, per_page, tot
   et un index unique en base (`client_piece_unique`) le garantit.
 - Dates contrôlées : naissance dans le passé, délivrance ni dans le futur ni avant la naissance.
 
+### Réservations (module M4)
+
+#### API
+
+| Méthode et adresse | Accès | Rôle |
+|---|---|---|
+| `GET /api/reservations?recherche=&statut=&du=&au=&page=&parPage=` | connecté | Réservations, arrivée la plus lointaine d'abord, 25 par page ; recherche sur le numéro, le client et la chambre ; `du`/`au` : séjours qui touchent la période |
+| `GET /api/reservations/planning?du=&au=` | connecté | Réservations non annulées de la période (62 jours max), sans pagination |
+| `GET /api/reservations/chambres-disponibles?dateArriveePrevue=&dateDepartPrevue=&nombrePersonnes=&idReservation=` | connecté | Chambres libres et assez grandes sur la période |
+| `GET /api/reservations/{id}` | connecté | Une réservation, avec son client et sa chambre |
+| `POST /api/reservations`, `PUT /api/reservations/{id}` | gérant, réceptionniste | Crée ou modifie (en attente ou confirmée seulement) |
+| `PATCH /api/reservations/{id}/confirmer` | gérant, réceptionniste | En attente → Confirmée |
+| `PATCH /api/reservations/{id}/annuler` | gérant, réceptionniste | En attente ou Confirmée → Annulée |
+
+#### Règles
+
+- Une réservation couvre les **nuits** de l'arrivée (incluse) au départ (exclu) : un client peut
+  arriver le jour où le précédent part.
+- Une chambre ne peut pas être réservée deux fois sur les mêmes nuits, ni pendant un séjour en cours.
+  La chambre est verrouillée pendant l'enregistrement (deux réceptionnistes en même temps).
+- Nombre de personnes ≤ capacité de la chambre ; arrivée pas dans le passé ; 365 nuitées au plus.
+- **Calculs faits par l'API** : nuitées, montant total = nuitées × prix, reste = total − avance.
+  Le prix reprend celui de la chambre et **peut être remisé**. L'avance est facultative, ne dépasse
+  pas le total, et demande alors un mode de paiement.
+- Numéro attribué automatiquement : `RES-2026-00001`, recommençant à 1 chaque année.
+- Une réservation n'est **jamais supprimée** : annulée, elle reste dans l'historique (avance
+  comprise) et libère la chambre. Le statut « Convertie » sera posé à l'arrivée du client (M5).
+
 ### Deux niveaux de base de données
 
 | Base | Nom | Contenu |

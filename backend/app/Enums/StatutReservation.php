@@ -26,6 +26,22 @@ enum StatutReservation: string
     }
 
     /**
+     * Statuts d'une reservation "en cours" : elle bloque la chambre sur ses dates
+     * et peut encore etre modifiee ou annulee.
+     *
+     * @return list<self>
+     */
+    public static function actifs(): array
+    {
+        return [self::EN_ATTENTE, self::CONFIRMEE];
+    }
+
+    public function estActif(): bool
+    {
+        return in_array($this, self::actifs(), true);
+    }
+
+    /**
      * Liste des valeurs (utile pour la validation : Rule::in(...)).
      *
      * @return list<string>

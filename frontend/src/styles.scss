@@ -145,3 +145,33 @@ app-root {
     background: var(--mat-sys-surface-container-highest);
   }
 }
+
+// Pastille de statut d'une reservation (StatutReservation) ; memes couleurs dans le planning.
+.statut-reservation {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font: var(--mat-sys-label-medium);
+  white-space: nowrap;
+
+  &.EN_ATTENTE {
+    color: #8a4b00;
+    background: #ffe0b2;
+  }
+
+  &.CONFIRMEE {
+    color: #0d47a1;
+    background: #bbdefb;
+  }
+
+  &.CONVERTIE {
+    color: #1b5e20;
+    background: #c8e6c9;
+  }
+
+  &.ANNULEE {
+    color: var(--mat-sys-on-surface-variant);
+    background: var(--mat-sys-surface-container-highest);
+    text-decoration: line-through;
+  }
+}

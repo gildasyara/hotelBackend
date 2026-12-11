@@ -1,0 +1,159 @@
+// Styles communs (.entete-page, .tableau, .statut-reservation) : src/styles.scss.
+
+.navigation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.aller-a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 16px;
+  color: var(--mat-sys-on-surface-variant);
+
+  input {
+    padding: 6px 8px;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: 8px;
+    font: inherit;
+    color: var(--mat-sys-on-surface);
+    background: transparent;
+  }
+}
+
+.defilement {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 900px;
+  table-layout: fixed;
+}
+
+th,
+td {
+  border: 1px solid var(--mat-sys-outline-variant);
+  padding: 0;
+  height: 44px;
+}
+
+thead th {
+  padding: 4px 0;
+  font-weight: normal;
+  text-align: center;
+  line-height: 1.1;
+
+  span {
+    display: block;
+  }
+
+  .jour-semaine,
+  .mois {
+    font: var(--mat-sys-label-small);
+    color: var(--mat-sys-on-surface-variant);
+    text-transform: capitalize;
+  }
+
+  .jour-mois {
+    font: var(--mat-sys-title-small);
+  }
+}
+
+.week-end {
+  background: var(--mat-sys-surface-container-low);
+}
+
+.aujourdhui {
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+.colonne-chambre {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 120px;
+  padding: 4px 8px;
+  text-align: left;
+  background: var(--mat-sys-surface);
+
+  small {
+    display: block;
+    font-weight: normal;
+    color: var(--mat-sys-on-surface-variant);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.libre.passee {
+  background: var(--mat-sys-surface-container-low);
+}
+
+.ajouter {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--mat-sys-primary);
+    background: var(--mat-sys-surface-container);
+  }
+}
+
+.occupee {
+  padding: 3px;
+}
+
+.bloc {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 8px;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+
+  // Réservation qui déborde de la période affichée.
+  &.commence-avant {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  &.finit-apres {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+}
+
+.vide {
+  padding: 24px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+
+  .aide {
+    margin-left: 8px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
