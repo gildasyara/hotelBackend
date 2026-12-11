@@ -145,6 +145,7 @@ CREATE TABLE `gestionhotel_hotel_exemple`.`client` (
   `dateCreation` timestamp NULL DEFAULT NULL,
   `dateModification` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`idClient`),
+  UNIQUE KEY `client_piece_unique` (`typePiece`,`numeroPiece`),
   KEY `client_nomprenom_index` (`nomPrenom`),
   KEY `client_numeropiece_index` (`numeroPiece`),
   KEY `client_telephone_index` (`telephone`)

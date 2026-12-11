@@ -249,6 +249,29 @@ La protection côté Angular ne sert qu'au confort d'affichage : **la sécurité
   Ces dossiers ne sont jamais versionnés.
 - Le comptable consulte les chambres sans rien modifier.
 
+### Clients (module M3)
+
+#### API
+
+| Méthode et adresse | Accès | Rôle |
+|---|---|---|
+| `GET /api/clients?recherche=&page=&parPage=` | connecté | Clients triés par nom, 25 par page (100 max) ; recherche sur le nom, le téléphone et le numéro de pièce |
+| `GET /api/clients/{id}` | connecté | Une fiche, avec `nombreReservations` et `nombreOccupations` |
+| `POST /api/clients`, `PUT /api/clients/{id}` | gérant, réceptionniste | Crée ou modifie une fiche |
+| `DELETE /api/clients/{id}` | gérant | Supprime un client **sans** réservation ni séjour (409 sinon) |
+
+La liste paginée a la forme `{ data: [...], meta: { current_page, per_page, total, last_page } }`.
+
+#### Règles
+
+- **Obligatoires** : nom et prénom, type et numéro de pièce (exigés par la fiche de police).
+  Le reste est facultatif.
+- Le numéro de pièce est enregistré **en majuscules et sans espaces** : « b 1234 » et « B1234 »
+  sont la même pièce.
+- Une pièce (type + numéro) n'appartient qu'à **un seul client** de l'hôtel. La validation l'explique,
+  et un index unique en base (`client_piece_unique`) le garantit.
+- Dates contrôlées : naissance dans le passé, délivrance ni dans le futur ni avant la naissance.
+
 ### Deux niveaux de base de données
 
 | Base | Nom | Contenu |
