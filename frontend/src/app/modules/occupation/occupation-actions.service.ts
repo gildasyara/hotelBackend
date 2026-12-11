@@ -5,12 +5,10 @@ import { Observable, map } from 'rxjs';
 import { Occupation } from '../../core/models/occupation';
 import { Reservation } from '../../core/models/reservation';
 import { NotificationService } from '../../core/services/notification.service';
+import { ouvrirPdf } from '../../shared/fichiers/fichiers';
 import { DocumentSejour, OccupationService } from './occupation.service';
 import { DonneesPaiement, PaiementFormulaire } from './paiement-formulaire/paiement-formulaire';
 import { DonneesFormulaireSejour, SejourFormulaire } from './sejour-formulaire/sejour-formulaire';
-
-/** Délai avant de libérer la mémoire d'un PDF ouvert dans un onglet. */
-const DUREE_VIE_PDF_MS = 60_000;
 
 /**
  * Actions sur un séjour, communes à la liste, à la fiche du séjour et aux réservations.
@@ -71,30 +69,12 @@ export class OccupationActionsService {
     );
   }
 
-  /**
-   * Ouvre la facture ou la fiche de police (PDF) dans un nouvel onglet.
-   * L'onglet est ouvert tout de suite (au clic) pour ne pas être bloqué par le navigateur.
-   */
+  /** Ouvre la facture ou la fiche de police (PDF) dans un nouvel onglet. */
   ouvrirDocument(occupation: Occupation, document: DocumentSejour): void {
-    const onglet = window.open('', '_blank');
-    onglet?.document.write('<p style="font-family: sans-serif">Préparation du document…</p>');
-
-    this.occupationService.document(occupation.idOccupation, document).subscribe({
-      next: (pdf) => {
-        const url = URL.createObjectURL(pdf);
-        if (onglet) {
-          onglet.location.href = url;
-        } else {
-          // Onglet bloqué : téléchargement du fichier.
-          const lien = window.document.createElement('a');
-          lien.href = url;
-          lien.download = `${document}-${occupation.numeroOccupation}.pdf`;
-          lien.click();
-        }
-        setTimeout(() => URL.revokeObjectURL(url), DUREE_VIE_PDF_MS);
-      },
-      error: () => onglet?.close(),
-    });
+    ouvrirPdf(
+      this.occupationService.document(occupation.idOccupation, document),
+      `${document}-${occupation.numeroOccupation}.pdf`,
+    );
   }
 
   private ouvrirSejour(donnees: DonneesFormulaireSejour): Observable<Occupation | undefined> {

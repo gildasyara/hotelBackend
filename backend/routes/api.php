@@ -5,9 +5,11 @@ use App\Http\Controllers\CategorieChambreController;
 use App\Http\Controllers\ChambreController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\CompteController;
+use App\Http\Controllers\EtatController;
 use App\Http\Controllers\HotelController;
 use App\Http\Controllers\OccupationController;
 use App\Http\Controllers\ReservationController;
+use App\Http\Controllers\TableauDeBordController;
 use App\Http\Controllers\UtilisateurController;
 use Illuminate\Support\Facades\Route;
 
@@ -132,5 +134,14 @@ Route::middleware(['auth:sanctum', 'hotel'])->group(function () {
         ->whereNumber(['idOccupation', 'idPaiementOccupation'])
         ->middleware('role:GERANT');
 
-    // Les routes du module M6 (tableau de bord) viendront ici.
+    // M6 : tableau de bord et etats ------------------------------------
+    // Tableau de bord : tous les roles (recettes seulement pour le gerant et le comptable).
+    Route::get('/tableau-de-bord', [TableauDeBordController::class, 'index']);
+    // Registre des clients presents : tous les roles (la reception le tient).
+    Route::get('/etats/clients-presents', [EtatController::class, 'presents']);
+
+    Route::middleware('role:GERANT,COMPTABLE')->group(function () {
+        Route::get('/etats/recettes', [EtatController::class, 'recettes']);
+        Route::get('/etats/sejours', [EtatController::class, 'sejours']);
+    });
 });

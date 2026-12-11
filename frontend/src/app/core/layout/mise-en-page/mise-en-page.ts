@@ -28,11 +28,12 @@ interface EntreeMenu {
  * Les rôles doivent correspondre à ceux des routes (app.routes.ts) et de l'API.
  */
 const MENU: EntreeMenu[] = [
-  { libelle: 'Accueil', icone: 'home', lien: '/' },
+  { libelle: 'Tableau de bord', icone: 'dashboard', lien: '/' },
   { libelle: 'Chambres', icone: 'bed', lien: '/chambres' },
   { libelle: 'Clients', icone: 'people', lien: '/clients' },
   { libelle: 'Séjours', icone: 'hotel', lien: '/sejours' },
   { libelle: 'Réservations', icone: 'event', lien: '/reservations' },
+  { libelle: 'États', icone: 'summarize', lien: '/etats' },
   { libelle: 'Catégories', icone: 'category', lien: '/categories', roles: [RoleUtilisateur.GERANT] },
   { libelle: 'Mon hôtel', icone: 'apartment', lien: '/hotel', roles: [RoleUtilisateur.GERANT] },
   { libelle: 'Utilisateurs', icone: 'group', lien: '/utilisateurs', roles: [RoleUtilisateur.GERANT] },
