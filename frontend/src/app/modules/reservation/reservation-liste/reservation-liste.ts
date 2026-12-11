@@ -14,7 +14,7 @@ import { RouterLink } from '@angular/router';
 import { EMPTY, Observable, Subject, catchError, debounceTime, distinctUntilChanged, switchMap, tap } from 'rxjs';
 
 import { RoleUtilisateur, StatutReservation } from '../../../core/models/enums';
-import { LIBELLES_STATUT_RESERVATION, Reservation } from '../../../core/models/reservation';
+import { LIBELLES_STATUT_RESERVATION, Reservation, peutArriver } from '../../../core/models/reservation';
 import { AuthentificationService } from '../../../core/services/authentification.service';
 import { PaginateurFrancais } from '../../../shared/paginateur/paginateur-francais';
 import { ReservationActionsService } from '../reservation-actions.service';
@@ -64,6 +64,7 @@ export class ReservationListe implements OnInit {
     libelle: LIBELLES_STATUT_RESERVATION[statut],
   }));
   protected readonly enAttente = StatutReservation.EN_ATTENTE;
+  protected readonly peutArriver = peutArriver;
 
   protected readonly colonnes = ['numero', 'client', 'chambre', 'sejour', 'montant', 'reste', 'statut', 'actions'];
   protected readonly reservations = signal<Reservation[]>([]);
@@ -170,6 +171,10 @@ export class ReservationListe implements OnInit {
 
   protected confirmer(reservation: Reservation): void {
     this.suivre(this.actions.confirmer(reservation));
+  }
+
+  protected arriver(reservation: Reservation): void {
+    this.suivre(this.actions.arriver(reservation));
   }
 
   protected annuler(reservation: Reservation): void {

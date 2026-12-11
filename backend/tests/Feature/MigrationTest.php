@@ -32,6 +32,7 @@ class MigrationTest extends TestCase
         'client' => 'idClient',
         'reservation' => 'idReservation',
         'occupation' => 'idOccupation',
+        'paiementoccupation' => 'idPaiementOccupation',
     ];
 
     public function test_les_migrations_centrales_creent_toutes_les_tables(): void

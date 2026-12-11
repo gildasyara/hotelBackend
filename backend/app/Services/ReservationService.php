@@ -135,7 +135,7 @@ class ReservationService
         if ($reservation === null) {
             $reservation = Reservation::create([
                 ...$valeurs,
-                'numeroReservation' => $this->prochainNumero(),
+                'numeroReservation' => Numerotation::prochain(Reservation::class, 'numeroReservation', self::PREFIXE_NUMERO),
                 'dateReservation' => Carbon::today()->toDateString(),
                 'statut' => StatutReservation::EN_ATTENTE,
             ]);
@@ -185,7 +185,7 @@ class ReservationService
     /**
      * Reservations en cours (en attente ou confirmees) dont la periode chevauche [arrivee, depart[.
      */
-    private function reservationsQuiChevauchent(Carbon $arrivee, Carbon $depart, ?int $idReservationIgnoree)
+    public function reservationsQuiChevauchent(Carbon $arrivee, Carbon $depart, ?int $idReservationIgnoree)
     {
         return Reservation::query()
             ->whereIn('statut', array_map(fn (StatutReservation $statut) => $statut->value, StatutReservation::actifs()))
@@ -201,11 +201,12 @@ class ReservationService
      *
      * @return Collection<int, Occupation>
      */
-    private function occupationsQuiChevauchent(Carbon $arrivee, Carbon $depart)
+    public function occupationsQuiChevauchent(Carbon $arrivee, Carbon $depart, ?int $idOccupationIgnoree = null)
     {
         $demain = Carbon::tomorrow();
 
         return Occupation::query()
+            ->when($idOccupationIgnoree, fn ($requete, $id) => $requete->where('idOccupation', '!=', $id))
             ->where('dateArrivee', '<', $depart->toDateString())
             ->where(fn ($ou) => $ou->whereNull('dateDepart')->orWhere('dateDepart', '>', $arrivee->toDateString()))
             ->get()
@@ -219,22 +220,5 @@ class ReservationService
                 return $fin->max($demain)->gt($arrivee);
             })
             ->values();
-    }
-
-    /**
-     * Numero suivant de l'annee : RES-2026-00001, RES-2026-00002...
-     */
-    private function prochainNumero(): string
-    {
-        $prefixe = self::PREFIXE_NUMERO.'-'.Carbon::today()->year.'-';
-
-        $dernier = Reservation::query()
-            ->where('numeroReservation', 'like', $prefixe.'%')
-            ->orderByDesc('numeroReservation')
-            ->value('numeroReservation');
-
-        $suivant = $dernier === null ? 1 : ((int) substr($dernier, strlen($prefixe))) + 1;
-
-        return $prefixe.str_pad((string) $suivant, 5, '0', STR_PAD_LEFT);
     }
 }

@@ -133,6 +133,16 @@ return [
         'prixNuitee' => 'prix de la nuitée',
         'avancePayee' => 'avance',
         'modePaiement' => 'mode de paiement',
+        // M5 : sejours
+        'idReservation' => 'réservation',
+        'nombreNuitees' => 'nombre de nuitées',
+        'provenance' => 'provenance',
+        'destination' => 'destination',
+        'motif' => 'motif du séjour',
+        'moyenTransport' => 'moyen de transport',
+        'immatriculation' => 'immatriculation',
+        'montantVerse' => 'montant versé',
+        'montant' => 'montant',
         'du' => 'date de début',
         'au' => 'date de fin',
         // Inscription (champs imbriques)

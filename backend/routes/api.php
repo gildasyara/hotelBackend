@@ -6,6 +6,7 @@ use App\Http\Controllers\ChambreController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\CompteController;
 use App\Http\Controllers\HotelController;
+use App\Http\Controllers\OccupationController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\UtilisateurController;
 use Illuminate\Support\Facades\Route;
@@ -112,5 +113,24 @@ Route::middleware(['auth:sanctum', 'hotel'])->group(function () {
         Route::patch('/reservations/{idReservation}/annuler', [ReservationController::class, 'annuler'])->whereNumber('idReservation');
     });
 
-    // Les routes des modules M5 et M6 (occupations, tableau de bord) viendront ici.
+    // M5 : sejours (arrivee, versements, depart, documents) ---------
+    Route::get('/occupations', [OccupationController::class, 'index']);
+    Route::get('/occupations/{idOccupation}', [OccupationController::class, 'show'])->whereNumber('idOccupation');
+    Route::get('/occupations/{idOccupation}/facture', [OccupationController::class, 'facture'])->whereNumber('idOccupation');
+    Route::get('/occupations/{idOccupation}/fiche-police', [OccupationController::class, 'fichePolice'])->whereNumber('idOccupation');
+
+    Route::middleware('role:GERANT,RECEPTIONNISTE')->group(function () {
+        Route::post('/occupations', [OccupationController::class, 'store']);
+        Route::put('/occupations/{idOccupation}', [OccupationController::class, 'update'])->whereNumber('idOccupation');
+        Route::post('/occupations/{idOccupation}/paiements', [OccupationController::class, 'encaisser'])->whereNumber('idOccupation');
+        Route::post('/occupations/{idOccupation}/depart', [OccupationController::class, 'depart'])
+            ->whereNumber('idOccupation')
+            ->name('occupations.depart');
+    });
+
+    Route::delete('/occupations/{idOccupation}/paiements/{idPaiementOccupation}', [OccupationController::class, 'supprimerPaiement'])
+        ->whereNumber(['idOccupation', 'idPaiementOccupation'])
+        ->middleware('role:GERANT');
+
+    // Les routes du module M6 (tableau de bord) viendront ici.
 });
