@@ -330,6 +330,31 @@ La liste paginée a la forme `{ data: [...], meta: { current_page, per_page, tot
 - Numéro attribué automatiquement : `SEJ-2026-00001`.
 - PDF générés par le serveur avec `barryvdh/laravel-dompdf` (vues dans `resources/views/pdf`).
 
+### Tableau de bord et états (module M6)
+
+#### API
+
+| Méthode et adresse | Accès | Rôle |
+|---|---|---|
+| `GET /api/tableau-de-bord` | connecté | Chambres par état et taux d'occupation, activité du jour, arrivées attendues, départs prévus ; `recettes` (aujourd'hui, mois en cours, reste à encaisser) pour le gérant et le comptable, `null` sinon |
+| `GET /api/etats/recettes?du=&au=&format=` | gérant, comptable | Argent encaissé sur la période, par mode de paiement et par jour, puis le détail |
+| `GET /api/etats/sejours?du=&au=&format=` | gérant, comptable | Séjours présents à un moment de la période, avec versé et reste dû |
+| `GET /api/etats/clients-presents?date=&format=` | connecté | Registre des clients présents la nuit choisie (aujourd'hui par défaut) |
+
+Sans `format`, l'état est renvoyé en JSON (affiché à l'écran) ; `format=pdf` l'imprime,
+`format=xlsx` l'exporte en classeur Excel (bibliothèque `openspout/openspout`).
+
+#### Règles
+
+- **Recettes = argent encaissé**, à la date de l'encaissement : versements des séjours (remboursements
+  du trop-perçu en négatif) et avances des réservations pas encore converties (y compris annulées).
+  L'avance d'une réservation convertie est déjà un versement du séjour : elle n'est pas comptée deux fois.
+- Taux d'occupation : chambres occupées / chambres hors maintenance.
+- Un état couvre au plus 366 jours ; le registre des clients présents n'accepte pas de date future.
+- Pas de graphiques : chiffres et tableaux.
+- Les trois formats (écran, PDF, Excel) sont produits à partir du même objet `App\Etats\Etat`
+  (`app/Services/EtatService.php`) : un nouvel état n'a qu'une méthode à écrire.
+
 ### Deux niveaux de base de données
 
 | Base | Nom | Contenu |

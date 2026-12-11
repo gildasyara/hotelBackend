@@ -1,0 +1,38 @@
+// Cadre commun (.tableau, .vide) : src/styles.scss.
+
+table.etat {
+  border-collapse: collapse;
+  font: var(--mat-sys-body-medium);
+
+  th,
+  td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  th {
+    font: var(--mat-sys-title-small);
+    color: var(--mat-sys-on-surface-variant);
+    white-space: nowrap;
+  }
+
+  tbody tr:hover {
+    background: var(--mat-sys-surface-container-low);
+  }
+
+  tfoot td {
+    font-weight: 600;
+    background: var(--mat-sys-surface-container);
+    border-bottom: none;
+  }
+
+  .droite {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .negatif {
+    color: var(--mat-sys-error);
+  }
+}

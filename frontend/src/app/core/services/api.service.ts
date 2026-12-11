@@ -33,8 +33,8 @@ export class ApiService {
     return this.http.delete<T>(`${this.baseUrl}/${chemin}`);
   }
 
-  /** Fichier binaire (image...), envoyé avec le jeton comme toute autre requête. */
-  fichier(chemin: string): Observable<Blob> {
-    return this.http.get(`${this.baseUrl}/${chemin}`, { responseType: 'blob' });
+  /** Fichier binaire (image, PDF, Excel...), envoyé avec le jeton comme toute autre requête. */
+  fichier(chemin: string, params?: HttpParams): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/${chemin}`, { params, responseType: 'blob' });
   }
 }

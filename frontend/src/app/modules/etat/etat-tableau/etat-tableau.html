@@ -1,0 +1,37 @@
+<div class="tableau">
+  <table class="etat">
+    <thead>
+      <tr>
+        @for (colonne of colonnes(); track colonne.cle) {
+          <th [class.droite]="aDroite(colonne.type)">{{ colonne.libelle }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (ligne of lignes(); track $index) {
+        <tr>
+          @for (colonne of colonnes(); track colonne.cle) {
+            <td [class.droite]="aDroite(colonne.type)" [class.negatif]="colonne.type === 'montant' && +(ligne[colonne.cle] ?? 0) < 0">
+              {{ formater(ligne[colonne.cle], colonne.type) }}
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td class="vide" [attr.colspan]="colonnes().length">{{ messageVide() }}</td>
+        </tr>
+      }
+    </tbody>
+    @if (lignes().length > 0 && totaux().length > 0) {
+      <tfoot>
+        @for (total of totaux(); track $index) {
+          <tr>
+            @for (colonne of colonnes(); track colonne.cle) {
+              <td [class.droite]="aDroite(colonne.type)">{{ formater(total[colonne.cle], colonne.type) }}</td>
+            }
+          </tr>
+        }
+      </tfoot>
+    }
+  </table>
+</div>

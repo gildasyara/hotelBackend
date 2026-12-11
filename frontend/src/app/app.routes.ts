@@ -30,7 +30,7 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        title: 'Accueil · Gestion Hôtel',
+        title: 'Tableau de bord · Gestion Hôtel',
         loadComponent: () => import('./modules/accueil/accueil').then((m) => m.Accueil),
       },
       // M2 : paramétrage de l'hôtel
@@ -69,6 +69,12 @@ export const routes: Routes = [
         title: 'Séjour · Gestion Hôtel',
         loadComponent: () =>
           import('./modules/occupation/occupation-detail/occupation-detail').then((m) => m.OccupationDetail),
+      },
+      // M6 : états (recettes et séjours : gérant et comptable, filtrés dans la page et par l'API)
+      {
+        path: 'etats',
+        title: 'États · Gestion Hôtel',
+        loadComponent: () => import('./modules/etat/etat-page/etat-page').then((m) => m.EtatPage),
       },
       {
         path: 'categories',

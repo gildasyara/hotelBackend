@@ -22,7 +22,8 @@
         table.champs { width: 100%; border-collapse: collapse; }
         table.champs td { padding: 3px 4px; vertical-align: top; }
         table.champs td.libelle { width: 32%; color: #555; }
-        .droite { text-align: right; }
+        .droite, table.grille .droite { text-align: right; }
+        table.etat th, table.etat td { font-size: 8.5pt; padding: 4px 5px; }
         .total td { font-weight: bold; background: #eef3f8; }
         .mention { margin-top: 10px; font-size: 9pt; color: #555; }
         .signatures { width: 100%; margin-top: 30px; }
