@@ -8,7 +8,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * Societe (hotel) telle que renvoyee a ses utilisateurs.
- * Le nom de la base (nomBase) n'est jamais expose.
+ * Ni le nom de la base (nomBase) ni le chemin du logo ne sont exposes :
+ * le logo s'obtient par GET /api/hotel/logo.
  *
  * @mixin Societe
  */
@@ -22,7 +23,8 @@ class HotelResource extends JsonResource
             'telephone' => $this->telephone,
             'email' => $this->email,
             'adresse' => $this->adresse,
-            'logo' => $this->logo,
+            'entete' => $this->entete,
+            'possedeLogo' => $this->logo !== null,
             'statut' => $this->statut->value,
             'dateInscription' => $this->dateInscription?->toDateString(),
         ];

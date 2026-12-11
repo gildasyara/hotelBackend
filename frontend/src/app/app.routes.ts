@@ -33,6 +33,28 @@ export const routes: Routes = [
         title: 'Accueil · Gestion Hôtel',
         loadComponent: () => import('./modules/accueil/accueil').then((m) => m.Accueil),
       },
+      // M2 : paramétrage de l'hôtel
+      {
+        path: 'chambres',
+        title: 'Chambres · Gestion Hôtel',
+        loadComponent: () => import('./modules/chambre/chambre-liste/chambre-liste').then((m) => m.ChambreListe),
+      },
+      {
+        path: 'categories',
+        title: 'Catégories de chambres · Gestion Hôtel',
+        canActivate: [roleGuard],
+        data: { roles: [RoleUtilisateur.GERANT] },
+        loadComponent: () =>
+          import('./modules/chambre/categorie-liste/categorie-liste').then((m) => m.CategorieListe),
+      },
+      {
+        path: 'hotel',
+        title: 'Mon hôtel · Gestion Hôtel',
+        canActivate: [roleGuard],
+        data: { roles: [RoleUtilisateur.GERANT] },
+        loadComponent: () =>
+          import('./modules/hotel/hotel-informations/hotel-informations').then((m) => m.HotelInformations),
+      },
       {
         path: 'utilisateurs',
         title: 'Utilisateurs · Gestion Hôtel',

@@ -1,0 +1,39 @@
+.champs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: min(560px, 85vw);
+}
+
+.ligne {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+
+  &.trois {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (max-width: 600px) {
+    &,
+    &.trois {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+.equipements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin: 0 0 16px;
+  padding: 4px 8px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+
+  legend {
+    padding: 0 4px;
+    font: var(--mat-sys-body-small);
+    color: var(--mat-sys-on-surface-variant);
+  }
+}

@@ -18,7 +18,10 @@ export interface Hotel {
   telephone: string | null;
   email: string | null;
   adresse: string | null;
-  logo: string | null;
+  /** Texte imprimé en haut des factures et fiches de police. */
+  entete: string | null;
+  /** Le logo s'obtient par GET /api/hotel/logo (HotelService). */
+  possedeLogo: boolean;
   statut: StatutSociete;
   dateInscription: string | null;
 }
