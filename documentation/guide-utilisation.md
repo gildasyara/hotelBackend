@@ -48,7 +48,7 @@ un bouton **Arrivée** ou **Départ** pour aller plus vite.
 
 ### Réservations
 
-1. **Réservations → Nouvelle réservation** : client (ou **Nouveau client**), chambre, dates d'arrivée
+1. menu **Réservations**, bouton **Nouvelle réservation** : client (ou **Nouveau client**), chambre, dates d'arrivée
    et de départ, nombre de personnes. Le montant est calculé automatiquement ; le prix peut être remisé.
    Une avance peut être encaissée tout de suite.
 2. La réservation est **En attente**, puis **Confirmée** (bouton **Confirmer**).
@@ -61,7 +61,7 @@ Une chambre ne peut pas être réservée deux fois pour les mêmes nuits : le lo
 
 - Client avec réservation : sur la réservation (ou le tableau de bord), bouton **Arrivée du client**.
   Les informations sont reprises et l'avance devient le premier versement.
-- Client sans réservation : **Séjours → Arrivée d'un client**.
+- Client sans réservation : menu **Séjours**, bouton **Arrivée d'un client**.
 
 La chambre doit être **Libre** ; elle passe à **Occupée**.
 

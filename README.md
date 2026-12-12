@@ -23,7 +23,7 @@ de celles des autres, et peuvent être sauvegardées ou restaurées sans toucher
 
 | Outil | Version | Vérifier avec |
 |---|---|---|
-| PHP | ≥ 8.3 | `php -v` |
+| PHP | ≥ 8.4 | `php -v` |
 | Composer | 2.x | `composer --version` |
 | Node.js | 20.19+, 22.12+ ou 24+ | `node -v` |
 | MySQL | 8.x, démarré | `mysql --version` |

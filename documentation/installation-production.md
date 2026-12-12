@@ -1,6 +1,6 @@
 # Guide d'installation en production
 
-Ce guide met Gestion Hôtel en ligne sur un serveur **Ubuntu 24.04** (VPS), avec Nginx, PHP 8.3,
+Ce guide met Gestion Hôtel en ligne sur un serveur **Ubuntu 24.04** (VPS), avec Nginx, PHP 8.4,
 MySQL 8 et un certificat HTTPS gratuit (Let's Encrypt).
 
 Les commandes sont à taper sur le serveur, connecté en SSH avec un compte qui a le droit `sudo`.
@@ -27,10 +27,15 @@ Remplacez partout :
 ```bash
 sudo apt update && sudo apt upgrade -y
 
+# PHP 8.4 : Ubuntu 24.04 ne fournit que PHP 8.3, on ajoute le depot ondrej/php (le plus utilise pour PHP)
+sudo apt install -y software-properties-common
+sudo add-apt-repository -y ppa:ondrej/php
+sudo apt update
+
 # Serveur web, base de donnees, PHP et ses extensions
 sudo apt install -y nginx mysql-server git unzip \
-  php8.3-fpm php8.3-cli php8.3-mysql php8.3-mbstring php8.3-xml php8.3-curl \
-  php8.3-zip php8.3-gd php8.3-intl php8.3-bcmath
+  php8.4-fpm php8.4-cli php8.4-mysql php8.4-mbstring php8.4-xml php8.4-curl \
+  php8.4-zip php8.4-gd php8.4-intl php8.4-bcmath
 
 # Composer (gestionnaire de dependances PHP)
 curl -sS https://getcomposer.org/installer | sudo php -- --install-dir=/usr/local/bin --filename=composer
@@ -43,7 +48,7 @@ sudo apt install -y nodejs
 sudo apt install -y certbot python3-certbot-nginx
 ```
 
-Vérification : `php -v` (8.3), `composer -V`, `node -v` (22), `mysql --version` (8.0).
+Vérification : `php -v` (8.4), `composer -V`, `node -v` (22), `mysql --version` (8.0).
 
 ## 3. Préparer MySQL
 
@@ -78,8 +83,8 @@ sudo chown www-data:www-data /var/www
 sudo -u www-data -H git clone -b main https://github.com/gildasyara/hotelBackend.git /var/www/gestionhotel
 ```
 
-> Si le dépôt est privé, GitHub demande un identifiant et un **jeton d'accès** (Settings → Developer settings →
-> Personal access tokens), à la place du mot de passe.
+> Si le dépôt est privé, GitHub demande un identifiant et un **jeton d'accès** (Settings, puis Developer settings,
+> puis Personal access tokens), à la place du mot de passe.
 
 ## 5. Installer le backend (Laravel)
 
@@ -156,7 +161,7 @@ sudo nginx -t && sudo systemctl reload nginx
 ```
 
 `nginx -t` doit répondre « syntax is ok » et « test is successful ».
-Si la version de PHP n'est pas 8.3, adaptez `php8.3-fpm.sock` dans le fichier (`ls /run/php/` donne le bon nom).
+Si la version de PHP n'est pas 8.4, adaptez `php8.4-fpm.sock` dans le fichier (`ls /run/php/` donne le bon nom).
 
 Vérification : `curl http://hotel.exemple.com/api/ping` répond `{"application":"Gestion Hotel","statut":"OK"}`.
 
@@ -230,7 +235,7 @@ scp -r utilisateur@hotel.exemple.com:/var/www/gestionhotel/backend/storage/app/p
 
 ### Restaurer un hôtel
 
-- Depuis l'espace administrateur : fiche de l'hôtel → **Sauvegardes** → bouton de restauration.
+- Depuis l'espace administrateur : fiche de l'hôtel, section **Sauvegardes**, bouton de restauration.
 - Ou sur le serveur :
 
   ```bash
@@ -279,21 +284,21 @@ et recompile le frontend. Il s'arrête à la première erreur.
 
 ## 13. Vérifications après l'installation
 
-- [ ] `https://hotel.exemple.com` affiche la page de connexion, avec le cadenas HTTPS.
-- [ ] `http://hotel.exemple.com` redirige vers `https://`.
-- [ ] Inscription d'un hôtel d'essai, connexion, création d'une chambre et d'un client.
-- [ ] Une facture PDF et un état Excel s'ouvrent.
-- [ ] `https://hotel.exemple.com/admin` : connexion de l'administrateur, l'hôtel d'essai apparaît.
-- [ ] Fiche de l'hôtel → **Sauvegarder maintenant**, puis téléchargement du fichier.
-- [ ] Le lendemain : une sauvegarde « Automatique » apparaît pour chaque hôtel.
-- [ ] `https://hotel.exemple.com/.env` répond 404 (fichier jamais servi).
-- [ ] Une adresse inexistante de l'API (`/api/inconnue`) répond 404, sans détail technique.
+- `https://hotel.exemple.com` affiche la page de connexion, avec le cadenas HTTPS.
+- `http://hotel.exemple.com` redirige vers `https://`.
+- Inscription d'un hôtel d'essai, connexion, création d'une chambre et d'un client.
+- Une facture PDF et un état Excel s'ouvrent.
+- `https://hotel.exemple.com/admin` : connexion de l'administrateur, l'hôtel d'essai apparaît.
+- Sur la fiche de l'hôtel, **Sauvegarder maintenant**, puis téléchargement du fichier.
+- Le lendemain : une sauvegarde « Automatique » apparaît pour chaque hôtel.
+- `https://hotel.exemple.com/.env` répond 404 (fichier jamais servi).
+- Une adresse inexistante de l'API (`/api/inconnue`) répond 404, sans détail technique.
 
 ## 14. En cas de problème
 
 | Symptôme | Où regarder |
 |---|---|
-| Page blanche ou « 502 Bad Gateway » | `sudo systemctl status php8.3-fpm` ; `sudo tail -50 /var/log/nginx/error.log` |
+| Page blanche ou « 502 Bad Gateway » | `sudo systemctl status php8.4-fpm` ; `sudo tail -50 /var/log/nginx/error.log` |
 | Erreur 500 de l'API | `sudo tail -100 /var/www/gestionhotel/backend/storage/logs/laravel-$(date +%F).log` |
 | « Permission denied » dans les journaux | `sudo chown -R www-data:www-data /var/www/gestionhotel` |
 | Modification de `.env` sans effet | `sudo -u www-data php artisan optimize` |

@@ -31,7 +31,7 @@ class Installer extends Command
 
     protected $description = 'Installe ou met a jour le backend (base centrale, migrations, formules, bases hotel)';
 
-    private const VERSION_PHP_MIN = '8.3.0';
+    private const VERSION_PHP_MIN = '8.4.0';
 
     private const VERSION_MYSQL_MIN = '8.0.0';
 
