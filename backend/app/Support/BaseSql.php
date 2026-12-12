@@ -11,7 +11,10 @@ use RuntimeException;
  * Format du fichier produit :
  *  - une instruction par ligne (les retours a la ligne des valeurs sont echappes) ;
  *  - uniquement DROP TABLE IF EXISTS, CREATE TABLE, INSERT INTO et CREATE [UNIQUE] INDEX ;
- *  - les lignes commencant par "--" sont des commentaires.
+ *  - les lignes commencant par "--" sont des commentaires ;
+ *  - MySQL : en tete et en fin, des commentaires executables "/*!40014 ..." (comme mysqldump) desactivent puis
+ *    reactivent les cles etrangeres quand le fichier est rejoue a la main. L'import ci-dessous les ignore :
+ *    il gere lui-meme les cles etrangeres.
  *
  * Fonctionne avec MySQL (production) et SQLite (tests automatiques).
  * Un fichier MySQL peut aussi etre rejoue a la main : mysql -u root -p nom_base < base.sql
@@ -39,6 +42,9 @@ final class BaseSql
         $index = [];
 
         fwrite($flux, '-- Gestion Hotel : sauvegarde SQL ('.$connexion->getDriverName().') du '.now()->toDateTimeString()."\n");
+        if ($mysql) {
+            fwrite($flux, "/*!40101 SET NAMES utf8mb4 */;\n/*!40014 SET FOREIGN_KEY_CHECKS=0 */;\n");
+        }
 
         foreach ($tables as $table) {
             $q = self::nomProtege($table, $mysql);
@@ -55,6 +61,10 @@ final class BaseSql
 
         foreach ($index as $creationIndex) {
             fwrite($flux, self::uneLigne($creationIndex).";\n");
+        }
+
+        if ($mysql) {
+            fwrite($flux, "\n/*!40014 SET FOREIGN_KEY_CHECKS=1 */;\n");
         }
 
         return count($tables);
@@ -125,11 +135,11 @@ final class BaseSql
         }
     }
 
-    /** L'instruction d'une ligne, sans le ";" final, ou null pour une ligne vide ou un commentaire. */
+    /** L'instruction d'une ligne, sans le ";" final, ou null pour une ligne vide ou un commentaire (ignore). */
     private static function instruction(string $ligne): ?string
     {
         $ligne = rtrim($ligne, "\r\n");
-        if (trim($ligne) === '' || str_starts_with($ligne, '--')) {
+        if (trim($ligne) === '' || str_starts_with($ligne, '--') || str_starts_with($ligne, '/*!')) {
             return null;
         }
 

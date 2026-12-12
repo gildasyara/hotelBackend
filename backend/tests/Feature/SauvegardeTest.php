@@ -63,6 +63,7 @@ class SauvegardeTest extends TestCase
             Client::create(['nomPrenom' => 'Awa Ouédraogo', 'typePiece' => 'CNIB', 'numeroPiece' => 'B123', 'adresse' => self::ADRESSE]);
             Storage::disk('local')->put('logo/logo.png', 'IMAGE-ORIGINALE');
         });
+        $societe->update(['logo' => 'logo/logo.png']);
     }
 
     public function test_l_administrateur_sauvegarde_puis_restaure_un_hotel(): void
@@ -81,8 +82,9 @@ class SauvegardeTest extends TestCase
         $societe->run(function () {
             Client::query()->delete();
             CategorieChambre::create(['designation' => 'Ajoutée après']);
-            Storage::disk('local')->put('logo/logo.png', 'IMAGE-MODIFIEE');
+            Storage::disk('local')->delete('logo/logo.png');
         });
+        $societe->update(['logo' => null]);
 
         $this->postJson("/api/admin/hotels/{$societe->idSociete}/sauvegardes/{$nom}/restaurer", ['confirmation' => 'Autre nom'], $admin)
             ->assertUnprocessable()
@@ -100,6 +102,8 @@ class SauvegardeTest extends TestCase
             // L'hotel fonctionne normalement apres la restauration.
             CategorieChambre::create(['designation' => 'Nouvelle']);
         });
+        // La reference du logo (base centrale) suit les fichiers restaures.
+        $this->assertSame('logo/logo.png', $societe->fresh()->logo);
 
         // On peut revenir a l'etat d'avant la restauration.
         $securite = collect($this->getJson("/api/admin/hotels/{$societe->idSociete}/sauvegardes", $admin)->json())
@@ -107,6 +111,7 @@ class SauvegardeTest extends TestCase
         $this->postJson("/api/admin/hotels/{$societe->idSociete}/sauvegardes/{$securite}/restaurer", ['confirmation' => 'Hotel Test'], $admin)
             ->assertOk();
         $societe->run(fn () => $this->assertSame(0, Client::query()->count()));
+        $this->assertNull($societe->fresh()->logo);
 
         $this->get("/api/admin/hotels/{$societe->idSociete}/sauvegardes/{$nom}", $admin)
             ->assertOk()

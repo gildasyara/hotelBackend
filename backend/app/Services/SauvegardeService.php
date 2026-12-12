@@ -397,8 +397,25 @@ class SauvegardeService
         // Une sauvegarde ancienne est mise a niveau avec les migrations ajoutees depuis.
         Artisan::call('tenants:migrate', ['--tenants' => [$societe->getTenantKey()], '--force' => true]);
 
-        $this->restaurerFichiers($zip, $societe->run(fn () => storage_path('app')));
+        $dossierFichiers = $societe->run(fn () => storage_path('app'));
+        $this->restaurerFichiers($zip, $dossierFichiers);
         $zip->close();
+
+        $this->recalerLogo($societe, $dossierFichiers);
+    }
+
+    /**
+     * Le logo est un fichier de l'hotel mais sa reference est dans la base centrale (societe.logo) :
+     * apres une restauration, elle doit designer le logo restaure (ou aucun).
+     */
+    private function recalerLogo(Societe $societe, string $dossierFichiers): void
+    {
+        $logos = File::isDirectory($dossierFichiers.DIRECTORY_SEPARATOR.Societe::DOSSIER_LOGO)
+            ? File::files($dossierFichiers.DIRECTORY_SEPARATOR.Societe::DOSSIER_LOGO)
+            : [];
+
+        $societe->logo = $logos === [] ? null : Societe::DOSSIER_LOGO.'/'.$logos[0]->getFilename();
+        $societe->save();
     }
 
     private function appliquerCentrale(string $chemin): void

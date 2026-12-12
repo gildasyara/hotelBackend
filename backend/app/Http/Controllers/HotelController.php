@@ -19,9 +19,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class HotelController extends Controller
 {
-    /** Dossier du logo dans les fichiers de l'hotel (disque "local" de l'hotel courant). */
-    private const DOSSIER_LOGO = 'logo';
-
     /**
      * GET /api/hotel
      */
@@ -67,7 +64,7 @@ class HotelController extends Controller
 
         $this->supprimerFichierLogo($societe);
 
-        $societe->logo = $fichier->storeAs(self::DOSSIER_LOGO, 'logo.'.$fichier->extension(), 'local');
+        $societe->logo = $fichier->storeAs(Societe::DOSSIER_LOGO, 'logo.'.$fichier->extension(), 'local');
         $societe->save();
 
         return new HotelResource($societe);
