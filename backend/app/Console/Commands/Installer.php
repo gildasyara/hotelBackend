@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\AbonnementService;
 use App\Support\FichierEnv;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
@@ -19,7 +20,8 @@ use Throwable;
  *  3. verifie la connexion MySQL (demande les identifiants s'ils sont absents ou faux) ;
  *  4. cree la base centrale si elle n'existe pas ;
  *  5. lance les migrations centrales et le seeder des formules ;
- *  6. applique les migrations "hotel" a toutes les bases d'hotel existantes.
+ *  6. applique les migrations "hotel" a toutes les bases d'hotel existantes ;
+ *  7. donne une periode d'essai aux hotels inscrits avant les abonnements (M7).
  *
  * Ne supprime jamais rien.
  */
@@ -55,6 +57,7 @@ class Installer extends Command
             'Migrations centrales' => fn () => $this->executer('migrate', ['--force' => true]),
             'Formules d\'abonnement' => fn () => $this->executer('db:seed', ['--force' => true], 'Formules a jour'),
             'Bases des hotels' => fn () => $this->migrerBasesHotel(),
+            'Abonnements' => fn () => $this->demarrerEssaisManquants(),
         ];
 
         foreach ($etapes as $libelle => $etape) {
@@ -275,6 +278,23 @@ class Installer extends Command
         }
 
         return $this->executer('tenants:migrate', [], "{$nombre} base(s) d'hotel a jour");
+    }
+
+    private function demarrerEssaisManquants(): bool
+    {
+        try {
+            $nombre = app(AbonnementService::class)->demarrerEssaisManquants();
+        } catch (Throwable $e) {
+            $this->erreur($e->getMessage());
+
+            return false;
+        }
+
+        $this->ok($nombre === 0
+            ? 'Chaque hotel a un abonnement'
+            : "{$nombre} hotel(s) sans abonnement : periode d'essai de ".AbonnementService::DUREE_ESSAI_JOURS.' jours offerte');
+
+        return true;
     }
 
     /**

@@ -1,0 +1,94 @@
+<header class="entete-page">
+  <div>
+    <h1>Abonnement</h1>
+    <p>Votre formule, ses limites et vos paiements à la plateforme.</p>
+  </div>
+</header>
+
+@if (chargement()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (page(); as p) {
+  <section class="situation" [class.alerte]="p.situation.alerte" [class.bloque]="p.situation.lectureSeule">
+    <div class="etat">
+      <span class="etiquette">{{ p.situation.etatLibelle }}</span>
+      <strong>Formule {{ p.situation.formule.designation }}</strong>
+      @if (p.situation.dateFin) {
+        <span>
+          @if (p.situation.joursRestants !== null) {
+            Jusqu'au {{ p.situation.dateFin | date: 'dd/MM/yyyy' }}
+            ({{ p.situation.joursRestants }} jour(s) restant(s))
+          } @else {
+            Terminé le {{ p.situation.dateFin | date: 'dd/MM/yyyy' }}
+          }
+        </span>
+      }
+    </div>
+    @if (p.situation.message) {
+      <p class="message">{{ p.situation.message }}</p>
+    }
+  </section>
+
+  <div class="limites">
+    <div class="limite">
+      <span class="valeur">{{ libelleLimite(p.utilisation.chambres, p.situation.formule.nombreChambresMax) }}</span>
+      <span>Chambres</span>
+    </div>
+    <div class="limite">
+      <span class="valeur">{{ libelleLimite(p.utilisation.utilisateurs, p.situation.formule.nombreUtilisateursMax) }}</span>
+      <span>Utilisateurs actifs (gérant compris)</span>
+    </div>
+  </div>
+
+  <h2>Comment payer</h2>
+  <div class="paiement">
+    <p>
+      Réglez votre abonnement par Orange Money, Moov Money ou en espèces auprès de
+      <strong>{{ p.contact.nom }}</strong>, en indiquant le nom de votre hôtel. Le paiement est enregistré par
+      la plateforme : la nouvelle période commence à la fin de la période en cours, sans perte de jours.
+    </p>
+    @if (p.contact.telephone || p.contact.email) {
+      <p class="contact">
+        @if (p.contact.telephone) {
+          <span><mat-icon>call</mat-icon> {{ p.contact.telephone }}</span>
+        }
+        @if (p.contact.email) {
+          <span><mat-icon>mail</mat-icon> {{ p.contact.email }}</span>
+        }
+      </p>
+    }
+  </div>
+
+  <h2>Formules</h2>
+  <div class="tableau">
+    <table class="formules">
+      <thead>
+        <tr>
+          <th>Formule</th>
+          <th class="droite">Chambres</th>
+          <th class="droite">Utilisateurs</th>
+          <th class="droite">Prix par mois</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (f of p.formules; track f.idFormule) {
+          <tr [class.courante]="f.idFormule === p.situation.formule.idFormule">
+            <td>
+              {{ f.designation }}
+              @if (f.idFormule === p.situation.formule.idFormule) {
+                <span class="courante-etiquette">votre formule</span>
+              }
+            </td>
+            <td class="droite">{{ f.nombreChambresMax ?? 'Illimité' }}</td>
+            <td class="droite">{{ f.nombreUtilisateursMax }}</td>
+            <td class="droite">{{ f.prixMensuel | number: '1.0-0' }} F</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Historique</h2>
+  <app-historique-abonnement [historique]="p.historique" />
+}

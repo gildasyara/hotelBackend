@@ -5,19 +5,22 @@ import { catchError, throwError } from 'rxjs';
 
 import { ErreurApi } from '../models/session';
 import { AuthentificationService } from '../services/authentification.service';
+import { espaceDeLaRequete } from '../services/jeton.service';
 import { NotificationService } from '../services/notification.service';
+import { SessionAdministrateurService } from '../services/session-administrateur.service';
 
 /**
  * Traitement commun des erreurs HTTP.
  *
- * - 401 : session expirée ou révoquée -> retour à la page de connexion ;
- * - 403, 404, 429, 5xx, serveur injoignable -> message à l'écran ;
+ * - 401 : session expirée ou révoquée -> retour à la page de connexion (de l'hôtel ou de l'administrateur) ;
+ * - 402 (abonnement expiré : consultation seule), 403, 404, 429, 5xx, serveur injoignable -> message à l'écran ;
  * - 422 (erreurs de saisie) : laissées aux formulaires, qui les affichent sous chaque champ.
  *
  * L'erreur est toujours renvoyée à l'appelant, qui peut la traiter en plus.
  */
 export const erreurInterceptor: HttpInterceptorFn = (requete, suivant) => {
   const authentification = inject(AuthentificationService);
+  const sessionAdministrateur = inject(SessionAdministrateurService);
   const notification = inject(NotificationService);
   const router = inject(Router);
 
@@ -32,7 +35,13 @@ export const erreurInterceptor: HttpInterceptorFn = (requete, suivant) => {
       switch (erreur.status) {
         case HttpStatusCode.Unauthorized:
           // Plusieurs requêtes peuvent échouer en même temps : un seul message et une seule redirection.
-          if (authentification.estConnecte()) {
+          if (espaceDeLaRequete(requete.url) === 'admin') {
+            if (sessionAdministrateur.estConnecte()) {
+              sessionAdministrateur.fermerSession();
+              notification.erreur('Votre session a expiré. Veuillez vous reconnecter.');
+              void router.navigate(['/admin/connexion']);
+            }
+          } else if (authentification.estConnecte()) {
             authentification.fermerSession();
             notification.erreur('Votre session a expiré. Veuillez vous reconnecter.');
             void router.navigate(['/connexion'], { queryParams: { retour: router.url } });

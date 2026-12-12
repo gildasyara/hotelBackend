@@ -7,6 +7,7 @@ use App\Http\Requests\InscriptionRequest;
 use App\Http\Resources\HotelResource;
 use App\Http\Resources\UtilisateurResource;
 use App\Models\central\Utilisateur;
+use App\Services\AbonnementService;
 use App\Services\InscriptionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -81,6 +82,7 @@ class AuthentificationController extends Controller
         return response()->json([
             'utilisateur' => new UtilisateurResource($utilisateur),
             'hotel' => new HotelResource($utilisateur->societe),
+            'abonnement' => app(AbonnementService::class)->situation($utilisateur->societe),
         ]);
     }
 
@@ -94,6 +96,8 @@ class AuthentificationController extends Controller
                 ?? now()->addMinutes((int) config('sanctum.expiration'))->toIso8601String(),
             'utilisateur' => new UtilisateurResource($utilisateur),
             'hotel' => new HotelResource($utilisateur->societe),
+            // M7 : etat de l'abonnement (bandeau d'avertissement, consultation seule).
+            'abonnement' => app(AbonnementService::class)->situation($utilisateur->societe),
         ], $statut);
     }
 }

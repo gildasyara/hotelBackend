@@ -175,3 +175,33 @@ app-root {
     text-decoration: line-through;
   }
 }
+
+// Pastille d'etat d'un abonnement (M7, espace administrateur).
+.etat-abonnement {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font: var(--mat-sys-label-medium);
+  white-space: nowrap;
+
+  &.ESSAI {
+    color: #0d47a1;
+    background: #bbdefb;
+  }
+
+  &.ACTIF {
+    color: #1b5e20;
+    background: #c8e6c9;
+  }
+
+  &.GRACE {
+    color: #8a4b00;
+    background: #ffe0b2;
+  }
+
+  &.EXPIRE,
+  &.SUSPENDU {
+    color: #b71c1c;
+    background: #ffcdd2;
+  }
+}

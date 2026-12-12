@@ -1,0 +1,81 @@
+<a mat-button routerLink="/admin" class="retour">
+  <mat-icon>arrow_back</mat-icon>
+  Tous les hôtels
+</a>
+
+@if (chargement()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (hotel(); as h) {
+  <header class="entete-page">
+    <div>
+      <h1>
+        {{ h.designation }}
+        @if (estSuspendu()) {
+          <span class="etat-abonnement SUSPENDU">Hôtel suspendu</span>
+        } @else {
+          <span class="etat-abonnement {{ h.abonnement.etat }}">{{ h.abonnement.etatLibelle }}</span>
+        }
+      </h1>
+      <p>
+        Inscrit le {{ h.dateInscription | date: 'dd/MM/yyyy' }} · {{ h.telephone }}
+        @if (h.email) { · {{ h.email }} }
+        @if (h.adresse) { · {{ h.adresse }} }
+      </p>
+    </div>
+    <div class="boutons">
+      <button mat-stroked-button [class.danger]="!estSuspendu()" (click)="changerStatut(h)">
+        <mat-icon>{{ estSuspendu() ? 'play_circle' : 'block' }}</mat-icon>
+        {{ estSuspendu() ? 'Réactiver' : 'Suspendre' }}
+      </button>
+      <button mat-flat-button (click)="enregistrerPaiement(h)">
+        <mat-icon>payments</mat-icon>
+        Enregistrer un paiement
+      </button>
+    </div>
+  </header>
+
+  <div class="chiffres">
+    <div class="chiffre">
+      <span class="valeur">{{ h.abonnement.formule.designation }}</span>
+      <span>Formule en vigueur</span>
+    </div>
+    <div class="chiffre">
+      <span class="valeur">{{ (h.abonnement.dateFin | date: 'dd/MM/yyyy') ?? '–' }}</span>
+      <span>
+        Fin des droits
+        @if (h.abonnement.joursRestants !== null) {
+          · {{ h.abonnement.joursRestants }} jour(s) restant(s)
+        }
+      </span>
+    </div>
+    <div class="chiffre">
+      <span class="valeur">{{ libelleLimite(h.utilisation.chambres, h.abonnement.formule.nombreChambresMax) }}</span>
+      <span>Chambres</span>
+    </div>
+    <div class="chiffre">
+      <span class="valeur">{{ libelleLimite(h.utilisation.utilisateurs, h.abonnement.formule.nombreUtilisateursMax) }}</span>
+      <span>Utilisateurs actifs</span>
+    </div>
+  </div>
+
+  <h2>Abonnements et paiements</h2>
+  <app-historique-abonnement [historique]="h.historique" [administration]="true" (annuler)="annulerPaiement(h, $event)" />
+
+  <h2>Utilisateurs</h2>
+  <div class="tableau">
+    <table>
+      <tbody>
+        @for (u of h.utilisateurs; track u.login) {
+          <tr [class.inactif]="!u.actif">
+            <td>{{ u.nomPrenom }}</td>
+            <td>{{ u.login }}</td>
+            <td>{{ u.roleLibelle }}</td>
+            <td>{{ u.actif ? 'Actif' : 'Désactivé' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

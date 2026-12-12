@@ -12,13 +12,16 @@ use Throwable;
 /**
  * Inscription d'un nouvel hotel sur la plateforme.
  *
- * Etapes : Societe (base centrale) -> creation + migration de sa base -> premier utilisateur (GERANT).
+ * Etapes : Societe (base centrale) -> creation + migration de sa base -> premier utilisateur (GERANT)
+ * -> periode d'essai (M7).
  *
  * La creation d'une base MySQL ne peut pas etre annulee par une transaction : si une etape echoue,
  * tout ce qui a ete cree est supprime a la main, pour ne jamais laisser un hotel a moitie inscrit.
  */
 class InscriptionService
 {
+    public function __construct(private readonly AbonnementService $abonnements) {}
+
     /**
      * @param  array{designation: string, telephone: string, email?: ?string, adresse?: ?string}  $donneesHotel
      * @param  array{nomPrenom: string, login: string, motDePasse: string}  $donneesGerant
@@ -46,6 +49,8 @@ class InscriptionService
                 'role' => RoleUtilisateur::GERANT,
                 'actif' => true,
             ]);
+
+            $this->abonnements->demarrerEssai($societe);
         } catch (Throwable $erreur) {
             $this->annuler($societe, $erreur);
 
@@ -81,6 +86,7 @@ class InscriptionService
                 $gestionnaire->deleteDatabase($societe);
             }
 
+            $societe->abonnements()->delete();
             $societe->utilisateurs()->delete();
             $societe->delete();
         } catch (Throwable $erreurNettoyage) {

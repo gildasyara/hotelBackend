@@ -1,0 +1,120 @@
+// Styles communs (.entete-page, .tableau) : src/styles.scss.
+
+h2 {
+  margin: 24px 0 12px;
+  font: var(--mat-sys-title-medium);
+}
+
+.situation {
+  padding: 16px 20px;
+  color: #0d47a1;
+  background: #e3f2fd;
+  border-radius: 12px;
+
+  &.alerte {
+    color: #8a4b00;
+    background: #fff3e0;
+  }
+
+  &.bloque {
+    color: var(--mat-sys-on-error-container);
+    background: var(--mat-sys-error-container);
+  }
+
+  .etat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+  }
+
+  .etiquette {
+    font: var(--mat-sys-label-large);
+    text-transform: uppercase;
+  }
+
+  strong {
+    font: var(--mat-sys-title-large);
+  }
+
+  .message {
+    margin: 8px 0 0;
+  }
+}
+
+.limites {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.limite {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+
+  .valeur {
+    font: var(--mat-sys-headline-small);
+  }
+}
+
+.paiement {
+  p {
+    margin: 0 0 8px;
+  }
+
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    font-weight: 500;
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+  }
+}
+
+table.formules {
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 10px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  th {
+    font: var(--mat-sys-title-small);
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .droite {
+    text-align: right;
+  }
+
+  tr.courante {
+    font-weight: 600;
+    background: var(--mat-sys-surface-container-low);
+  }
+
+  .courante-etiquette {
+    margin-left: 8px;
+    padding: 0 8px;
+    border-radius: 10px;
+    font: var(--mat-sys-label-small);
+    color: var(--mat-sys-on-primary-container);
+    background: var(--mat-sys-primary-container);
+  }
+}

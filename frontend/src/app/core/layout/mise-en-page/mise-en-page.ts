@@ -37,6 +37,7 @@ const MENU: EntreeMenu[] = [
   { libelle: 'Catégories', icone: 'category', lien: '/categories', roles: [RoleUtilisateur.GERANT] },
   { libelle: 'Mon hôtel', icone: 'apartment', lien: '/hotel', roles: [RoleUtilisateur.GERANT] },
   { libelle: 'Utilisateurs', icone: 'group', lien: '/utilisateurs', roles: [RoleUtilisateur.GERANT] },
+  { libelle: 'Abonnement', icone: 'workspace_premium', lien: '/abonnement', roles: [RoleUtilisateur.GERANT] },
   { libelle: 'Mon compte', icone: 'account_circle', lien: '/compte' },
 ];
 
@@ -78,6 +79,8 @@ export class MiseEnPage implements OnInit {
       .pipe(map((resultat) => resultat.matches)),
     { initialValue: false },
   );
+
+  protected readonly estGerant = computed(() => this.authentification.aLeRole(RoleUtilisateur.GERANT));
 
   protected readonly entreesMenu = computed(() =>
     MENU.filter((entree) => !entree.roles || this.authentification.aLeRole(...entree.roles)),

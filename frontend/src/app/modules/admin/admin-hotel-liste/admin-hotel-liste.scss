@@ -1,0 +1,42 @@
+// Styles communs (.entete-page, .tableau, .etat-abonnement) : src/styles.scss.
+
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+  margin-bottom: 16px;
+
+  .recherche {
+    width: min(320px, 100%);
+  }
+}
+
+table {
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 10px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  th {
+    font: var(--mat-sys-title-small);
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.secondaire {
+  display: block;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.cliquable {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-low);
+  }
+}

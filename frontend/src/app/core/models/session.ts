@@ -1,3 +1,4 @@
+import { SituationAbonnement } from './abonnement';
 import { RoleUtilisateur, StatutSociete } from './enums';
 
 /** Utilisateur tel que renvoyé par l'API (UtilisateurResource). */
@@ -32,12 +33,14 @@ export interface ReponseSession {
   expiration: string;
   utilisateur: Utilisateur;
   hotel: Hotel;
+  abonnement: SituationAbonnement;
 }
 
 /** Réponse de GET /api/moi. */
 export interface ReponseMoi {
   utilisateur: Utilisateur;
   hotel: Hotel;
+  abonnement: SituationAbonnement;
 }
 
 /** Corps de POST /api/inscription. */

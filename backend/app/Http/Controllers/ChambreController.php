@@ -7,6 +7,7 @@ use App\Http\Requests\ChambreRequest;
 use App\Http\Requests\EtatChambreRequest;
 use App\Http\Resources\ChambreResource;
 use App\Models\hotel\Chambre;
+use App\Services\AbonnementService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -55,8 +56,11 @@ class ChambreController extends Controller
     /**
      * POST /api/chambres
      */
-    public function store(ChambreRequest $request): ChambreResource
+    public function store(ChambreRequest $request, AbonnementService $abonnements): ChambreResource
     {
+        // Limite de la formule d'abonnement (M7).
+        $abonnements->verifierAjoutChambre($request->user()->societe);
+
         $chambre = Chambre::create([
             ...$request->validated(),
             'etat' => $request->validated('etat', EtatChambre::LIBRE->value),

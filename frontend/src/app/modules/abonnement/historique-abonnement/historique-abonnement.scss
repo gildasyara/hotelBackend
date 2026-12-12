@@ -1,0 +1,32 @@
+// Cadre commun (.tableau, .vide, .actions) : src/styles.scss.
+
+table {
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 10px 16px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  th {
+    font: var(--mat-sys-title-small);
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .droite {
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+.secondaire {
+  display: block;
+  color: var(--mat-sys-on-surface-variant);
+}

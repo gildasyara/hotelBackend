@@ -49,7 +49,8 @@ composer setup
    enregistre dans `.env` ;
 4. crée la base centrale `gestionhotel_central` si elle n'existe pas ;
 5. lance les migrations centrales et enregistre les formules d'abonnement ;
-6. met à jour les bases des hôtels déjà inscrits.
+6. met à jour les bases des hôtels déjà inscrits ;
+7. offre une période d'essai aux hôtels qui n'ont pas encore d'abonnement.
 
 Ensuite :
 
@@ -59,6 +60,13 @@ php artisan serve               # http://localhost:8000
 
 > Le fichier `.env` contient les identifiants MySQL : il n'est **jamais** versionné.
 > Seul `.env.example` (sans mot de passe) est dans Git.
+
+Pour accéder à l'espace administrateur de la plateforme (`/admin/connexion`), créez d'abord
+un compte administrateur ; le mot de passe est saisi dans le terminal, jamais dans un fichier :
+
+```bash
+php artisan gestionhotel:admin
+```
 
 Si les questions interactives ne s'affichent pas (certains terminaux Windows), renseignez
 `DB_USERNAME` et `DB_PASSWORD` dans `backend/.env`, puis lancez directement
@@ -354,6 +362,36 @@ Sans `format`, l'état est renvoyé en JSON (affiché à l'écran) ; `format=pdf
 - Pas de graphiques : chiffres et tableaux.
 - Les trois formats (écran, PDF, Excel) sont produits à partir du même objet `App\Etats\Etat`
   (`app/Services/EtatService.php`) : un nouvel état n'a qu'une méthode à écrire.
+
+### Abonnements et administration de la plateforme (module M7)
+
+#### API
+
+| Méthode et adresse | Accès | Rôle |
+|---|---|---|
+| `GET /api/moi` et `POST /api/connexion` | connecté | Renvoient aussi `abonnement` : état (essai, actif, grâce, expiré), formule, fin des droits, message à afficher |
+| `GET /api/abonnement` | gérant | Situation, utilisation des limites, formules, coordonnées pour payer, historique des paiements |
+| `POST /api/admin/connexion` | public | Connexion de l'administrateur de la plateforme |
+| `GET /api/admin/hotels`, `GET /api/admin/hotels/{id}` | administrateur | Hôtels inscrits, situation de leur abonnement, utilisateurs, historique |
+| `POST /api/admin/hotels/{id}/paiements` | administrateur | Paiement `{ idFormule, nombreMois, montant?, modePaiement, reference? }` : nouvelle période |
+| `DELETE /api/admin/hotels/{id}/paiements/{idPaiement}` | administrateur | Annule le dernier paiement (saisie erronée) |
+| `PATCH /api/admin/hotels/{id}/suspendre`, `.../reactiver` | administrateur | Suspension : plus aucune connexion, sessions fermées |
+
+#### Règles
+
+- À l'inscription : **30 jours d'essai** avec les limites de la formule **Standard**.
+- Formules : Basique (15 chambres, 2 utilisateurs, 15 000 F/mois), Standard (50 chambres, 5 utilisateurs,
+  35 000 F/mois), Premium (chambres illimitées, 20 utilisateurs, 75 000 F/mois). On ne peut pas créer plus
+  de chambres, ni avoir plus d'utilisateurs **actifs** (gérant compris), que la formule en vigueur ne le permet.
+- L'hôtel paie hors du logiciel (Orange Money, Moov Money, espèces) ; **l'administrateur enregistre le
+  paiement**. La nouvelle période commence le lendemain de la fin des droits (aucun jour perdu), ou le jour
+  même si les droits sont déjà terminés.
+- Après la fin des droits : **7 jours de grâce** (tout fonctionne, avec un avertissement), puis
+  **consultation seule** : lecture et impressions possibles, toute modification est refusée (code 402).
+- Coordonnées affichées aux hôtels pour payer : `PLATEFORME_NOM`, `PLATEFORME_TELEPHONE`,
+  `PLATEFORME_EMAIL` dans `backend/.env`.
+- Les administrateurs (table `administrateur`) n'appartiennent à aucun hôtel ; leur session est distincte
+  de celle des hôtels. Compte créé par `php artisan gestionhotel:admin`.
 
 ### Deux niveaux de base de données
 
