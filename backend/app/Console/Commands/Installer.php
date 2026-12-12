@@ -17,7 +17,9 @@ use Throwable;
  * Peut etre relancee sans risque (idempotente), notamment apres chaque "git pull" :
  *  1. verifie PHP et ses extensions ;
  *  2. cree .env a partir de .env.example et genere APP_KEY si besoin ;
- *  3. verifie la connexion MySQL (demande les identifiants s'ils sont absents ou faux) ;
+ *  3. verifie la connexion MySQL avec les identifiants de .env ; si MySQL les refuse et que la
+ *     commande tourne dans un terminal, demande l'utilisateur et le mot de passe (3 essais) et
+ *     n'ecrit .env que si la connexion reussit ;
  *  4. cree la base centrale si elle n'existe pas ;
  *  5. lance les migrations centrales et le seeder des formules ;
  *  6. applique les migrations "hotel" a toutes les bases d'hotel existantes ;
@@ -42,6 +44,9 @@ class Installer extends Command
     private const EXTENSIONS_RECOMMANDEES = ['intl', 'zip', 'gd', 'sodium'];
 
     private const CONNEXION_CENTRALE = 'central';
+
+    /** Nombre de saisies de l'utilisateur et du mot de passe MySQL avant d'abandonner. */
+    private const ESSAIS_IDENTIFIANTS = 3;
 
     public function handle(): int
     {
@@ -136,35 +141,88 @@ class Installer extends Command
     // 3. MySQL
     // ------------------------------------------------------------------
 
+    /**
+     * Connexion au serveur MySQL avec les identifiants de .env.
+     * S'ils sont refuses (et seulement dans ce cas), l'utilisateur et le mot de passe sont demandes,
+     * chaque saisie est testee, et .env n'est modifie qu'apres une connexion reussie.
+     */
     private function verifierConnexionMysql(): bool
     {
-        for ($tentative = 1; $tentative <= 3; $tentative++) {
+        $erreur = $this->testerConnexionServeur();
+        if ($erreur === null) {
+            return $this->connexionMysqlReussie();
+        }
+
+        $this->afficherErreurMysql($erreur);
+
+        // MySQL injoignable : un autre mot de passe n'y changerait rien.
+        if (! $this->estAccesRefuse($erreur)) {
+            return false;
+        }
+
+        if (! $this->estInteractif()) {
+            $this->conseil('Ouvrez backend/.env, renseignez DB_USERNAME et DB_PASSWORD (entre guillemets),');
+            $this->conseil('puis relancez : php artisan gestionhotel:installer');
+            $this->conseil('(lancee ainsi, directement, la commande peut aussi vous demander l\'utilisateur et le mot de passe).');
+
+            return false;
+        }
+
+        for ($tentative = 1; $tentative <= self::ESSAIS_IDENTIFIANTS; $tentative++) {
+            $identifiants = $this->demanderIdentifiants($tentative);
             $erreur = $this->testerConnexionServeur();
 
             if ($erreur === null) {
-                $version = DB::connection('installation')->selectOne('SELECT VERSION() AS v')->v;
-                if (version_compare($version, self::VERSION_MYSQL_MIN, '<')) {
-                    $this->warn("    MySQL {$version} detecte : MySQL ".self::VERSION_MYSQL_MIN.' ou plus est recommande.');
-                }
-                $cfg = config('database.connections.'.self::CONNEXION_CENTRALE);
-                $this->ok("MySQL {$version} ({$cfg['username']}@{$cfg['host']}:{$cfg['port']})");
+                FichierEnv::ecrire(base_path('.env'), $identifiants);
+                $this->ok('Identifiants enregistres dans backend/.env');
 
-                return true;
+                return $this->connexionMysqlReussie();
             }
 
-            $this->erreur('Connexion impossible : '.$erreur);
-
-            if (! $this->estInteractif()) {
-                $this->conseil('Renseignez DB_HOST, DB_PORT, DB_USERNAME et DB_PASSWORD dans backend/.env, verifiez que MySQL est demarre,');
-                $this->conseil('puis relancez : php artisan gestionhotel:installer (les identifiants vous seront alors demandes).');
-
+            $this->afficherErreurMysql($erreur);
+            if (! $this->estAccesRefuse($erreur)) {
                 return false;
             }
-
-            $this->demanderIdentifiants();
         }
 
+        $this->conseil(self::ESSAIS_IDENTIFIANTS.' essais sans succes : backend/.env n\'a pas ete modifie.');
+        $this->conseil('Verifiez le mot de passe (par exemple en vous connectant avec MySQL Workbench), ou ecrivez-le');
+        $this->conseil('directement dans backend/.env : DB_PASSWORD="votre_mot_de_passe", puis relancez la commande.');
+
         return false;
+    }
+
+    private function connexionMysqlReussie(): bool
+    {
+        $version = DB::connection('installation')->selectOne('SELECT VERSION() AS v')->v;
+        if (version_compare($version, self::VERSION_MYSQL_MIN, '<')) {
+            $this->warn("    MySQL {$version} detecte : MySQL ".self::VERSION_MYSQL_MIN.' ou plus est recommande.');
+        }
+        $cfg = config('database.connections.'.self::CONNEXION_CENTRALE);
+        $this->ok("MySQL {$version} ({$cfg['username']}@{$cfg['host']}:{$cfg['port']})");
+
+        return true;
+    }
+
+    /** MySQL repond mais refuse l'utilisateur ou le mot de passe (erreur 1045). */
+    private function estAccesRefuse(string $erreur): bool
+    {
+        return str_contains($erreur, '1045');
+    }
+
+    private function afficherErreurMysql(string $erreur): void
+    {
+        $cfg = config('database.connections.'.self::CONNEXION_CENTRALE);
+
+        if ($this->estAccesRefuse($erreur)) {
+            $this->erreur("MySQL refuse l'utilisateur \"{$cfg['username']}\" ou son mot de passe.");
+
+            return;
+        }
+
+        $this->erreur("MySQL ne repond pas sur {$cfg['host']}:{$cfg['port']} ({$erreur}).");
+        $this->conseil('Verifiez que MySQL est demarre, et DB_HOST / DB_PORT dans backend/.env');
+        $this->conseil('(en general DB_HOST=127.0.0.1 et DB_PORT=3306), puis relancez : php artisan gestionhotel:installer');
     }
 
     /**
@@ -190,29 +248,31 @@ class Installer extends Command
     }
 
     /**
-     * Demande les identifiants MySQL et les enregistre dans .env (jamais versionne).
+     * Demande l'utilisateur et le mot de passe MySQL (l'adresse et le port restent ceux de .env).
+     * Ils ne sont enregistres dans .env qu'apres une connexion reussie.
+     *
+     * @return array{DB_USERNAME: string, DB_PASSWORD: string}
      */
-    private function demanderIdentifiants(): void
+    private function demanderIdentifiants(int $tentative): array
     {
         $cfg = config('database.connections.'.self::CONNEXION_CENTRALE);
 
-        $this->line('    Saisissez vos identifiants MySQL (ils seront enregistres uniquement dans backend/.env) :');
-        $valeurs = [
-            'DB_HOST' => $this->ask('    Hote', $cfg['host']),
-            'DB_PORT' => $this->ask('    Port', (string) $cfg['port']),
-            'DB_USERNAME' => $this->ask('    Utilisateur', $cfg['username']),
-            'DB_PASSWORD' => (string) $this->secret('    Mot de passe'),
+        $this->newLine();
+        $this->line("    Identifiants MySQL (essai {$tentative} sur ".self::ESSAIS_IDENTIFIANTS.") pour le serveur {$cfg['host']}:{$cfg['port']}.");
+        $this->line('    Ils seront enregistres uniquement dans backend/.env, si la connexion reussit.');
+
+        $identifiants = [
+            'DB_USERNAME' => trim((string) $this->ask('    Utilisateur MySQL', $cfg['username'] ?: 'root')),
+            'DB_PASSWORD' => (string) $this->secret('    Mot de passe MySQL (la saisie reste invisible, c\'est normal ; Entree pour valider)'),
         ];
 
-        FichierEnv::ecrire(base_path('.env'), $valeurs);
-
         config([
-            'database.connections.'.self::CONNEXION_CENTRALE.'.host' => $valeurs['DB_HOST'],
-            'database.connections.'.self::CONNEXION_CENTRALE.'.port' => $valeurs['DB_PORT'],
-            'database.connections.'.self::CONNEXION_CENTRALE.'.username' => $valeurs['DB_USERNAME'],
-            'database.connections.'.self::CONNEXION_CENTRALE.'.password' => $valeurs['DB_PASSWORD'],
+            'database.connections.'.self::CONNEXION_CENTRALE.'.username' => $identifiants['DB_USERNAME'],
+            'database.connections.'.self::CONNEXION_CENTRALE.'.password' => $identifiants['DB_PASSWORD'],
         ]);
         DB::purge(self::CONNEXION_CENTRALE);
+
+        return $identifiants;
     }
 
     /**

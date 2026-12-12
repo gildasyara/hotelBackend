@@ -49,12 +49,23 @@ composer setup
 
 1. vérifie PHP et ses extensions ;
 2. crée `.env` à partir de `.env.example` et génère la clé de l'application ;
-3. teste la connexion à MySQL. **S'il manque les identifiants, il les demande** et les
-   enregistre dans `.env` ;
+3. teste la connexion à MySQL avec les identifiants de `.env` (voir l'encadré ci-dessous) ;
 4. crée la base centrale `gestionhotel_central` si elle n'existe pas ;
 5. lance les migrations centrales et enregistre les formules d'abonnement ;
 6. met à jour les bases des hôtels déjà inscrits ;
 7. offre une période d'essai aux hôtels qui n'ont pas encore d'abonnement.
+
+> **Identifiants MySQL.** Si votre compte MySQL a un mot de passe, `composer setup` s'arrête à
+> l'étape « Connexion a MySQL » : lancée par Composer, la commande ne peut pas poser de questions.
+> Deux solutions :
+>
+> - ouvrir `backend/.env`, renseigner `DB_USERNAME` et `DB_PASSWORD="votre_mot_de_passe"`, puis lancer
+>   `php artisan gestionhotel:installer` ;
+> - ou lancer directement `php artisan gestionhotel:installer` : il demande l'utilisateur, puis le mot
+>   de passe (la saisie reste invisible, c'est normal). Chaque saisie est testée ; `.env` n'est modifié
+>   qu'une fois la connexion réussie. Trois essais au plus.
+>
+> Les autres réglages de `.env` (`DB_HOST=127.0.0.1`, `DB_PORT=3306`, noms des bases) conviennent en général tels quels.
 
 Ensuite :
 
@@ -71,10 +82,6 @@ un compte administrateur ; le mot de passe est saisi dans le terminal, jamais da
 ```bash
 php artisan gestionhotel:admin
 ```
-
-Si les questions interactives ne s'affichent pas (certains terminaux Windows), renseignez
-`DB_USERNAME` et `DB_PASSWORD` dans `backend/.env`, puis lancez directement
-`php artisan gestionhotel:installer`.
 
 ### Frontend
 
@@ -120,7 +127,7 @@ Lancez-les avant chaque commit qui touche une migration.
 | Message | Cause, puis solution |
 |---|---|
 | `requires ext-pdo_mysql` (composer) | Extension désactivée : l'activer dans `php.ini` |
-| `Access denied for user` | Mauvais identifiants : relancer l'installateur, ou corriger `backend/.env` |
+| `Access denied for user` | Mauvais identifiants : corriger `DB_USERNAME` / `DB_PASSWORD` dans `backend/.env`, ou lancer `php artisan gestionhotel:installer` directement (3 essais) |
 | `Connection refused` / `No connection could be made` | MySQL n'est pas démarré : lancer le service `MySQL80` (Windows) |
 | `Impossible de creer la base` | L'utilisateur MySQL n'a pas le droit CREATE |
 | `Unsupported engine` (npm) | Version de Node.js trop ancienne |
