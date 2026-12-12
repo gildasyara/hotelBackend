@@ -1,0 +1,82 @@
+<h2 mat-dialog-title>
+  {{ depart ? 'Départ de ' + occupation.client?.nomPrenom : 'Encaisser un versement' }}
+</h2>
+
+<form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
+  <mat-dialog-content class="champs">
+    @if (messageGeneral()) {
+      <p class="message-erreur" role="alert">{{ messageGeneral() }}</p>
+    }
+
+    @if (depart && solde) {
+      <p class="explication">
+        Chambre {{ occupation.chambre?.numeroChambre }} · arrivé(e) le {{ occupation.dateArrivee | date: 'dd/MM/yyyy' }}.
+        Départ aujourd'hui : <strong>{{ solde.nombreNuitees }} nuitée(s)</strong> facturée(s)
+        @if (solde.nombreNuitees !== occupation.nombreNuitees) {
+          (au lieu des {{ occupation.nombreNuitees }} prévues)
+        }
+        .
+      </p>
+
+      <dl class="calcul">
+        <dt>{{ solde.nombreNuitees }} × {{ occupation.prixNuitee | number: '1.0-0' }} F</dt>
+        <dd>{{ solde.montantTotal | number: '1.0-0' }} F</dd>
+        <dt>Déjà versé</dt>
+        <dd>− {{ solde.montantVerse | number: '1.0-0' }} F</dd>
+        @if (resteAuDepart > 0) {
+          <dt class="fort">Solde à encaisser</dt>
+          <dd class="fort">{{ resteAuDepart | number: '1.0-0' }} F</dd>
+        } @else if (resteAuDepart < 0) {
+          <dt class="fort">À rendre au client</dt>
+          <dd class="fort rendre">{{ -resteAuDepart | number: '1.0-0' }} F</dd>
+        } @else {
+          <dt class="fort">Reste à payer</dt>
+          <dd class="fort">0 F</dd>
+        }
+      </dl>
+
+      @if (resteAuDepart !== 0) {
+        <mat-form-field appearance="outline">
+          <mat-label>{{ resteAuDepart > 0 ? 'Mode de paiement du solde' : 'Rendu en' }}</mat-label>
+          <mat-select formControlName="modePaiement">
+            @for (mode of modesPaiement; track mode.valeur) {
+              <mat-option [value]="mode.valeur">{{ mode.libelle }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+      <p class="note">La chambre passera à l'état « À nettoyer ».</p>
+    } @else {
+      <p class="explication">
+        Séjour {{ occupation.numeroOccupation }} · reste à payer sur la durée prévue :
+        <strong>{{ occupation.resteAPayer | number: '1.0-0' }} F</strong>
+      </p>
+      <mat-form-field appearance="outline">
+        <mat-label>Montant</mat-label>
+        <input matInput formControlName="montant" type="number" min="1" step="500" cdkFocusInitial />
+        <span matTextSuffix>F</span>
+        <mat-error>{{ messageErreur(formulaire.controls.montant) || 'Montant supérieur à 0.' }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Mode de paiement</mat-label>
+        <mat-select formControlName="modePaiement">
+          @for (mode of modesPaiement; track mode.valeur) {
+            <mat-option [value]="mode.valeur">{{ mode.libelle }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ messageErreur(formulaire.controls.modePaiement) }}</mat-error>
+      </mat-form-field>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Annuler</button>
+    <button mat-flat-button type="submit" [disabled]="envoiEnCours()">
+      @if (depart) {
+        {{ resteAuDepart > 0 ? 'Encaisser et enregistrer le départ' : 'Enregistrer le départ' }}
+      } @else {
+        Encaisser
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

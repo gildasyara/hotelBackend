@@ -6,6 +6,7 @@ use App\Enums\RoleUtilisateur;
 use App\Http\Requests\UtilisateurRequest;
 use App\Http\Resources\UtilisateurResource;
 use App\Models\central\Utilisateur;
+use App\Services\AbonnementService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -39,8 +40,13 @@ class UtilisateurController extends Controller
     /**
      * POST /api/utilisateurs
      */
-    public function store(UtilisateurRequest $request): UtilisateurResource
+    public function store(UtilisateurRequest $request, AbonnementService $abonnements): UtilisateurResource
     {
+        // Limite de la formule d'abonnement (M7) : utilisateurs actifs.
+        if ($request->validated('actif', true)) {
+            $abonnements->verifierAjoutUtilisateur($request->user()->societe);
+        }
+
         $utilisateur = Utilisateur::create([
             ...$request->safe()->only(['nomPrenom', 'login', 'role', 'motDePasse']),
             'actif' => $request->validated('actif', true),
@@ -62,13 +68,17 @@ class UtilisateurController extends Controller
      * PUT /api/utilisateurs/{idUtilisateur}
      * Le mot de passe n'est modifie que s'il est renseigne (reinitialisation par le gerant).
      */
-    public function update(UtilisateurRequest $request, int $idUtilisateur): UtilisateurResource
+    public function update(UtilisateurRequest $request, int $idUtilisateur, AbonnementService $abonnements): UtilisateurResource
     {
         $utilisateur = $this->trouver($request, $idUtilisateur);
         $nouveauRole = RoleUtilisateur::from($request->validated('role'));
         $nouvelActif = (bool) $request->validated('actif', $utilisateur->actif);
 
         $this->verifierModificationAutorisee($request->user(), $utilisateur, $nouveauRole, $nouvelActif);
+
+        if ($nouvelActif && ! $utilisateur->actif) {
+            $abonnements->verifierAjoutUtilisateur($request->user()->societe);
+        }
 
         $utilisateur->fill([
             ...$request->safe()->only(['nomPrenom', 'login']),

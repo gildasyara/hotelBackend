@@ -1,3 +1,4 @@
+import { SituationAbonnement } from './abonnement';
 import { RoleUtilisateur, StatutSociete } from './enums';
 
 /** Utilisateur tel que renvoyé par l'API (UtilisateurResource). */
@@ -18,7 +19,10 @@ export interface Hotel {
   telephone: string | null;
   email: string | null;
   adresse: string | null;
-  logo: string | null;
+  /** Texte imprimé en haut des factures et fiches de police. */
+  entete: string | null;
+  /** Le logo s'obtient par GET /api/hotel/logo (HotelService). */
+  possedeLogo: boolean;
   statut: StatutSociete;
   dateInscription: string | null;
 }
@@ -29,12 +33,14 @@ export interface ReponseSession {
   expiration: string;
   utilisateur: Utilisateur;
   hotel: Hotel;
+  abonnement: SituationAbonnement;
 }
 
 /** Réponse de GET /api/moi. */
 export interface ReponseMoi {
   utilisateur: Utilisateur;
   hotel: Hotel;
+  abonnement: SituationAbonnement;
 }
 
 /** Corps de POST /api/inscription. */

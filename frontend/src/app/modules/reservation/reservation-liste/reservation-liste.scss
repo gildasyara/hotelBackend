@@ -1,0 +1,54 @@
+// Styles communs (.entete-page, .tableau, .statut-reservation) : src/styles.scss.
+
+.boutons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+
+  mat-form-field {
+    width: 170px;
+  }
+
+  .recherche {
+    width: min(320px, 100%);
+  }
+
+  button {
+    margin-top: 8px;
+  }
+}
+
+.numero {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.secondaire {
+  display: block;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.cliquable {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-low);
+  }
+}
+
+// Annulées et converties : affichées plus discrètement.
+.terminee td {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.droite {
+  text-align: right;
+}

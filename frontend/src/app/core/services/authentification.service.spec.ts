@@ -27,9 +27,21 @@ const REPONSE_SESSION: ReponseSession = {
     telephone: null,
     email: null,
     adresse: null,
-    logo: null,
+    entete: null,
+    possedeLogo: false,
     statut: StatutSociete.ACTIVE,
     dateInscription: null,
+  },
+  abonnement: {
+    etat: 'ESSAI',
+    etatLibelle: "Période d'essai",
+    lectureSeule: false,
+    alerte: false,
+    message: "Période d'essai gratuite : elle se termine dans 29 jour(s).",
+    dateFin: '2027-01-10',
+    joursRestants: 29,
+    finGrace: null,
+    formule: { idFormule: 2, designation: 'Standard', prixMensuel: 35000, nombreChambresMax: 50, nombreUtilisateursMax: 5 },
   },
 };
 
@@ -57,6 +69,7 @@ describe('AuthentificationService', () => {
 
     expect(service.estConnecte()).toBe(true);
     expect(service.hotel()?.designation).toBe('Hôtel Test');
+    expect(service.abonnement()?.etat).toBe('ESSAI');
     expect(service.aLeRole(RoleUtilisateur.GERANT)).toBe(true);
     expect(service.aLeRole(RoleUtilisateur.COMPTABLE)).toBe(false);
     expect(jetons.lire()).toBe('1|abc');

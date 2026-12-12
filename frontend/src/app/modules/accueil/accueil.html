@@ -1,34 +1,157 @@
-@if (authentification.utilisateur(); as utilisateur) {
-  <section class="accueil">
-    <h1>Bonjour {{ utilisateur.nomPrenom }}</h1>
-    <p class="sous-titre">
-      {{ authentification.hotel()?.designation }} · {{ utilisateur.roleLibelle }}
+<header class="entete-page">
+  <div>
+    <h1>Bonjour {{ authentification.utilisateur()?.nomPrenom }}</h1>
+    <p>
+      {{ authentification.hotel()?.designation }} · {{ maintenant | date: 'EEEE d MMMM y' }}
     </p>
+  </div>
+  <button mat-stroked-button (click)="recharger()" [disabled]="chargement()">
+    <mat-icon>refresh</mat-icon>
+    Actualiser
+  </button>
+</header>
 
-    <div class="cartes">
-      @if (estGerant()) {
-        <mat-card appearance="outlined">
-          <mat-card-header>
-            <mat-icon mat-card-avatar>group</mat-icon>
-            <mat-card-title>Utilisateurs</mat-card-title>
-            <mat-card-subtitle>Créez les comptes de votre équipe</mat-card-subtitle>
-          </mat-card-header>
-          <mat-card-actions>
-            <a mat-button routerLink="/utilisateurs">Gérer les utilisateurs</a>
-          </mat-card-actions>
-        </mat-card>
-      }
+@if (chargement() && !tableau()) {
+  <mat-progress-bar mode="indeterminate" />
+}
 
-      <mat-card appearance="outlined">
-        <mat-card-header>
-          <mat-icon mat-card-avatar>account_circle</mat-icon>
-          <mat-card-title>Mon compte</mat-card-title>
-          <mat-card-subtitle>Modifiez votre mot de passe</mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-actions>
-          <a mat-button routerLink="/compte">Ouvrir</a>
-        </mat-card-actions>
-      </mat-card>
+@if (tableau(); as t) {
+  <h2>Chambres</h2>
+  <div class="chiffres">
+    <a class="chiffre principal" routerLink="/chambres">
+      <span class="valeur">{{ t.chambres.tauxOccupation === null ? '–' : t.chambres.tauxOccupation + ' %' }}</span>
+      <span class="libelle">Taux d'occupation</span>
+      <span class="detail">
+        {{ t.chambres.parEtat[EtatChambre.OCCUPEE] }} occupée(s) sur
+        {{ t.chambres.total - t.chambres.parEtat[EtatChambre.EN_MAINTENANCE] }} en service
+      </span>
+    </a>
+    <a class="chiffre" routerLink="/chambres">
+      <span class="valeur"><span class="etat-chambre LIBRE">{{ t.chambres.parEtat[EtatChambre.LIBRE] }}</span></span>
+      <span class="libelle">Libre(s)</span>
+    </a>
+    <a class="chiffre" routerLink="/chambres">
+      <span class="valeur"><span class="etat-chambre OCCUPEE">{{ t.chambres.parEtat[EtatChambre.OCCUPEE] }}</span></span>
+      <span class="libelle">Occupée(s)</span>
+    </a>
+    <a class="chiffre" routerLink="/chambres">
+      <span class="valeur"><span class="etat-chambre A_NETTOYER">{{ t.chambres.parEtat[EtatChambre.A_NETTOYER] }}</span></span>
+      <span class="libelle">À nettoyer</span>
+    </a>
+    <a class="chiffre" routerLink="/chambres">
+      <span class="valeur"><span class="etat-chambre EN_MAINTENANCE">{{ t.chambres.parEtat[EtatChambre.EN_MAINTENANCE] }}</span></span>
+      <span class="libelle">En maintenance</span>
+    </a>
+  </div>
+
+  <h2>Aujourd'hui</h2>
+  <div class="chiffres">
+    <a class="chiffre" routerLink="/sejours">
+      <span class="valeur">{{ t.activite.clients }}</span>
+      <span class="libelle">Séjour(s) en cours</span>
+      <span class="detail">{{ t.activite.personnes }} personne(s) hébergée(s)</span>
+    </a>
+    <a class="chiffre" routerLink="/etats" [queryParams]="{ etat: 'clients-presents' }">
+      <span class="valeur">{{ t.activite.arrivees }}</span>
+      <span class="libelle">Arrivée(s) enregistrée(s)</span>
+      <span class="detail">{{ t.arriveesAttendues.length }} encore attendue(s)</span>
+    </a>
+    <a class="chiffre" routerLink="/sejours">
+      <span class="valeur">{{ t.activite.departs }}</span>
+      <span class="libelle">Départ(s) enregistré(s)</span>
+      <span class="detail">{{ t.departsPrevus.length }} encore prévu(s)</span>
+    </a>
+  </div>
+
+  @if (t.recettes; as recettes) {
+    <h2>Recettes</h2>
+    <div class="chiffres">
+      <a class="chiffre principal" routerLink="/etats" [queryParams]="{ etat: 'recettes' }">
+        <span class="valeur">{{ recettes.aujourdHui | number: '1.0-0' }} F</span>
+        <span class="libelle">Encaissé aujourd'hui</span>
+      </a>
+      <a class="chiffre" routerLink="/etats" [queryParams]="{ etat: 'recettes' }">
+        <span class="valeur">{{ recettes.moisEnCours | number: '1.0-0' }} F</span>
+        <span class="libelle">Encaissé ce mois</span>
+        <span class="detail">depuis le 1er {{ maintenant | date: 'MMMM' }}</span>
+      </a>
+      <a class="chiffre" routerLink="/sejours">
+        <span class="valeur">{{ recettes.aEncaisser | number: '1.0-0' }} F</span>
+        <span class="libelle">Reste à encaisser</span>
+        <span class="detail">dû par les clients présents s'ils partaient aujourd'hui</span>
+      </a>
     </div>
-  </section>
+  }
+
+  <div class="listes">
+    <section>
+      <h2>Arrivées attendues</h2>
+      <div class="tableau">
+        <table>
+          @for (r of t.arriveesAttendues; track r.idReservation) {
+            <tr>
+              <td>
+                <strong>{{ r.client?.nomPrenom }}</strong>
+                <small class="secondaire">
+                  {{ r.numeroReservation }} · {{ r.nombreNuitees }} nuit(s)
+                  @if (r.heureArriveePrevue) { · vers {{ r.heureArriveePrevue }} }
+                </small>
+              </td>
+              <td>
+                Ch. {{ r.chambre?.numeroChambre }}
+                @if (r.dateArriveePrevue < jour) {
+                  <span class="depasse" matTooltip="Arrivée prévue le {{ r.dateArriveePrevue | date: 'dd/MM/yyyy' }}">en retard</span>
+                }
+              </td>
+              <td class="actions">
+                @if (peutModifier() && peutArriver(r)) {
+                  <button mat-flat-button (click)="arriver(r)">
+                    <mat-icon>login</mat-icon>
+                    Arrivée
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td class="vide">Aucune arrivée attendue aujourd'hui.</td></tr>
+          }
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Départs prévus</h2>
+      <div class="tableau">
+        <table>
+          @for (o of t.departsPrevus; track o.idOccupation) {
+            <tr class="cliquable" (click)="ouvrirSejour(o)">
+              <td>
+                <strong>{{ o.client?.nomPrenom }}</strong>
+                <small class="secondaire">{{ o.numeroOccupation }} · arrivé(e) le {{ o.dateArrivee | date: 'dd/MM/yyyy' }}</small>
+              </td>
+              <td>
+                Ch. {{ o.chambre?.numeroChambre }}
+                @if (o.departDepasse) {
+                  <span class="depasse" matTooltip="Départ prévu le {{ o.dateDepartPrevue | date: 'dd/MM/yyyy' }}">dépassé</span>
+                }
+                @if (o.auDepart && o.auDepart.resteAPayer > 0) {
+                  <small class="secondaire a-payer">{{ o.auDepart.resteAPayer | number: '1.0-0' }} F à payer</small>
+                }
+              </td>
+              <td class="actions">
+                @if (peutModifier()) {
+                  <button mat-flat-button (click)="$event.stopPropagation(); partir(o)">
+                    <mat-icon>logout</mat-icon>
+                    Départ
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td class="vide">Aucun départ prévu aujourd'hui.</td></tr>
+          }
+        </table>
+      </div>
+    </section>
+  </div>
 }

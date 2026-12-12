@@ -1,0 +1,48 @@
+// Styles communs (.entete-page, .tableau, .etat-chambre) : src/styles.scss.
+
+.conseil {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--mat-sys-on-secondary-container);
+  background: var(--mat-sys-secondary-container);
+}
+
+.barre-filtres {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  mat-form-field {
+    width: 200px;
+  }
+
+  .espace {
+    flex: 1;
+  }
+}
+
+.resume {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.numero {
+  font-weight: 500;
+}
+
+.equipements mat-icon {
+  margin-right: 4px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.droite {
+  text-align: right;
+}

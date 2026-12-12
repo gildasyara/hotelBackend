@@ -1,0 +1,68 @@
+.grille {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 16px;
+  align-items: start;
+
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 16px;
+
+  button[type='submit'] {
+    align-self: flex-start;
+    margin-top: 12px;
+  }
+}
+
+.deux-colonnes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0 16px;
+}
+
+.cadre-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 180px;
+  margin: 16px 0 8px;
+  border: 1px dashed var(--mat-sys-outline-variant);
+  border-radius: 12px;
+  color: var(--mat-sys-on-surface-variant);
+
+  img {
+    max-width: 90%;
+    max-height: 160px;
+    object-fit: contain;
+  }
+
+  .sans-logo {
+    width: 48px;
+    height: 48px;
+    font-size: 48px;
+  }
+}
+
+mat-card-actions {
+  gap: 8px;
+}
+
+.colonne {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.texte-sauvegarde {
+  margin: 12px 0 8px;
+  color: var(--mat-sys-on-surface-variant);
+}

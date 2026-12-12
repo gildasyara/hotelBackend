@@ -1,0 +1,194 @@
+<h2 mat-dialog-title>
+  @if (occupation) {
+    Séjour {{ occupation.numeroOccupation }} · chambre {{ occupation.chambre?.numeroChambre }}
+  } @else {
+    Arrivée d'un client
+  }
+</h2>
+
+<form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
+  <mat-dialog-content class="champs">
+    @if (messageGeneral()) {
+      <p class="message-erreur" role="alert">{{ messageGeneral() }}</p>
+    }
+
+    @if (estArrivee) {
+      <h3>Client</h3>
+      @if (!reservationImposee) {
+        <mat-form-field appearance="outline">
+          <mat-label>Réservation</mat-label>
+          <mat-select formControlName="idReservation" (selectionChange)="reservationSelectionnee($event.value)">
+            <mat-option [value]="null">Sans réservation</mat-option>
+            @for (r of reservationsDuJour(); track r.idReservation) {
+              <mat-option [value]="r.idReservation">
+                {{ r.numeroReservation }} · {{ r.client?.nomPrenom }} · chambre {{ r.chambre?.numeroChambre }}
+              </mat-option>
+            }
+          </mat-select>
+          <mat-hint>{{ reservationsDuJour().length }} réservation(s) attendue(s) aujourd'hui</mat-hint>
+          <mat-error>{{ messageErreur(formulaire.controls.idReservation) }}</mat-error>
+        </mat-form-field>
+      } @else {
+        <p class="rappel">
+          <mat-icon>event</mat-icon>
+          Réservation {{ reservationImposee.numeroReservation }} du
+          {{ reservationImposee.dateArriveePrevue | date: 'dd/MM/yyyy' }} au {{ reservationImposee.dateDepartPrevue | date: 'dd/MM/yyyy' }}
+        </p>
+      }
+
+      <div class="ligne-client">
+        <mat-form-field appearance="outline">
+          <mat-label>Client</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput formControlName="idClient" [matAutocomplete]="listeClients" placeholder="Nom, téléphone ou numéro de pièce" />
+          <mat-autocomplete #listeClients [displayWith]="afficherClient" autoActiveFirstOption>
+            @for (client of suggestionsClients(); track client.idClient) {
+              <mat-option [value]="client">
+                <strong>{{ client.nomPrenom }}</strong>
+                <small> · {{ client.typePieceLibelle }} {{ client.numeroPiece }}</small>
+              </mat-option>
+            }
+          </mat-autocomplete>
+          <mat-error>
+            @if (formulaire.controls.idClient.hasError('serveur')) {
+              {{ messageErreur(formulaire.controls.idClient) }}
+            } @else {
+              Choisissez un client dans la liste ou créez-le.
+            }
+          </mat-error>
+        </mat-form-field>
+        @if (!reservationChoisie()) {
+          <button mat-stroked-button type="button" (click)="nouveauClient()">
+            <mat-icon>person_add</mat-icon>
+            Nouveau client
+          </button>
+        }
+      </div>
+    }
+
+    <h3>Séjour</h3>
+    <div class="ligne">
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre de nuitées prévues</mat-label>
+        <input matInput formControlName="nombreNuitees" type="number" [min]="nuiteesMin" max="365" />
+        <mat-hint>Départ prévu le {{ departPrevu() | date: 'EEEE d MMMM' }}</mat-hint>
+        <mat-error>{{ messageErreur(formulaire.controls.nombreNuitees) || 'Au moins ' + nuiteesMin + ' nuitée(s).' }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre de personnes</mat-label>
+        <input matInput formControlName="nombrePersonnes" type="number" min="1" max="20" />
+        <mat-error>{{ messageErreur(formulaire.controls.nombrePersonnes) || 'Entre 1 et 20 personnes.' }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="ligne">
+      @if (estArrivee) {
+        <mat-form-field appearance="outline">
+          <mat-label>Chambre</mat-label>
+          <mat-select formControlName="idChambre" (selectionChange)="chambreChoisie($event.value)">
+            @for (chambre of chambresProposees(); track chambre.idChambre) {
+              <mat-option [value]="chambre.idChambre">{{ libelleChambre(chambre) }} · {{ chambre.prix | number: '1.0-0' }} F</mat-option>
+            }
+          </mat-select>
+          @if (chambreReserveeIndisponible()) {
+            <mat-hint class="avertissement">{{ chambreReserveeIndisponible() }}</mat-hint>
+          } @else {
+            <mat-hint>{{ chambresProposees().length }} chambre(s) libre(s) et assez grande(s)</mat-hint>
+          }
+          <mat-error>{{ messageErreur(formulaire.controls.idChambre) || 'Choisissez une chambre libre.' }}</mat-error>
+        </mat-form-field>
+      }
+
+      <mat-form-field appearance="outline">
+        <mat-label>Prix de la nuitée</mat-label>
+        <input matInput formControlName="prixNuitee" type="number" min="0" step="500" />
+        <span matTextSuffix>F</span>
+        <mat-error>{{ messageErreur(formulaire.controls.prixNuitee) }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <h3>Fiche de police</h3>
+    <div class="ligne">
+      <mat-form-field appearance="outline">
+        <mat-label>Venant de</mat-label>
+        <input matInput formControlName="provenance" />
+        <mat-error>{{ messageErreur(formulaire.controls.provenance) }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Allant à</mat-label>
+        <input matInput formControlName="destination" />
+        <mat-error>{{ messageErreur(formulaire.controls.destination) }}</mat-error>
+      </mat-form-field>
+    </div>
+    <div class="ligne">
+      <mat-form-field appearance="outline">
+        <mat-label>Motif du séjour</mat-label>
+        <input matInput formControlName="motif" />
+        <mat-error>{{ messageErreur(formulaire.controls.motif) }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Moyen de transport</mat-label>
+        <mat-select formControlName="moyenTransport">
+          <mat-option [value]="null">—</mat-option>
+          @for (moyen of moyensTransport; track moyen.valeur) {
+            <mat-option [value]="moyen.valeur">{{ moyen.libelle }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div class="ligne">
+      <mat-form-field appearance="outline">
+        <mat-label>Immatriculation du véhicule</mat-label>
+        <input matInput formControlName="immatriculation" class="majuscules" />
+        <mat-error>{{ messageErreur(formulaire.controls.immatriculation) }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    @if (estArrivee) {
+      <h3>Versement à l'arrivée</h3>
+      <div class="ligne">
+        <mat-form-field appearance="outline">
+          <mat-label>Montant versé</mat-label>
+          <input matInput formControlName="montantVerse" type="number" min="0" step="500" />
+          <span matTextSuffix>F</span>
+          <mat-hint>Facultatif : le client peut payer plus tard</mat-hint>
+          <mat-error>{{ messageErreur(formulaire.controls.montantVerse) }}</mat-error>
+        </mat-form-field>
+        @if (versement() > 0) {
+          <mat-form-field appearance="outline">
+            <mat-label>Mode de paiement</mat-label>
+            <mat-select formControlName="modePaiement">
+              @for (mode of modesPaiement; track mode.valeur) {
+                <mat-option [value]="mode.valeur">{{ mode.libelle }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>{{ messageErreur(formulaire.controls.modePaiement) }}</mat-error>
+          </mat-form-field>
+        }
+      </div>
+    }
+
+    <div class="recapitulatif" aria-live="polite">
+      <div>
+        <span>Montant prévu</span>
+        <strong>{{ montantTotal() | number: '1.0-0' }} F</strong>
+      </div>
+      <div>
+        <span>{{ occupation ? 'Déjà versé' : 'Avance de la réservation' }}</span>
+        <strong>{{ dejaVerse() | number: '1.0-0' }} F</strong>
+      </div>
+      <div>
+        <span>Reste à payer</span>
+        <strong [class.negatif]="resteAPayer() < 0">{{ resteAPayer() | number: '1.0-0' }} F</strong>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Annuler</button>
+    <button mat-flat-button type="submit" [disabled]="envoiEnCours()">
+      {{ estArrivee ? "Enregistrer l'arrivée" : 'Enregistrer' }}
+    </button>
+  </mat-dialog-actions>
+</form>

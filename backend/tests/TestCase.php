@@ -6,10 +6,14 @@ use App\Enums\RoleUtilisateur;
 use App\Models\central\Utilisateur;
 use App\Services\InscriptionService;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\File;
 
 abstract class TestCase extends BaseTestCase
 {
     protected const MOT_DE_PASSE = 'Secret2026';
+
+    /** RefreshDatabase : formules d'abonnement presentes (periode d'essai a l'inscription, M7). */
+    protected bool $seed = true;
 
     protected function tearDown(): void
     {
@@ -23,12 +27,17 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * En test, chaque base d'hotel est un fichier SQLite database/test_hotel_<id> : on les supprime.
+     * En test, chaque base d'hotel est un fichier SQLite database/test_hotel_<id>,
+     * et ses fichiers (logo...) sont dans storage/test_hotel_<id> : on supprime les deux.
      */
     protected function supprimerBasesHotelDeTest(): void
     {
         foreach (glob(database_path('test_hotel_*')) ?: [] as $fichier) {
             @unlink($fichier);
+        }
+
+        foreach (glob(base_path('storage/test_hotel_*'), GLOB_ONLYDIR) ?: [] as $dossier) {
+            File::deleteDirectory($dossier);
         }
     }
 

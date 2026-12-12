@@ -25,7 +25,16 @@ export class ApiService {
     return this.http.put<T>(`${this.baseUrl}/${chemin}`, corps);
   }
 
+  patch<T>(chemin: string, corps: unknown): Observable<T> {
+    return this.http.patch<T>(`${this.baseUrl}/${chemin}`, corps);
+  }
+
   delete<T>(chemin: string): Observable<T> {
     return this.http.delete<T>(`${this.baseUrl}/${chemin}`);
+  }
+
+  /** Fichier binaire (image, PDF, Excel...), envoyé avec le jeton comme toute autre requête. */
+  fichier(chemin: string, params?: HttpParams): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/${chemin}`, { params, responseType: 'blob' });
   }
 }

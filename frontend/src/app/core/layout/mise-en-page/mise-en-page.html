@@ -6,7 +6,11 @@
     [opened]="!ecranReduit()"
   >
     <div class="entete-menu">
-      <mat-icon>hotel</mat-icon>
+      @if (urlLogo(); as url) {
+        <img class="logo" [src]="url" alt="" />
+      } @else {
+        <mat-icon>hotel</mat-icon>
+      }
       <span class="nom-hotel">{{ authentification.hotel()?.designation }}</span>
     </div>
     <mat-divider />
@@ -62,6 +66,25 @@
         </mat-menu>
       }
     </mat-toolbar>
+
+    @if (authentification.abonnement(); as abonnement) {
+      @if (abonnement.message) {
+        <div
+          class="bandeau-abonnement"
+          [class.alerte]="abonnement.alerte && !abonnement.lectureSeule"
+          [class.bloque]="abonnement.lectureSeule"
+          role="status"
+        >
+          <mat-icon>{{ abonnement.lectureSeule ? 'lock' : abonnement.alerte ? 'warning' : 'info' }}</mat-icon>
+          <span>{{ abonnement.message }}</span>
+          @if (estGerant()) {
+            <a mat-button routerLink="/abonnement">Mon abonnement</a>
+          } @else if (abonnement.lectureSeule || abonnement.alerte) {
+            <span class="aide">Prévenez le gérant de l'hôtel.</span>
+          }
+        </div>
+      }
+    }
 
     <main class="page">
       <router-outlet />

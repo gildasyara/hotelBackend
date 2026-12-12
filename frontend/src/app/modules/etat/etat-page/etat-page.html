@@ -1,0 +1,89 @@
+<header class="entete-page">
+  <div>
+    <h1>États</h1>
+    <p>{{ choixCourant().aide }}</p>
+  </div>
+</header>
+
+@if (choix().length > 1) {
+  <mat-button-toggle-group class="choix-etat" [value]="code()" (change)="choisir($event.value)" aria-label="État affiché">
+    @for (c of choix(); track c.code) {
+      <mat-button-toggle [value]="c.code">{{ c.libelle }}</mat-button-toggle>
+    }
+  </mat-button-toggle-group>
+}
+
+<form class="criteres" (submit)="$event.preventDefault(); afficher()">
+  @if (parPeriode()) {
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Du</mat-label>
+      <input matInput type="date" [value]="du()" (change)="du.set(lireDate($event))" required />
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Au</mat-label>
+      <input matInput type="date" [value]="au()" [min]="du()" (change)="au.set(lireDate($event))" required />
+    </mat-form-field>
+    <div class="raccourcis">
+      <button mat-stroked-button type="button" (click)="appliquer('jour')">Aujourd'hui</button>
+      <button mat-stroked-button type="button" (click)="appliquer('mois')">Ce mois</button>
+      <button mat-stroked-button type="button" (click)="appliquer('moisPrecedent')">Mois précédent</button>
+    </div>
+  } @else {
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Nuit du</mat-label>
+      <input matInput type="date" [value]="date()" [max]="aujourdHui" (change)="date.set(lireDate($event))" required />
+    </mat-form-field>
+  }
+
+  <button mat-flat-button type="submit">
+    <mat-icon>refresh</mat-icon>
+    Afficher
+  </button>
+
+  <span class="espace"></span>
+
+  <button mat-stroked-button type="button" [disabled]="!resultat() || chargement()" (click)="exporter('pdf')">
+    <mat-icon>picture_as_pdf</mat-icon>
+    Imprimer (PDF)
+  </button>
+  <button mat-stroked-button type="button" [disabled]="!resultat() || chargement()" (click)="exporter('xlsx')">
+    <mat-icon>table_view</mat-icon>
+    Excel
+  </button>
+</form>
+
+@if (chargement()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (erreur(); as message) {
+  <p class="erreur" role="alert">
+    <mat-icon>error_outline</mat-icon>
+    {{ message }}
+  </p>
+}
+
+@if (resultat(); as etat) {
+  <section class="resultat">
+    <h2>{{ etat.titre }} <small>{{ etat.periode }}</small></h2>
+
+    @if (etat.lignes.length > 0 && etat.tableaux.length > 0) {
+      <div class="syntheses">
+        @for (tableau of etat.tableaux; track tableau.titre) {
+          <div>
+            <h3>{{ tableau.titre }}</h3>
+            <app-etat-tableau [colonnes]="tableau.colonnes" [lignes]="tableau.lignes" [totaux]="tableau.totaux" />
+          </div>
+        }
+      </div>
+      <h3>Détail</h3>
+    }
+
+    <app-etat-tableau
+      [colonnes]="etat.colonnes"
+      [lignes]="etat.lignes"
+      [totaux]="etat.totaux"
+      [messageVide]="etat.messageVide"
+    />
+  </section>
+}

@@ -1,0 +1,105 @@
+<h2 mat-dialog-title class="titre">
+  Réservation {{ reservation.numeroReservation }}
+  <span class="statut-reservation" [class]="reservation.statut">{{ reservation.statutLibelle }}</span>
+</h2>
+
+<mat-dialog-content class="fiche">
+  <section>
+    <h3>Client</h3>
+    <dl>
+      <dt>Nom</dt>
+      <dd>{{ reservation.client?.nomPrenom }}</dd>
+      <dt>Téléphone</dt>
+      <dd>{{ reservation.client?.telephone || '—' }}</dd>
+      <dt>Pièce</dt>
+      <dd>{{ reservation.client?.typePieceLibelle }} {{ reservation.client?.numeroPiece }}</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h3>Séjour prévu</h3>
+    <dl>
+      <dt>Chambre</dt>
+      <dd>
+        {{ reservation.chambre?.numeroChambre }}
+        @if (reservation.chambre?.categorie) {
+          · {{ reservation.chambre?.categorie?.designation }}
+        }
+      </dd>
+      <dt>Arrivée</dt>
+      <dd>
+        {{ reservation.dateArriveePrevue | date: 'EEEE d MMMM y' }}
+        @if (reservation.heureArriveePrevue) {
+          vers {{ reservation.heureArriveePrevue }}
+        }
+      </dd>
+      <dt>Départ</dt>
+      <dd>
+        {{ reservation.dateDepartPrevue | date: 'EEEE d MMMM y' }}
+        @if (reservation.heureDepartPrevue) {
+          vers {{ reservation.heureDepartPrevue }}
+        }
+      </dd>
+      <dt>Durée</dt>
+      <dd>{{ reservation.nombreNuitees }} nuitée(s) · {{ reservation.nombrePersonnes }} personne(s)</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h3>Paiement</h3>
+    <dl>
+      <dt>Prix de la nuitée</dt>
+      <dd>{{ reservation.prixNuitee | number: '1.0-0' }} F</dd>
+      <dt>Montant total</dt>
+      <dd>{{ reservation.montantTotal | number: '1.0-0' }} F</dd>
+      <dt>Avance</dt>
+      <dd>
+        {{ reservation.avancePayee | number: '1.0-0' }} F
+        @if (reservation.modePaiementLibelle) {
+          ({{ reservation.modePaiementLibelle }})
+        }
+      </dd>
+      <dt>Reste à payer</dt>
+      <dd class="important">{{ reservation.resteAPayer | number: '1.0-0' }} F</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h3>Suivi</h3>
+    <dl>
+      <dt>Réservée le</dt>
+      <dd>{{ reservation.dateReservation | date: 'dd/MM/yyyy' }}</dd>
+      <dt>Statut</dt>
+      <dd>{{ reservation.statutLibelle }}</dd>
+    </dl>
+  </section>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (peutAgir) {
+    <button mat-button class="danger" [mat-dialog-close]="'annuler'">
+      <mat-icon>event_busy</mat-icon>
+      Annuler la réservation
+    </button>
+  }
+  <span class="espace"></span>
+  <button mat-button mat-dialog-close>Fermer</button>
+  @if (peutAgir) {
+    <button mat-stroked-button [mat-dialog-close]="'modifier'">
+      <mat-icon>edit</mat-icon>
+      Modifier
+    </button>
+  }
+  @if (peutConfirmer) {
+    <button mat-stroked-button [mat-dialog-close]="'confirmer'">
+      <mat-icon>check</mat-icon>
+      Confirmer
+    </button>
+  }
+  @if (peutEnregistrerArrivee) {
+    <button mat-flat-button [mat-dialog-close]="'arrivee'">
+      <mat-icon>login</mat-icon>
+      Arrivée du client
+    </button>
+  }
+</mat-dialog-actions>

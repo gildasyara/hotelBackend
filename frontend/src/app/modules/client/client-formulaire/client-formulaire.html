@@ -1,0 +1,105 @@
+<h2 mat-dialog-title>{{ estCreation ? 'Nouveau client' : 'Modifier ' + client?.nomPrenom }}</h2>
+
+<form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
+  <mat-dialog-content class="champs">
+    @if (messageGeneral()) {
+      <p class="message-erreur" role="alert">{{ messageGeneral() }}</p>
+    }
+
+    <h3>Identité</h3>
+    <mat-form-field appearance="outline" class="large">
+      <mat-label>Nom et prénom</mat-label>
+      <input matInput formControlName="nomPrenom" cdkFocusInitial />
+      <mat-error>{{ messageErreur(formulaire.controls.nomPrenom) }}</mat-error>
+    </mat-form-field>
+
+    <div class="ligne">
+      <mat-form-field appearance="outline">
+        <mat-label>Date de naissance</mat-label>
+        <input matInput formControlName="dateNaissance" type="date" [max]="aujourdHui" />
+        <mat-error>{{ messageErreur(formulaire.controls.dateNaissance) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Lieu de naissance</mat-label>
+        <input matInput formControlName="lieuNaissance" />
+        <mat-error>{{ messageErreur(formulaire.controls.lieuNaissance) }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="ligne">
+      <mat-form-field appearance="outline">
+        <mat-label>Nationalité</mat-label>
+        <input matInput formControlName="nationalite" [matAutocomplete]="listeNationalites" (blur)="corrigerNationalite()" />
+        <mat-autocomplete #listeNationalites>
+          @for (nationalite of nationalites(); track nationalite) {
+            <mat-option [value]="nationalite">{{ nationalite }}</mat-option>
+          }
+        </mat-autocomplete>
+        <mat-hint>Tapez les premières lettres, ou saisissez librement</mat-hint>
+        <mat-error>{{ messageErreur(formulaire.controls.nationalite) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Profession</mat-label>
+        <input matInput formControlName="profession" />
+        <mat-error>{{ messageErreur(formulaire.controls.profession) }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <h3>Contact</h3>
+    <div class="ligne">
+      <mat-form-field appearance="outline">
+        <mat-label>Téléphone</mat-label>
+        <input matInput formControlName="telephone" type="tel" />
+        <mat-error>{{ messageErreur(formulaire.controls.telephone) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Adresse</mat-label>
+        <input matInput formControlName="adresse" />
+        <mat-error>{{ messageErreur(formulaire.controls.adresse) }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <h3>Pièce d'identité</h3>
+    <div class="ligne">
+      <mat-form-field appearance="outline">
+        <mat-label>Type de pièce</mat-label>
+        <mat-select formControlName="typePiece">
+          @for (type of typesPiece; track type.valeur) {
+            <mat-option [value]="type.valeur">{{ type.libelle }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ messageErreur(formulaire.controls.typePiece) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Numéro de pièce</mat-label>
+        <input matInput formControlName="numeroPiece" autocomplete="off" class="majuscules" />
+        <mat-error>{{ messageErreur(formulaire.controls.numeroPiece) }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="ligne">
+      <mat-form-field appearance="outline">
+        <mat-label>Délivrée le</mat-label>
+        <input matInput formControlName="dateDelivrancePiece" type="date" [max]="aujourdHui" />
+        <mat-error>{{ messageErreur(formulaire.controls.dateDelivrancePiece) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Délivrée à</mat-label>
+        <input matInput formControlName="lieuDelivrancePiece" />
+        <mat-error>{{ messageErreur(formulaire.controls.lieuDelivrancePiece) }}</mat-error>
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Annuler</button>
+    <button mat-flat-button type="submit" [disabled]="envoiEnCours()">
+      {{ estCreation ? 'Enregistrer le client' : 'Enregistrer' }}
+    </button>
+  </mat-dialog-actions>
+</form>

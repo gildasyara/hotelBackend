@@ -1,0 +1,126 @@
+<header class="entete-page">
+  <div>
+    <h1>Séjours</h1>
+    <p>Les clients présents à l'hôtel, leurs versements et leurs départs.</p>
+  </div>
+  @if (peutModifier()) {
+    <button mat-flat-button (click)="arriver()">
+      <mat-icon>login</mat-icon>
+      Arrivée d'un client
+    </button>
+  }
+</header>
+
+<div class="filtres">
+  <mat-button-toggle-group [value]="statut()" (change)="filtrerStatut($event.value)" aria-label="Séjours affichés">
+    <mat-button-toggle value="EN_COURS">En cours</mat-button-toggle>
+    <mat-button-toggle value="TERMINE">Terminés</mat-button-toggle>
+    <mat-button-toggle [value]="null">Tous</mat-button-toggle>
+  </mat-button-toggle-group>
+
+  <mat-form-field appearance="outline" class="recherche" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <mat-label>Rechercher</mat-label>
+    <input #champRecherche matInput (input)="rechercher(champRecherche.value)" autocomplete="off" />
+    <mat-hint>Numéro, client ou chambre</mat-hint>
+  </mat-form-field>
+</div>
+
+<div class="tableau">
+  @if (chargement()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <table mat-table [dataSource]="occupations()">
+    <ng-container matColumnDef="numero">
+      <th mat-header-cell *matHeaderCellDef>N°</th>
+      <td mat-cell *matCellDef="let o" class="numero">{{ o.numeroOccupation }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="client">
+      <th mat-header-cell *matHeaderCellDef>Client</th>
+      <td mat-cell *matCellDef="let o">{{ o.client?.nomPrenom }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="chambre">
+      <th mat-header-cell *matHeaderCellDef>Chambre</th>
+      <td mat-cell *matCellDef="let o">{{ o.chambre?.numeroChambre }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="arrivee">
+      <th mat-header-cell *matHeaderCellDef>Arrivée</th>
+      <td mat-cell *matCellDef="let o">{{ o.dateArrivee | date: 'dd/MM/yyyy' }} <small class="secondaire">{{ o.heureArrivee }}</small></td>
+    </ng-container>
+
+    <ng-container matColumnDef="depart">
+      <th mat-header-cell *matHeaderCellDef>Départ</th>
+      <td mat-cell *matCellDef="let o">
+        @if (o.enCours) {
+          prévu le {{ o.dateDepartPrevue | date: 'dd/MM/yyyy' }}
+          @if (o.departDepasse) {
+            <span class="depasse" matTooltip="Le client aurait dû partir : prolongez le séjour ou enregistrez son départ.">dépassé</span>
+          }
+        } @else {
+          {{ o.dateDepart | date: 'dd/MM/yyyy' }} <small class="secondaire">{{ o.heureDepart }}</small>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="montant">
+      <th mat-header-cell *matHeaderCellDef class="droite">Montant</th>
+      <td mat-cell *matCellDef="let o" class="droite">
+        {{ o.montantTotal | number: '1.0-0' }} F
+        <small class="secondaire">{{ o.nombreNuitees }} nuitée(s){{ o.enCours ? ' prévue(s)' : '' }}</small>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="reste">
+      <th mat-header-cell *matHeaderCellDef class="droite">Reste</th>
+      <td mat-cell *matCellDef="let o" class="droite" [class.a-payer]="o.resteAPayer > 0">
+        {{ o.resteAPayer | number: '1.0-0' }} F
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let o" class="actions">
+        @if (peutModifier() && o.enCours) {
+          <button mat-icon-button (click)="encaisser(o); $event.stopPropagation()" matTooltip="Encaisser" aria-label="Encaisser">
+            <mat-icon>payments</mat-icon>
+          </button>
+          <button mat-icon-button (click)="partir(o); $event.stopPropagation()" matTooltip="Départ" aria-label="Départ">
+            <mat-icon>logout</mat-icon>
+          </button>
+        }
+        <button mat-icon-button (click)="facture(o); $event.stopPropagation()" matTooltip="Facture (PDF)" aria-label="Facture">
+          <mat-icon>receipt_long</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="colonnes"></tr>
+    <tr mat-row *matRowDef="let o; columns: colonnes" class="cliquable" (click)="ouvrir(o)"></tr>
+
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell vide" [attr.colspan]="colonnes.length">
+        @if (chargement()) {
+          Chargement…
+        } @else if (recherche()) {
+          Aucun séjour ne correspond à « {{ recherche() }} ».
+        } @else if (statut() === 'EN_COURS') {
+          Aucun client à l'hôtel en ce moment.
+        } @else {
+          Aucun séjour pour le moment.
+        }
+      </td>
+    </tr>
+  </table>
+
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="page() - 1"
+    [pageSize]="parPage()"
+    [pageSizeOptions]="[10, 25, 50, 100]"
+    (page)="changerPage($event)"
+  />
+</div>

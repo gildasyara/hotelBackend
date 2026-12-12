@@ -28,6 +28,11 @@ class InitialiserHotel
             abort(Response::HTTP_UNAUTHORIZED, 'Vous n\'êtes pas connecté.');
         }
 
+        // Jeton d'un administrateur de la plateforme (M7) : il n'a pas d'hotel.
+        if (! $utilisateur instanceof Utilisateur) {
+            abort(Response::HTTP_FORBIDDEN, 'Cette page est réservée aux utilisateurs d\'un hôtel.');
+        }
+
         if (! $utilisateur->actif) {
             abort(Response::HTTP_FORBIDDEN, 'Ce compte utilisateur est désactivé.');
         }

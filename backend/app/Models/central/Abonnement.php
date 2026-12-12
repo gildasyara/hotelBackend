@@ -2,18 +2,24 @@
 
 namespace App\Models\central;
 
+use App\Casts\DateSansHeure;
 use App\Enums\StatutAbonnement;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Abonnement d'une Societe a une Formule.
  *
  * @property int $idAbonnement
- * @property \Illuminate\Support\Carbon $dateDebut
- * @property \Illuminate\Support\Carbon $dateFin
- * @property int $periodicite  Duree en mois
- * @property StatutAbonnement $statut
+ * @property Carbon $dateDebut
+ * @property Carbon $dateFin
+ * @property int $periodicite Duree en mois
+ * @property StatutAbonnement $statut ESSAI (offert a l'inscription) ou ACTIF (paye) ;
+ *                                    l'expiration se deduit de dateFin (voir AbonnementService)
+ * @property int $idSociete
+ * @property int $idFormule
+ * @property-read Formule $formule
  */
 class Abonnement extends ModeleCentral
 {
@@ -33,8 +39,8 @@ class Abonnement extends ModeleCentral
     protected function casts(): array
     {
         return [
-            'dateDebut' => 'date',
-            'dateFin' => 'date',
+            'dateDebut' => DateSansHeure::class,
+            'dateFin' => DateSansHeure::class,
             'periodicite' => 'integer',
             'statut' => StatutAbonnement::class,
         ];

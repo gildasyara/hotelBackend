@@ -29,6 +29,9 @@ class Societe extends ModeleCentral implements TenantWithDatabase
 {
     use HasDatabase, TenantRun;
 
+    /** Dossier du logo dans les fichiers de l'hotel (disque "local" de l'hotel : storage/hotel_<id>/app/logo). */
+    public const DOSSIER_LOGO = 'logo';
+
     protected $table = 'societe';
 
     protected $primaryKey = 'idSociete';

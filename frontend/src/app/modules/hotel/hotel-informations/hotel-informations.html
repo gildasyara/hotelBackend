@@ -1,0 +1,120 @@
+<header class="entete-page">
+  <div>
+    <h1>Mon hôtel</h1>
+    <p>Ces informations et le logo apparaissent sur les factures et les fiches de police.</p>
+  </div>
+</header>
+
+@if (chargement()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+<div class="grille">
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Informations</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" class="formulaire" novalidate>
+        @if (messageGeneral()) {
+          <p class="message-erreur" role="alert">{{ messageGeneral() }}</p>
+        }
+
+        <mat-form-field appearance="outline">
+          <mat-label>Nom de l'hôtel</mat-label>
+          <input matInput formControlName="designation" />
+          <mat-error>{{ messageErreur(formulaire.controls.designation) }}</mat-error>
+        </mat-form-field>
+
+        <div class="deux-colonnes">
+          <mat-form-field appearance="outline">
+            <mat-label>Téléphone</mat-label>
+            <input matInput formControlName="telephone" type="tel" />
+            <mat-error>{{ messageErreur(formulaire.controls.telephone) }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>E-mail (facultatif)</mat-label>
+            <input matInput formControlName="email" type="email" />
+            <mat-error>{{ messageErreur(formulaire.controls.email) }}</mat-error>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Adresse (facultatif)</mat-label>
+          <input matInput formControlName="adresse" />
+          <mat-error>{{ messageErreur(formulaire.controls.adresse) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>En-tête des documents (facultatif)</mat-label>
+          <textarea matInput formControlName="entete" rows="4"></textarea>
+          <mat-hint>Ex. : nom, adresse, téléphone, n° IFU ou RCCM, imprimés en haut des factures.</mat-hint>
+          <mat-error>{{ messageErreur(formulaire.controls.entete) }}</mat-error>
+        </mat-form-field>
+
+        <button mat-flat-button type="submit" [disabled]="envoiEnCours() || chargement()">Enregistrer</button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="colonne">
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Logo</mat-card-title>
+      <mat-card-subtitle>Image PNG, JPG ou WEBP, 2 Mo maximum.</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="cadre-logo">
+        @if (urlLogo(); as url) {
+          <img [src]="url" alt="Logo de l'hôtel" />
+        } @else {
+          <mat-icon class="sans-logo">image</mat-icon>
+          <span>Aucun logo</span>
+        }
+      </div>
+
+      @if (logoEnCours()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      @if (messageLogo()) {
+        <p class="message-erreur" role="alert">{{ messageLogo() }}</p>
+      }
+    </mat-card-content>
+    <mat-card-actions>
+      <input #champLogo type="file" [accept]="typesLogo" hidden (change)="choisirLogo($event)" />
+      <button mat-stroked-button type="button" (click)="champLogo.click()" [disabled]="logoEnCours()">
+        <mat-icon>upload</mat-icon>
+        {{ hotel()?.possedeLogo ? 'Remplacer' : 'Choisir une image' }}
+      </button>
+      @if (hotel()?.possedeLogo) {
+        <button mat-button type="button" (click)="supprimerLogo()" [disabled]="logoEnCours()">
+          <mat-icon>delete</mat-icon>
+          Supprimer
+        </button>
+      }
+    </mat-card-actions>
+  </mat-card>
+
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Sauvegarde de vos données</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <p class="texte-sauvegarde">
+        Vos données sont sauvegardées automatiquement chaque nuit. Vous pouvez aussi télécharger une copie complète
+        (chambres, clients, réservations, séjours, paiements, logo) et la garder en lieu sûr.
+      </p>
+      @if (sauvegardeEnCours()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+    </mat-card-content>
+    <mat-card-actions>
+      <button mat-stroked-button type="button" (click)="telechargerSauvegarde()" [disabled]="sauvegardeEnCours()">
+        <mat-icon>download</mat-icon>
+        Télécharger une sauvegarde
+      </button>
+    </mat-card-actions>
+  </mat-card>
+  </div>
+</div>

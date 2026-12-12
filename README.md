@@ -11,6 +11,10 @@ de celles des autres, et peuvent être sauvegardées ou restaurées sans toucher
 | Frontend | Angular 21 (composants standalone, routing, SCSS) |
 | Base de données | MySQL 8 |
 
+**Documentation :**
+[guide d'utilisation](documentation/guide-utilisation.md) ·
+[installation en production](documentation/installation-production.md) (serveur Ubuntu, Nginx, HTTPS, sauvegardes).
+
 ---
 
 ## 1. Installation
@@ -19,7 +23,7 @@ de celles des autres, et peuvent être sauvegardées ou restaurées sans toucher
 
 | Outil | Version | Vérifier avec |
 |---|---|---|
-| PHP | ≥ 8.3 | `php -v` |
+| PHP | ≥ 8.4 | `php -v` |
 | Composer | 2.x | `composer --version` |
 | Node.js | 20.19+, 22.12+ ou 24+ | `node -v` |
 | MySQL | 8.x, démarré | `mysql --version` |
@@ -49,7 +53,8 @@ composer setup
    enregistre dans `.env` ;
 4. crée la base centrale `gestionhotel_central` si elle n'existe pas ;
 5. lance les migrations centrales et enregistre les formules d'abonnement ;
-6. met à jour les bases des hôtels déjà inscrits.
+6. met à jour les bases des hôtels déjà inscrits ;
+7. offre une période d'essai aux hôtels qui n'ont pas encore d'abonnement.
 
 Ensuite :
 
@@ -59,6 +64,13 @@ php artisan serve               # http://localhost:8000
 
 > Le fichier `.env` contient les identifiants MySQL : il n'est **jamais** versionné.
 > Seul `.env.example` (sans mot de passe) est dans Git.
+
+Pour accéder à l'espace administrateur de la plateforme (`/admin/connexion`), créez d'abord
+un compte administrateur ; le mot de passe est saisi dans le terminal, jamais dans un fichier :
+
+```bash
+php artisan gestionhotel:admin
+```
 
 Si les questions interactives ne s'affichent pas (certains terminaux Windows), renseignez
 `DB_USERNAME` et `DB_PASSWORD` dans `backend/.env`, puis lancez directement
@@ -217,12 +229,221 @@ Route::middleware(['auth:sanctum', 'hotel', 'role:GERANT,COMPTABLE'])->group(...
 
 La protection côté Angular ne sert qu'au confort d'affichage : **la sécurité est assurée par l'API**.
 
+### Paramétrage de l'hôtel (module M2)
+
+#### API
+
+| Méthode et adresse | Accès | Rôle |
+|---|---|---|
+| `GET /api/hotel` | connecté | Informations de l'hôtel (`possedeLogo` indique s'il a un logo) |
+| `PUT /api/hotel` | gérant | Modifie désignation, téléphone, e-mail, adresse, en-tête des documents |
+| `GET /api/hotel/logo` | connecté | Image du logo (404 s'il n'y en a pas) |
+| `POST /api/hotel/logo` | gérant | Envoie le logo (multipart, champ `logo` : PNG, JPG ou WEBP, 2 Mo max) |
+| `DELETE /api/hotel/logo` | gérant | Supprime le logo |
+| `GET /api/categories` | connecté | Catégories, avec leur nombre de chambres |
+| `POST /api/categories`, `PUT/DELETE /api/categories/{id}` | gérant | Crée, renomme, supprime une catégorie |
+| `GET /api/chambres?idCategorieChambre=&etat=` | connecté | Chambres, triées par numéro, filtrables |
+| `GET /api/chambres/{id}` | connecté | Une chambre |
+| `POST /api/chambres`, `PUT/DELETE /api/chambres/{id}` | gérant | Crée, modifie, supprime une chambre |
+| `PATCH /api/chambres/{id}/etat` | gérant, réceptionniste | `{ etat }` : `LIBRE`, `A_NETTOYER` ou `EN_MAINTENANCE` |
+
+#### Règles
+
+- Le numéro d'une chambre et le nom d'une catégorie sont uniques **dans un hôtel**. Deux hôtels
+  peuvent avoir chacun une chambre 101 : elles sont dans deux bases différentes.
+- Une catégorie utilisée par des chambres ne peut pas être supprimée (409).
+- Une chambre occupée, ou qui a déjà des réservations ou des séjours, ne peut pas être supprimée (409) :
+  on la passe « En maintenance ».
+- **L'état « Occupée » ne se choisit jamais à la main.** Il sera posé à l'arrivée du client et retiré
+  à son départ (M5). Le `PUT` d'une chambre ne modifie pas son état.
+- Le **logo** est un fichier privé de l'hôtel, rangé dans `storage/hotel_<idSociete>/app/logo/`.
+  Il n'est pas publié sur le web : Angular le télécharge avec le jeton et l'affiche localement.
+  Ces dossiers ne sont jamais versionnés.
+- Le comptable consulte les chambres sans rien modifier.
+
+### Clients (module M3)
+
+#### API
+
+| Méthode et adresse | Accès | Rôle |
+|---|---|---|
+| `GET /api/clients?recherche=&page=&parPage=` | connecté | Clients triés par nom, 25 par page (100 max) ; recherche sur le nom, le téléphone et le numéro de pièce |
+| `GET /api/clients/{id}` | connecté | Une fiche, avec `nombreReservations` et `nombreOccupations` |
+| `POST /api/clients`, `PUT /api/clients/{id}` | gérant, réceptionniste | Crée ou modifie une fiche |
+| `DELETE /api/clients/{id}` | gérant | Supprime un client **sans** réservation ni séjour (409 sinon) |
+
+La liste paginée a la forme `{ data: [...], meta: { current_page, per_page, total, last_page } }`.
+
+#### Règles
+
+- **Obligatoires** : nom et prénom, type et numéro de pièce (exigés par la fiche de police).
+  Le reste est facultatif.
+- Le numéro de pièce est enregistré **en majuscules et sans espaces** : « b 1234 » et « B1234 »
+  sont la même pièce.
+- Une pièce (type + numéro) n'appartient qu'à **un seul client** de l'hôtel. La validation l'explique,
+  et un index unique en base (`client_piece_unique`) le garantit.
+- Dates contrôlées : naissance dans le passé, délivrance ni dans le futur ni avant la naissance.
+
+### Réservations (module M4)
+
+#### API
+
+| Méthode et adresse | Accès | Rôle |
+|---|---|---|
+| `GET /api/reservations?recherche=&statut=&du=&au=&page=&parPage=` | connecté | Réservations, arrivée la plus lointaine d'abord, 25 par page ; recherche sur le numéro, le client et la chambre ; `du`/`au` : séjours qui touchent la période |
+| `GET /api/reservations/planning?du=&au=` | connecté | Réservations non annulées de la période (62 jours max), sans pagination |
+| `GET /api/reservations/chambres-disponibles?dateArriveePrevue=&dateDepartPrevue=&nombrePersonnes=&idReservation=` | connecté | Chambres libres et assez grandes sur la période |
+| `GET /api/reservations/{id}` | connecté | Une réservation, avec son client et sa chambre |
+| `POST /api/reservations`, `PUT /api/reservations/{id}` | gérant, réceptionniste | Crée ou modifie (en attente ou confirmée seulement) |
+| `PATCH /api/reservations/{id}/confirmer` | gérant, réceptionniste | En attente → Confirmée |
+| `PATCH /api/reservations/{id}/annuler` | gérant, réceptionniste | En attente ou Confirmée → Annulée |
+
+#### Règles
+
+- Une réservation couvre les **nuits** de l'arrivée (incluse) au départ (exclu) : un client peut
+  arriver le jour où le précédent part.
+- Une chambre ne peut pas être réservée deux fois sur les mêmes nuits, ni pendant un séjour en cours.
+  La chambre est verrouillée pendant l'enregistrement (deux réceptionnistes en même temps).
+- Nombre de personnes ≤ capacité de la chambre ; arrivée pas dans le passé ; 365 nuitées au plus.
+- **Calculs faits par l'API** : nuitées, montant total = nuitées × prix, reste = total − avance.
+  Le prix reprend celui de la chambre et **peut être remisé**. L'avance est facultative, ne dépasse
+  pas le total, et demande alors un mode de paiement.
+- Numéro attribué automatiquement : `RES-2026-00001`, recommençant à 1 chaque année.
+- Une réservation n'est **jamais supprimée** : annulée, elle reste dans l'historique (avance
+  comprise) et libère la chambre. Le statut « Convertie » sera posé à l'arrivée du client (M5).
+
+### Séjours (module M5)
+
+#### API
+
+| Méthode et adresse | Accès | Rôle |
+|---|---|---|
+| `GET /api/occupations?statut=EN_COURS\|TERMINE&recherche=&du=&au=&page=&parPage=` | connecté | Séjours (en cours : départs les plus proches d'abord) ; recherche sur le numéro, le client et la chambre |
+| `GET /api/occupations/{id}` | connecté | Un séjour, avec ses versements et `auDepart` (ce que coûte un départ aujourd'hui) |
+| `GET /api/occupations/{id}/facture`, `.../fiche-police` | connecté | Documents PDF, avec l'en-tête et le logo de l'hôtel (facture « provisoire » tant que le client est là) |
+| `POST /api/occupations` | gérant, réceptionniste | Arrivée : avec `idReservation` (la réservation passe à « Convertie ») ou avec `idClient` |
+| `PUT /api/occupations/{id}` | gérant, réceptionniste | Prolonger, changer le prix ou les informations de la fiche de police |
+| `POST /api/occupations/{id}/paiements` | gérant, réceptionniste | Versement `{ montant, modePaiement }` |
+| `DELETE /api/occupations/{id}/paiements/{idPaiement}` | gérant | Supprime un versement saisi par erreur (séjour en cours) |
+| `POST /api/occupations/{id}/depart` | gérant, réceptionniste | Départ, avec le solde `{ montant, modePaiement }` si besoin |
+| `GET /api/reservations?aArriver=1` | connecté | Réservations dont le client peut arriver aujourd'hui |
+
+#### Règles
+
+- À l'arrivée, la chambre doit être **Libre** et ne pas être réservée par un autre client sur la durée
+  prévue ; elle passe à **Occupée**. Date et heure d'arrivée : celles du serveur.
+- Avec une réservation : client, chambre, prix et durée restante sont repris ; l'**avance** devient
+  le premier versement. Arrivée possible de la date prévue à la veille du départ prévu.
+- Versements : historique dans `paiementoccupation` ; `occupation.montantVerse` en est la somme.
+  Un versement ne dépasse pas le reste à payer sur la durée prévue (prolonger d'abord).
+- Au départ, on facture les **nuits réellement passées** (au moins une). Le client ne part pas avec un
+  solde impayé. S'il a payé plus de nuits qu'il n'en a passé, le trop-perçu est rendu (versement négatif).
+  La chambre passe à **À nettoyer**.
+- Numéro attribué automatiquement : `SEJ-2026-00001`.
+- PDF générés par le serveur avec `barryvdh/laravel-dompdf` (vues dans `resources/views/pdf`).
+
+### Tableau de bord et états (module M6)
+
+#### API
+
+| Méthode et adresse | Accès | Rôle |
+|---|---|---|
+| `GET /api/tableau-de-bord` | connecté | Chambres par état et taux d'occupation, activité du jour, arrivées attendues, départs prévus ; `recettes` (aujourd'hui, mois en cours, reste à encaisser) pour le gérant et le comptable, `null` sinon |
+| `GET /api/etats/recettes?du=&au=&format=` | gérant, comptable | Argent encaissé sur la période, par mode de paiement et par jour, puis le détail |
+| `GET /api/etats/sejours?du=&au=&format=` | gérant, comptable | Séjours présents à un moment de la période, avec versé et reste dû |
+| `GET /api/etats/clients-presents?date=&format=` | connecté | Registre des clients présents la nuit choisie (aujourd'hui par défaut) |
+
+Sans `format`, l'état est renvoyé en JSON (affiché à l'écran) ; `format=pdf` l'imprime,
+`format=xlsx` l'exporte en classeur Excel (bibliothèque `openspout/openspout`).
+
+#### Règles
+
+- **Recettes = argent encaissé**, à la date de l'encaissement : versements des séjours (remboursements
+  du trop-perçu en négatif) et avances des réservations pas encore converties (y compris annulées).
+  L'avance d'une réservation convertie est déjà un versement du séjour : elle n'est pas comptée deux fois.
+- Taux d'occupation : chambres occupées / chambres hors maintenance.
+- Un état couvre au plus 366 jours ; le registre des clients présents n'accepte pas de date future.
+- Pas de graphiques : chiffres et tableaux.
+- Les trois formats (écran, PDF, Excel) sont produits à partir du même objet `App\Etats\Etat`
+  (`app/Services/EtatService.php`) : un nouvel état n'a qu'une méthode à écrire.
+
+### Abonnements et administration de la plateforme (module M7)
+
+#### API
+
+| Méthode et adresse | Accès | Rôle |
+|---|---|---|
+| `GET /api/moi` et `POST /api/connexion` | connecté | Renvoient aussi `abonnement` : état (essai, actif, grâce, expiré), formule, fin des droits, message à afficher |
+| `GET /api/abonnement` | gérant | Situation, utilisation des limites, formules, coordonnées pour payer, historique des paiements |
+| `POST /api/admin/connexion` | public | Connexion de l'administrateur de la plateforme |
+| `GET /api/admin/hotels`, `GET /api/admin/hotels/{id}` | administrateur | Hôtels inscrits, situation de leur abonnement, utilisateurs, historique |
+| `POST /api/admin/hotels/{id}/paiements` | administrateur | Paiement `{ idFormule, nombreMois, montant?, modePaiement, reference? }` : nouvelle période |
+| `DELETE /api/admin/hotels/{id}/paiements/{idPaiement}` | administrateur | Annule le dernier paiement (saisie erronée) |
+| `PATCH /api/admin/hotels/{id}/suspendre`, `.../reactiver` | administrateur | Suspension : plus aucune connexion, sessions fermées |
+
+#### Règles
+
+- À l'inscription : **30 jours d'essai** avec les limites de la formule **Standard**.
+- Formules : Basique (15 chambres, 2 utilisateurs, 15 000 F/mois), Standard (50 chambres, 5 utilisateurs,
+  35 000 F/mois), Premium (chambres illimitées, 20 utilisateurs, 75 000 F/mois). On ne peut pas créer plus
+  de chambres, ni avoir plus d'utilisateurs **actifs** (gérant compris), que la formule en vigueur ne le permet.
+- L'hôtel paie hors du logiciel (Orange Money, Moov Money, espèces) ; **l'administrateur enregistre le
+  paiement**. La nouvelle période commence le lendemain de la fin des droits (aucun jour perdu), ou le jour
+  même si les droits sont déjà terminés.
+- Après la fin des droits : **7 jours de grâce** (tout fonctionne, avec un avertissement), puis
+  **consultation seule** : lecture et impressions possibles, toute modification est refusée (code 402).
+- Coordonnées affichées aux hôtels pour payer : `PLATEFORME_NOM`, `PLATEFORME_TELEPHONE`,
+  `PLATEFORME_EMAIL` dans `backend/.env`.
+- Les administrateurs (table `administrateur`) n'appartiennent à aucun hôtel ; leur session est distincte
+  de celle des hôtels. Compte créé par `php artisan gestionhotel:admin`.
+
+### Sauvegarde, restauration et mise en production (module M8)
+
+#### API
+
+| Méthode et adresse | Accès | Rôle |
+|---|---|---|
+| `GET /api/sauvegarde` | gérant | Sauvegarde immédiate de l'hôtel, téléchargée en `.zip` (même en consultation seule) |
+| `GET`, `POST /api/admin/hotels/{id}/sauvegardes` | administrateur | Liste des sauvegardes d'un hôtel ; sauvegarde immédiate |
+| `GET /api/admin/hotels/{id}/sauvegardes/{nom}` | administrateur | Téléchargement |
+| `POST /api/admin/hotels/{id}/sauvegardes/{nom}/restaurer` | administrateur | Restauration ; corps `{ confirmation }` = nom exact de l'hôtel |
+| `GET`, `POST /api/admin/sauvegardes`, `GET /api/admin/sauvegardes/{nom}` | administrateur | Sauvegardes de la base centrale |
+
+#### Commandes
+
+| Commande | Effet |
+|---|---|
+| `php artisan gestionhotel:sauvegarder` | Sauvegarde la base centrale et tous les hôtels (`--hotel=<n>`, `--centrale`) |
+| `php artisan gestionhotel:restaurer --hotel=<n>` | Restaure un hôtel (choix dans la liste, ou `--fichier=<nom>`) |
+| `php artisan gestionhotel:restaurer --centrale` | Restaure la base centrale (uniquement par cette commande) |
+
+#### Règles
+
+- Une sauvegarde est un `.zip` : `base.sql` (toute la base, une instruction par ligne), `sauvegarde.json`
+  (hôtel, type, date, moteur) et, pour un hôtel, ses fichiers (`fichiers/logo/...`). Elle est produite en PHP
+  (`App\Support\BaseSql`), sans `mysqldump` ; `base.sql` peut aussi être rejoué avec le client `mysql`.
+- Rangement : `storage/app/private/sauvegardes/centrale/` et `.../hotel_<idSociete>/`, fichiers
+  `AAAA-MM-JJ_HHMMSS_TYPE.zip` (types : MANUELLE, AUTOMATIQUE, AVANT_RESTAURATION). Réglages dans `.env` :
+  `SAUVEGARDE_DOSSIER`, `SAUVEGARDE_CONSERVATION_JOURS` (14), `SAUVEGARDE_HEURE` (02:00, UTC).
+- Chaque nuit, le planificateur sauvegarde toutes les bases puis supprime les sauvegardes trop anciennes ;
+  la plus récente de chaque hôtel est toujours gardée. En production, `schedule:run` est lancé chaque minute (cron).
+- **Restaurer un hôtel** remplace sa base et ses fichiers ; ses comptes et son abonnement (base centrale) ne
+  changent pas. L'état actuel est d'abord sauvegardé (AVANT_RESTAURATION) ; si la restauration échoue, il est
+  remis automatiquement. Une sauvegarde ancienne est mise à niveau par les migrations. Si la base de l'hôtel
+  n'existe plus (serveur réinstallé), elle est recréée.
+- Une restauration n'accepte qu'une sauvegarde de **ce** hôtel, faite avec le même moteur de base, et un
+  `base.sql` ne contenant que `DROP TABLE IF EXISTS`, `CREATE TABLE`, `INSERT INTO`, `CREATE INDEX`.
+  Une seule sauvegarde ou restauration à la fois par hôtel (409 sinon).
+- Mise en production : [documentation/installation-production.md](documentation/installation-production.md),
+  configuration Nginx d'exemple dans [`deploiement/`](deploiement/) et script de mise à jour
+  `deploiement/mettre-a-jour.sh`.
+
 ### Deux niveaux de base de données
 
 | Base | Nom | Contenu |
 |---|---|---|
 | **Centrale** (une seule) | `gestionhotel_central` | `societe`, `utilisateur`, `formule`, `abonnement`, `paiementabonnement`, jetons Sanctum |
-| **Hôtel** (une par société) | `gestionhotel_hotel_<idSociete>` | `categoriechambre`, `chambre`, `client`, `reservation`, `occupation` |
+| **Hôtel** (une par société) | `gestionhotel_hotel_<idSociete>` | `categoriechambre`, `chambre`, `client`, `reservation`, `occupation`, `paiementoccupation` |
 
 Le nom de la base d'un hôtel est stocké dans `societe.nomBase`.
 Le préfixe se règle avec `TENANCY_DB_PREFIX` dans `.env`.
@@ -250,7 +471,7 @@ zéro de la base centrale, un suffixe est ajouté (`gestionhotel_hotel_1_2`). Un
 n'est donc jamais réutilisée ni effacée.
 
 > **Supprimer une Société ne supprime PAS sa base**, par sécurité. La suppression d'une base
-> d'hôtel est irréversible : ce sera une action explicite, précédée d'une sauvegarde (module M8).
+> d'hôtel est irréversible : pour mettre un hôtel hors service, on le **suspend** (espace administrateur).
 
 ### Connexion et bascule sur la base de l'hôtel
 
@@ -308,8 +529,10 @@ Adaptations faites pour ce projet :
 
 ### Points à revoir plus tard
 
-- **Cache** : le cache n'est pas encore isolé par hôtel (`CacheTenancyBootstrapper` nécessite
-  Redis). Il faudra préfixer les clés par hôtel, ou passer à Redis en production (M8).
+- **Cache** : le cache n'est pas isolé par hôtel (`CacheTenancyBootstrapper` nécessite Redis). Ce n'est pas
+  gênant aujourd'hui : le cache ne contient aucune donnée d'hôtel (limites de tentatives, verrous des
+  sauvegardes). Si un module met un jour des données d'hôtel en cache, il faudra préfixer les clés par
+  hôtel ou passer à Redis.
 - **Jetons** : authentification par jeton Bearer stocké côté navigateur. Les cookies de session
   Sanctum (SPA) restent possibles si le frontend et l'API sont servis sur le même domaine.
 
@@ -352,13 +575,13 @@ Remarques :
 |---|---|---|
 | M0 | Socle technique | ✅ |
 | M1 | Inscription d'un hôtel, authentification, utilisateurs et rôles | ✅ |
-| M2 | Paramétrage de l'hôtel (infos, catégories, chambres) | |
-| M3 | Clients | |
-| M4 | Réservations | |
-| M5 | Occupations (check-in, check-out, facture, fiche de police) | |
-| M6 | Tableau de bord et états | |
-| M7 | Abonnements SaaS (formules, paiements, blocage si expiré) | |
-| M8 | Sauvegarde/restauration par hôtel, mise en production | |
+| M2 | Paramétrage de l'hôtel (infos, catégories, chambres) | ✅ |
+| M3 | Clients | ✅ |
+| M4 | Réservations | ✅ |
+| M5 | Occupations (check-in, check-out, facture, fiche de police) | ✅ |
+| M6 | Tableau de bord et états | ✅ |
+| M7 | Abonnements SaaS (formules, paiements, blocage si expiré) | ✅ |
+| M8 | Sauvegarde/restauration par hôtel, mise en production | ✅ |
 
 ### Branches Git
 
