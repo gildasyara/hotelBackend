@@ -58,6 +58,7 @@
     </mat-card-content>
   </mat-card>
 
+  <div class="colonne">
   <mat-card appearance="outlined">
     <mat-card-header>
       <mat-card-title>Logo</mat-card-title>
@@ -94,4 +95,26 @@
       }
     </mat-card-actions>
   </mat-card>
+
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Sauvegarde de vos données</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <p class="texte-sauvegarde">
+        Vos données sont sauvegardées automatiquement chaque nuit. Vous pouvez aussi télécharger une copie complète
+        (chambres, clients, réservations, séjours, paiements, logo) et la garder en lieu sûr.
+      </p>
+      @if (sauvegardeEnCours()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+    </mat-card-content>
+    <mat-card-actions>
+      <button mat-stroked-button type="button" (click)="telechargerSauvegarde()" [disabled]="sauvegardeEnCours()">
+        <mat-icon>download</mat-icon>
+        Télécharger une sauvegarde
+      </button>
+    </mat-card-actions>
+  </mat-card>
+  </div>
 </div>

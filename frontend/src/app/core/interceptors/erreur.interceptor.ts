@@ -58,6 +58,11 @@ export const erreurInterceptor: HttpInterceptorFn = (requete, suivant) => {
         default:
           if (erreur.status >= HttpStatusCode.InternalServerError) {
             notification.erreur('Une erreur inattendue est survenue. Réessayez dans un instant.');
+          } else if (erreur.error instanceof Blob) {
+            // Téléchargement (PDF, Excel, sauvegarde) : le message JSON du serveur arrive sous forme de fichier.
+            void messageDuFichier(erreur.error).then((texte) =>
+              notification.erreur(texte ?? 'La demande n\'a pas pu aboutir.'),
+            );
           } else {
             notification.erreur(message ?? 'La demande n\'a pas pu aboutir.');
           }
@@ -67,3 +72,12 @@ export const erreurInterceptor: HttpInterceptorFn = (requete, suivant) => {
     }),
   );
 };
+
+/** Message d'une erreur JSON reçue à la place d'un fichier, ou null. */
+async function messageDuFichier(fichier: Blob): Promise<string | null> {
+  try {
+    return (JSON.parse(await fichier.text()) as ErreurApi).message ?? null;
+  } catch {
+    return null;
+  }
+}

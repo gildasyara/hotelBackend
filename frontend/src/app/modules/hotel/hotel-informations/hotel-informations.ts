@@ -7,17 +7,20 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { finalize } from 'rxjs';
 
 import { Hotel } from '../../../core/models/session';
 import { AuthentificationService } from '../../../core/services/authentification.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { demanderConfirmation } from '../../../shared/confirmation/confirmation';
 import { appliquerErreursServeur, messageErreur } from '../../../shared/formulaire/formulaire';
+import { telechargerFichier } from '../../../shared/fichiers/fichiers';
+import { SauvegardeService, nomFichierSauvegarde } from '../../sauvegarde/sauvegarde.service';
 import { HotelService, TAILLE_MAX_LOGO_OCTETS, TYPES_LOGO } from '../hotel.service';
 
 /**
  * Page « Mon hôtel » (gérant) : informations de l'hôtel et logo,
- * repris sur les documents imprimés (factures, fiches de police).
+ * repris sur les documents imprimés (factures, fiches de police), et sauvegarde des données (M8).
  */
 @Component({
   selector: 'app-hotel-informations',
@@ -35,6 +38,7 @@ import { HotelService, TAILLE_MAX_LOGO_OCTETS, TYPES_LOGO } from '../hotel.servi
 })
 export class HotelInformations implements OnInit {
   private readonly hotelService = inject(HotelService);
+  private readonly sauvegardeService = inject(SauvegardeService);
   private readonly authentification = inject(AuthentificationService);
   private readonly notification = inject(NotificationService);
   private readonly dialogue = inject(MatDialog);
@@ -58,6 +62,7 @@ export class HotelInformations implements OnInit {
   protected readonly messageGeneral = signal<string | null>(null);
   protected readonly messageLogo = signal<string | null>(null);
   protected readonly messageErreur = messageErreur;
+  protected readonly sauvegardeEnCours = signal(false);
 
   ngOnInit(): void {
     // Relecture depuis l'API : un autre gérant a pu modifier l'hôtel depuis la connexion.
@@ -153,6 +158,16 @@ export class HotelInformations implements OnInit {
         error: () => this.logoEnCours.set(false),
       });
     });
+  }
+
+  /** Sauvegarde complète de l'hôtel, préparée par le serveur puis téléchargée (fichier .zip). */
+  protected telechargerSauvegarde(): void {
+    this.sauvegardeEnCours.set(true);
+    const jour = new Date().toISOString().slice(0, 10);
+    telechargerFichier(
+      this.sauvegardeService.telechargerMonHotel().pipe(finalize(() => this.sauvegardeEnCours.set(false))),
+      nomFichierSauvegarde(this.hotel()?.designation ?? 'hotel', `${jour}.zip`),
+    );
   }
 
   private remplir(hotel: Hotel): void {

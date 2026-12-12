@@ -14,6 +14,24 @@ h2 {
   font: var(--mat-sys-title-medium);
 }
 
+.titre-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 24px 0 4px;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.aide {
+  margin: 0 0 12px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
 .boutons {
   display: flex;
   flex-wrap: wrap;

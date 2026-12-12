@@ -55,3 +55,14 @@
 mat-card-actions {
   gap: 8px;
 }
+
+.colonne {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.texte-sauvegarde {
+  margin: 12px 0 8px;
+  color: var(--mat-sys-on-surface-variant);
+}

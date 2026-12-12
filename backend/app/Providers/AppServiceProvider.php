@@ -19,6 +19,9 @@ class AppServiceProvider extends ServiceProvider
     /** Inscriptions d'hotel autorisees par heure et par adresse IP. */
     private const INSCRIPTIONS_PAR_HEURE = 5;
 
+    /** Sauvegardes telechargees par un meme gerant (M8) : chacune exporte toute la base. */
+    private const SAUVEGARDES_PAR_HEURE = 10;
+
     public function register(): void
     {
         //
@@ -48,5 +51,8 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('inscription', fn (Request $request) => Limit::perHour(self::INSCRIPTIONS_PAR_HEURE)
             ->by($request->ip()));
+
+        RateLimiter::for('sauvegarde', fn (Request $request) => Limit::perHour(self::SAUVEGARDES_PAR_HEURE)
+            ->by((string) $request->user()?->getAuthIdentifier()));
     }
 }

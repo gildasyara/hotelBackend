@@ -19,6 +19,10 @@ import { SessionAdministrateurService } from '../../../core/services/session-adm
         Administration · Gestion Hôtel
       </a>
       <span class="espace"></span>
+      <a mat-button routerLink="/admin/sauvegardes">
+        <mat-icon>backup</mat-icon>
+        <span class="libelle">Sauvegardes</span>
+      </a>
       <span class="nom">{{ session.administrateur()?.nomPrenom }}</span>
       <button mat-icon-button (click)="session.deconnecter()" aria-label="Se déconnecter">
         <mat-icon>logout</mat-icon>
@@ -59,7 +63,8 @@ import { SessionAdministrateurService } from '../../../core/services/session-adm
     }
 
     @media (max-width: 599px) {
-      .nom {
+      .nom,
+      .libelle {
         display: none;
       }
     }
