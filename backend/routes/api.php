@@ -3,6 +3,7 @@
 use App\Http\Controllers\AbonnementController;
 use App\Http\Controllers\admin\AdministrateurController;
 use App\Http\Controllers\admin\HotelAdminController;
+use App\Http\Controllers\admin\SauvegardeAdminController;
 use App\Http\Controllers\AuthentificationController;
 use App\Http\Controllers\CategorieChambreController;
 use App\Http\Controllers\ChambreController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\EtatController;
 use App\Http\Controllers\HotelController;
 use App\Http\Controllers\OccupationController;
 use App\Http\Controllers\ReservationController;
+use App\Http\Controllers\SauvegardeController;
 use App\Http\Controllers\TableauDeBordController;
 use App\Http\Controllers\UtilisateurController;
 use Illuminate\Support\Facades\Route;
@@ -152,11 +154,12 @@ Route::middleware(['auth:sanctum', 'hotel', 'abonnement'])->group(function () {
 });
 
 // ---------------------------------------------------------------------
-// M7 : abonnement de l'hotel (gerant), meme en consultation seule
+// M7 / M8 : abonnement et sauvegarde de l'hotel (gerant), meme en consultation seule
 // ---------------------------------------------------------------------
 
 Route::middleware(['auth:sanctum', 'hotel', 'role:GERANT'])->group(function () {
     Route::get('/abonnement', [AbonnementController::class, 'show']);
+    Route::get('/sauvegarde', [SauvegardeController::class, 'telecharger'])->middleware('throttle:sauvegarde');
 });
 
 // ---------------------------------------------------------------------
@@ -165,6 +168,9 @@ Route::middleware(['auth:sanctum', 'hotel', 'role:GERANT'])->group(function () {
 
 Route::post('/admin/connexion', [AdministrateurController::class, 'connecter'])
     ->middleware('throttle:connexion');
+
+// Nom d'un fichier de sauvegarde dans une URL (M8) : AAAA-MM-JJ_HHMMSS_TYPE.zip
+Route::pattern('nom', '[0-9A-Z_-]+\.zip');
 
 Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
     Route::get('/moi', [AdministrateurController::class, 'moi']);
@@ -177,4 +183,15 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
         ->whereNumber(['idSociete', 'idPaiementAbonnement']);
     Route::patch('/hotels/{idSociete}/suspendre', [HotelAdminController::class, 'suspendre'])->whereNumber('idSociete');
     Route::patch('/hotels/{idSociete}/reactiver', [HotelAdminController::class, 'reactiver'])->whereNumber('idSociete');
+
+    // M8 : sauvegardes
+    Route::get('/hotels/{idSociete}/sauvegardes', [SauvegardeAdminController::class, 'index'])->whereNumber('idSociete');
+    Route::post('/hotels/{idSociete}/sauvegardes', [SauvegardeAdminController::class, 'creer'])->whereNumber('idSociete');
+    Route::get('/hotels/{idSociete}/sauvegardes/{nom}', [SauvegardeAdminController::class, 'telecharger'])
+        ->whereNumber('idSociete');
+    Route::post('/hotels/{idSociete}/sauvegardes/{nom}/restaurer', [SauvegardeAdminController::class, 'restaurer'])
+        ->whereNumber('idSociete');
+    Route::get('/sauvegardes', [SauvegardeAdminController::class, 'indexCentrale']);
+    Route::post('/sauvegardes', [SauvegardeAdminController::class, 'creerCentrale']);
+    Route::get('/sauvegardes/{nom}', [SauvegardeAdminController::class, 'telechargerCentrale']);
 });

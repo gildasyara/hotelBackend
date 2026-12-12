@@ -11,6 +11,10 @@ de celles des autres, et peuvent être sauvegardées ou restaurées sans toucher
 | Frontend | Angular 21 (composants standalone, routing, SCSS) |
 | Base de données | MySQL 8 |
 
+**Documentation :**
+[guide d'utilisation](documentation/guide-utilisation.md) ·
+[installation en production](documentation/installation-production.md) (serveur Ubuntu, Nginx, HTTPS, sauvegardes).
+
 ---
 
 ## 1. Installation
@@ -19,7 +23,7 @@ de celles des autres, et peuvent être sauvegardées ou restaurées sans toucher
 
 | Outil | Version | Vérifier avec |
 |---|---|---|
-| PHP | ≥ 8.3 | `php -v` |
+| PHP | ≥ 8.4 | `php -v` |
 | Composer | 2.x | `composer --version` |
 | Node.js | 20.19+, 22.12+ ou 24+ | `node -v` |
 | MySQL | 8.x, démarré | `mysql --version` |
@@ -393,6 +397,47 @@ Sans `format`, l'état est renvoyé en JSON (affiché à l'écran) ; `format=pdf
 - Les administrateurs (table `administrateur`) n'appartiennent à aucun hôtel ; leur session est distincte
   de celle des hôtels. Compte créé par `php artisan gestionhotel:admin`.
 
+### Sauvegarde, restauration et mise en production (module M8)
+
+#### API
+
+| Méthode et adresse | Accès | Rôle |
+|---|---|---|
+| `GET /api/sauvegarde` | gérant | Sauvegarde immédiate de l'hôtel, téléchargée en `.zip` (même en consultation seule) |
+| `GET`, `POST /api/admin/hotels/{id}/sauvegardes` | administrateur | Liste des sauvegardes d'un hôtel ; sauvegarde immédiate |
+| `GET /api/admin/hotels/{id}/sauvegardes/{nom}` | administrateur | Téléchargement |
+| `POST /api/admin/hotels/{id}/sauvegardes/{nom}/restaurer` | administrateur | Restauration ; corps `{ confirmation }` = nom exact de l'hôtel |
+| `GET`, `POST /api/admin/sauvegardes`, `GET /api/admin/sauvegardes/{nom}` | administrateur | Sauvegardes de la base centrale |
+
+#### Commandes
+
+| Commande | Effet |
+|---|---|
+| `php artisan gestionhotel:sauvegarder` | Sauvegarde la base centrale et tous les hôtels (`--hotel=<n>`, `--centrale`) |
+| `php artisan gestionhotel:restaurer --hotel=<n>` | Restaure un hôtel (choix dans la liste, ou `--fichier=<nom>`) |
+| `php artisan gestionhotel:restaurer --centrale` | Restaure la base centrale (uniquement par cette commande) |
+
+#### Règles
+
+- Une sauvegarde est un `.zip` : `base.sql` (toute la base, une instruction par ligne), `sauvegarde.json`
+  (hôtel, type, date, moteur) et, pour un hôtel, ses fichiers (`fichiers/logo/...`). Elle est produite en PHP
+  (`App\Support\BaseSql`), sans `mysqldump` ; `base.sql` peut aussi être rejoué avec le client `mysql`.
+- Rangement : `storage/app/private/sauvegardes/centrale/` et `.../hotel_<idSociete>/`, fichiers
+  `AAAA-MM-JJ_HHMMSS_TYPE.zip` (types : MANUELLE, AUTOMATIQUE, AVANT_RESTAURATION). Réglages dans `.env` :
+  `SAUVEGARDE_DOSSIER`, `SAUVEGARDE_CONSERVATION_JOURS` (14), `SAUVEGARDE_HEURE` (02:00, UTC).
+- Chaque nuit, le planificateur sauvegarde toutes les bases puis supprime les sauvegardes trop anciennes ;
+  la plus récente de chaque hôtel est toujours gardée. En production, `schedule:run` est lancé chaque minute (cron).
+- **Restaurer un hôtel** remplace sa base et ses fichiers ; ses comptes et son abonnement (base centrale) ne
+  changent pas. L'état actuel est d'abord sauvegardé (AVANT_RESTAURATION) ; si la restauration échoue, il est
+  remis automatiquement. Une sauvegarde ancienne est mise à niveau par les migrations. Si la base de l'hôtel
+  n'existe plus (serveur réinstallé), elle est recréée.
+- Une restauration n'accepte qu'une sauvegarde de **ce** hôtel, faite avec le même moteur de base, et un
+  `base.sql` ne contenant que `DROP TABLE IF EXISTS`, `CREATE TABLE`, `INSERT INTO`, `CREATE INDEX`.
+  Une seule sauvegarde ou restauration à la fois par hôtel (409 sinon).
+- Mise en production : [documentation/installation-production.md](documentation/installation-production.md),
+  configuration Nginx d'exemple dans [`deploiement/`](deploiement/) et script de mise à jour
+  `deploiement/mettre-a-jour.sh`.
+
 ### Deux niveaux de base de données
 
 | Base | Nom | Contenu |
@@ -426,7 +471,7 @@ zéro de la base centrale, un suffixe est ajouté (`gestionhotel_hotel_1_2`). Un
 n'est donc jamais réutilisée ni effacée.
 
 > **Supprimer une Société ne supprime PAS sa base**, par sécurité. La suppression d'une base
-> d'hôtel est irréversible : ce sera une action explicite, précédée d'une sauvegarde (module M8).
+> d'hôtel est irréversible : pour mettre un hôtel hors service, on le **suspend** (espace administrateur).
 
 ### Connexion et bascule sur la base de l'hôtel
 
@@ -484,8 +529,10 @@ Adaptations faites pour ce projet :
 
 ### Points à revoir plus tard
 
-- **Cache** : le cache n'est pas encore isolé par hôtel (`CacheTenancyBootstrapper` nécessite
-  Redis). Il faudra préfixer les clés par hôtel, ou passer à Redis en production (M8).
+- **Cache** : le cache n'est pas isolé par hôtel (`CacheTenancyBootstrapper` nécessite Redis). Ce n'est pas
+  gênant aujourd'hui : le cache ne contient aucune donnée d'hôtel (limites de tentatives, verrous des
+  sauvegardes). Si un module met un jour des données d'hôtel en cache, il faudra préfixer les clés par
+  hôtel ou passer à Redis.
 - **Jetons** : authentification par jeton Bearer stocké côté navigateur. Les cookies de session
   Sanctum (SPA) restent possibles si le frontend et l'API sont servis sur le même domaine.
 

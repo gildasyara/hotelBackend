@@ -46,6 +46,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./modules/admin/admin-hotel-detail/admin-hotel-detail').then((m) => m.AdminHotelDetail),
       },
+      {
+        path: 'sauvegardes',
+        title: 'Sauvegardes · Administration',
+        loadComponent: () =>
+          import('./modules/admin/admin-sauvegardes/admin-sauvegardes').then((m) => m.AdminSauvegardes),
+      },
     ],
   },
 

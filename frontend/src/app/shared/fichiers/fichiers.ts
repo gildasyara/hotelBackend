@@ -26,9 +26,15 @@ export function ouvrirPdf(requete: Observable<Blob>, nomFichier: string): void {
   });
 }
 
-/** Télécharge un fichier produit par l'API (ex. export Excel). */
+/**
+ * Télécharge un fichier produit par l'API (ex. export Excel, sauvegarde).
+ * En cas d'erreur, le message est déjà affiché par l'intercepteur d'erreurs.
+ */
 export function telechargerFichier(requete: Observable<Blob>, nomFichier: string): void {
-  requete.subscribe((fichier) => enregistrerFichier(fichier, nomFichier));
+  requete.subscribe({
+    next: (fichier) => enregistrerFichier(fichier, nomFichier),
+    error: () => undefined,
+  });
 }
 
 function enregistrerFichier(fichier: Blob, nomFichier: string): void {

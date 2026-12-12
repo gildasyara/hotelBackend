@@ -63,6 +63,28 @@
   <h2>Abonnements et paiements</h2>
   <app-historique-abonnement [historique]="h.historique" [administration]="true" (annuler)="annulerPaiement(h, $event)" />
 
+  <div class="titre-section">
+    <h2>Sauvegardes</h2>
+    <button mat-stroked-button (click)="sauvegarder(h)" [disabled]="operationEnCours() !== null">
+      <mat-icon>backup</mat-icon>
+      Sauvegarder maintenant
+    </button>
+  </div>
+  <p class="aide">
+    Une sauvegarde automatique est faite chaque nuit. Restaurer remplace les données d'exploitation de l'hôtel
+    (chambres, clients, réservations, séjours, logo) ; les comptes et l'abonnement ne changent pas.
+  </p>
+  @if (operationEnCours(); as operation) {
+    <p class="aide">{{ operation === 'sauvegarde' ? 'Sauvegarde en cours…' : 'Restauration en cours, patientez…' }}</p>
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <app-sauvegardes-liste
+    [sauvegardes]="sauvegardes()"
+    [restauration]="operationEnCours() === null"
+    (telecharger)="telechargerSauvegarde(h, $event)"
+    (restaurer)="restaurerSauvegarde(h, $event)"
+  />
+
   <h2>Utilisateurs</h2>
   <div class="tableau">
     <table>

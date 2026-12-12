@@ -31,7 +31,7 @@ class Installer extends Command
 
     protected $description = 'Installe ou met a jour le backend (base centrale, migrations, formules, bases hotel)';
 
-    private const VERSION_PHP_MIN = '8.3.0';
+    private const VERSION_PHP_MIN = '8.4.0';
 
     private const VERSION_MYSQL_MIN = '8.0.0';
 
@@ -71,7 +71,10 @@ class Installer extends Command
         }
 
         $this->newLine();
-        $this->info('Installation terminee. Lancez le serveur avec : php artisan serve');
+        // En production, Nginx et PHP-FPM servent l'application : seule la mise en cache reste a faire.
+        $this->info(app()->environment('production')
+            ? 'Installation terminee. Mettez la configuration en cache avec : php artisan optimize'
+            : 'Installation terminee. Lancez le serveur avec : php artisan serve');
 
         return self::SUCCESS;
     }
