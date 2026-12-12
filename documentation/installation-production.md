@@ -291,7 +291,7 @@ et recompile le frontend. Il s'arrête à la première erreur.
 - `https://hotel.exemple.com/admin` : connexion de l'administrateur, l'hôtel d'essai apparaît.
 - Sur la fiche de l'hôtel, **Sauvegarder maintenant**, puis téléchargement du fichier.
 - Le lendemain : une sauvegarde « Automatique » apparaît pour chaque hôtel.
-- `https://hotel.exemple.com/.env` répond 404 (fichier jamais servi).
+- `https://hotel.exemple.com/.env` est refusé (erreur 403) : ce fichier n'est jamais servi.
 - Une adresse inexistante de l'API (`/api/inconnue`) répond 404, sans détail technique.
 
 ## 14. En cas de problème
