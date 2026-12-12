@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\AbonnementController;
+use App\Http\Controllers\admin\AdministrateurController;
+use App\Http\Controllers\admin\HotelAdminController;
 use App\Http\Controllers\AuthentificationController;
 use App\Http\Controllers\CategorieChambreController;
 use App\Http\Controllers\ChambreController;
@@ -22,6 +25,8 @@ use Illuminate\Support\Facades\Route;
 | - Routes d'un hotel : ['auth:sanctum', 'hotel'] = jeton valide, compte actif, hotel actif,
 |   puis bascule sur la base de l'hotel de l'utilisateur.
 | - Restriction par role : 'role:GERANT' ou 'role:GERANT,COMPTABLE'.
+| - 'abonnement' : abonnement expire (grace depassee) = consultation seule (M7).
+| - Espace administrateur de la plateforme : prefixe /admin, ['auth:sanctum', 'admin'].
 |
 */
 
@@ -49,7 +54,7 @@ Route::post('/connexion', [AuthentificationController::class, 'connecter'])
 Route::post('/deconnexion', [AuthentificationController::class, 'deconnecter'])
     ->middleware('auth:sanctum');
 
-Route::middleware(['auth:sanctum', 'hotel'])->group(function () {
+Route::middleware(['auth:sanctum', 'hotel', 'abonnement'])->group(function () {
     Route::get('/moi', [AuthentificationController::class, 'moi']);
     Route::put('/moi/mot-de-passe', [CompteController::class, 'changerMotDePasse']);
 
@@ -144,4 +149,32 @@ Route::middleware(['auth:sanctum', 'hotel'])->group(function () {
         Route::get('/etats/recettes', [EtatController::class, 'recettes']);
         Route::get('/etats/sejours', [EtatController::class, 'sejours']);
     });
+});
+
+// ---------------------------------------------------------------------
+// M7 : abonnement de l'hotel (gerant), meme en consultation seule
+// ---------------------------------------------------------------------
+
+Route::middleware(['auth:sanctum', 'hotel', 'role:GERANT'])->group(function () {
+    Route::get('/abonnement', [AbonnementController::class, 'show']);
+});
+
+// ---------------------------------------------------------------------
+// M7 : espace administrateur de la plateforme
+// ---------------------------------------------------------------------
+
+Route::post('/admin/connexion', [AdministrateurController::class, 'connecter'])
+    ->middleware('throttle:connexion');
+
+Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
+    Route::get('/moi', [AdministrateurController::class, 'moi']);
+    Route::post('/deconnexion', [AuthentificationController::class, 'deconnecter']);
+    Route::get('/formules', [HotelAdminController::class, 'formules']);
+    Route::get('/hotels', [HotelAdminController::class, 'index']);
+    Route::get('/hotels/{idSociete}', [HotelAdminController::class, 'show'])->whereNumber('idSociete');
+    Route::post('/hotels/{idSociete}/paiements', [HotelAdminController::class, 'enregistrerPaiement'])->whereNumber('idSociete');
+    Route::delete('/hotels/{idSociete}/paiements/{idPaiementAbonnement}', [HotelAdminController::class, 'annulerPaiement'])
+        ->whereNumber(['idSociete', 'idPaiementAbonnement']);
+    Route::patch('/hotels/{idSociete}/suspendre', [HotelAdminController::class, 'suspendre'])->whereNumber('idSociete');
+    Route::patch('/hotels/{idSociete}/reactiver', [HotelAdminController::class, 'reactiver'])->whereNumber('idSociete');
 });

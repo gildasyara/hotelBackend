@@ -57,6 +57,37 @@
   }
 }
 
+// Situation de l'abonnement (M7) : essai, fin proche, grace, consultation seule.
+.bandeau-abonnement {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 24px;
+  color: #0d47a1;
+  background: #e3f2fd;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+  span {
+    flex: 1 1 320px;
+  }
+
+  .aide {
+    flex: none;
+    font-weight: 500;
+  }
+
+  &.alerte {
+    color: #8a4b00;
+    background: #fff3e0;
+  }
+
+  &.bloque {
+    color: var(--mat-sys-on-error-container);
+    background: var(--mat-sys-error-container);
+  }
+}
+
 .page {
   padding: 24px;
   max-width: 1200px;

@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Middleware\EstAdministrateur;
+use App\Http\Middleware\InitialiserHotel;
+use App\Http\Middleware\VerifierAbonnement;
+use App\Http\Middleware\VerifierRole;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -19,9 +23,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             // Bascule sur la base de l'hotel de l'utilisateur connecte (a placer apres auth:sanctum).
-            'hotel' => \App\Http\Middleware\InitialiserHotel::class,
+            'hotel' => InitialiserHotel::class,
             // Reserve une route a certains roles : role:GERANT ou role:GERANT,COMPTABLE
-            'role' => \App\Http\Middleware\VerifierRole::class,
+            'role' => VerifierRole::class,
+            // Abonnement expire : consultation seule (a placer apres hotel).
+            'abonnement' => VerifierAbonnement::class,
+            // Administrateur de la plateforme (a placer apres auth:sanctum).
+            'admin' => EstAdministrateur::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

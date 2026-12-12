@@ -1,8 +1,10 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { map } from 'rxjs';
 
 import { RoleUtilisateur } from '../models/enums';
 import { AuthentificationService } from '../services/authentification.service';
+import { SessionAdministrateurService } from '../services/session-administrateur.service';
 
 /**
  * Pages réservées aux utilisateurs connectés.
@@ -38,4 +40,16 @@ export const roleGuard: CanActivateFn = (route) => {
   const roles = (route.data['roles'] ?? []) as RoleUtilisateur[];
 
   return authentification.aLeRole(...roles) ? true : router.createUrlTree(['/']);
+};
+
+/**
+ * Espace administrateur de la plateforme (M7) : session de l'administrateur rechargée si besoin,
+ * sinon page de connexion de l'administrateur.
+ */
+export const administrateurGuard: CanActivateFn = () => {
+  const router = inject(Router);
+
+  return inject(SessionAdministrateurService)
+    .restaurerSession()
+    .pipe(map((connecte) => (connecte ? true : router.createUrlTree(['/admin/connexion']))));
 };

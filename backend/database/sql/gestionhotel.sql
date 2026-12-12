@@ -3,7 +3,8 @@
 --
 -- L'application est multi-hotels (SaaS) :
 --   1. Une base CENTRALE, unique, qui gere les hotels (societe),
---      les utilisateurs, les formules et les abonnements.
+--      les utilisateurs, les formules, les abonnements et les
+--      administrateurs de la plateforme.
 --   2. Une base par HOTEL, creee automatiquement a chaque inscription
 --      (gestionhotel_hotel_<id>). Ce script en cree un exemple.
 --
@@ -16,7 +17,7 @@
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- ---------------------------------------------------------------------
--- 1. BASE CENTRALE : hotels, utilisateurs, formules, abonnements
+-- 1. BASE CENTRALE : hotels, utilisateurs, formules, abonnements, administrateurs
 -- ---------------------------------------------------------------------
 CREATE DATABASE IF NOT EXISTS `gestionhotel_central` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -79,6 +80,17 @@ CREATE TABLE `gestionhotel_central`.`abonnement` (
   CONSTRAINT `abonnement_idformule_foreign` FOREIGN KEY (`idFormule`) REFERENCES `gestionhotel_central`.`formule` (`idFormule`) ON DELETE RESTRICT,
   CONSTRAINT `abonnement_idsociete_foreign` FOREIGN KEY (`idSociete`) REFERENCES `gestionhotel_central`.`societe` (`idSociete`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `gestionhotel_central`.`administrateur` (
+  `idAdministrateur` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `nomPrenom` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `login` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `motDePasse` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `actif` tinyint(1) NOT NULL DEFAULT '1',
+  `dateCreation` timestamp NULL DEFAULT NULL,
+  `dateModification` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`idAdministrateur`),
+  UNIQUE KEY `administrateur_login_unique` (`login`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE `gestionhotel_central`.`paiementabonnement` (
   `idPaiementAbonnement` bigint unsigned NOT NULL AUTO_INCREMENT,
   `datePaiement` datetime NOT NULL,
@@ -86,11 +98,14 @@ CREATE TABLE `gestionhotel_central`.`paiementabonnement` (
   `modePaiement` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Enum ModePaiement',
   `reference` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Reference de transaction (Orange Money, recu...)',
   `idAbonnement` bigint unsigned NOT NULL,
+  `idAdministrateur` bigint unsigned DEFAULT NULL,
   `dateCreation` timestamp NULL DEFAULT NULL,
   `dateModification` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`idPaiementAbonnement`),
   KEY `paiementabonnement_idabonnement_foreign` (`idAbonnement`),
-  CONSTRAINT `paiementabonnement_idabonnement_foreign` FOREIGN KEY (`idAbonnement`) REFERENCES `gestionhotel_central`.`abonnement` (`idAbonnement`) ON DELETE RESTRICT
+  KEY `paiementabonnement_idadministrateur_foreign` (`idAdministrateur`),
+  CONSTRAINT `paiementabonnement_idabonnement_foreign` FOREIGN KEY (`idAbonnement`) REFERENCES `gestionhotel_central`.`abonnement` (`idAbonnement`) ON DELETE RESTRICT,
+  CONSTRAINT `paiementabonnement_idadministrateur_foreign` FOREIGN KEY (`idAdministrateur`) REFERENCES `gestionhotel_central`.`administrateur` (`idAdministrateur`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Formules proposees par defaut

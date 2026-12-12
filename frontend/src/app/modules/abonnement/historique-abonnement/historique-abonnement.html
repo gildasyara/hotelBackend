@@ -1,0 +1,66 @@
+<div class="tableau">
+  <table>
+    <thead>
+      <tr>
+        <th>Période</th>
+        <th>Formule</th>
+        <th>Paiement</th>
+        <th class="droite">Montant</th>
+        @if (administration()) {
+          <th></th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (periode of historique(); track periode.idAbonnement; let premiere = $first) {
+        <tr>
+          <td>
+            Du {{ periode.dateDebut | date: 'dd/MM/yyyy' }} au {{ periode.dateFin | date: 'dd/MM/yyyy' }}
+            <small class="secondaire">
+              {{ periode.statut === 'ESSAI' ? 'Essai offert' : periode.periodicite + ' mois' }}
+            </small>
+          </td>
+          <td>{{ periode.formule }}</td>
+          <td>
+            @for (paiement of periode.paiements; track paiement.idPaiementAbonnement) {
+              <div>
+                {{ paiement.datePaiement | date: 'dd/MM/yyyy' }} · {{ paiement.modePaiementLibelle }}
+                @if (paiement.reference) {
+                  · réf. {{ paiement.reference }}
+                }
+                @if (administration() && paiement.saisiPar) {
+                  <small class="secondaire">Saisi par {{ paiement.saisiPar }}</small>
+                }
+              </div>
+            } @empty {
+              <span class="secondaire">—</span>
+            }
+          </td>
+          <td class="droite">
+            @for (paiement of periode.paiements; track paiement.idPaiementAbonnement) {
+              <div>{{ paiement.montant | number: '1.0-0' }} F</div>
+            }
+          </td>
+          @if (administration()) {
+            <td class="actions">
+              @if (premiere && periode.paiements.length > 0) {
+                <button
+                  mat-icon-button
+                  matTooltip="Annuler ce paiement (saisie erronée)"
+                  aria-label="Annuler ce paiement"
+                  (click)="annuler.emit(periode.paiements[0])"
+                >
+                  <mat-icon>undo</mat-icon>
+                </button>
+              }
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td class="vide" [attr.colspan]="administration() ? 5 : 4">Aucune période d'abonnement.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

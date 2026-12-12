@@ -12,6 +12,9 @@ abstract class TestCase extends BaseTestCase
 {
     protected const MOT_DE_PASSE = 'Secret2026';
 
+    /** RefreshDatabase : formules d'abonnement presentes (periode d'essai a l'inscription, M7). */
+    protected bool $seed = true;
+
     protected function tearDown(): void
     {
         if (function_exists('tenancy') && tenancy()->initialized) {

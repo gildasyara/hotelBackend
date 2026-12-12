@@ -1,0 +1,67 @@
+<header class="entete-page">
+  <div>
+    <h1>Hôtels</h1>
+    <p>{{ hotels().length }} hôtel(s) inscrit(s) · {{ nombreARelancer() }} à relancer (fin proche, délai de grâce ou expiré).</p>
+  </div>
+</header>
+
+<div class="filtres">
+  <mat-button-toggle-group [value]="filtre()" (change)="filtre.set($event.value)" aria-label="Hôtels affichés">
+    <mat-button-toggle value="tous">Tous</mat-button-toggle>
+    <mat-button-toggle value="aRelancer">À relancer</mat-button-toggle>
+    <mat-button-toggle value="suspendus">Suspendus</mat-button-toggle>
+  </mat-button-toggle-group>
+
+  <mat-form-field appearance="outline" class="recherche" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <mat-label>Rechercher</mat-label>
+    <input #champ matInput (input)="recherche.set(champ.value)" autocomplete="off" />
+    <mat-hint>Hôtel, gérant ou téléphone</mat-hint>
+  </mat-form-field>
+</div>
+
+<div class="tableau">
+  @if (chargement()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <table>
+    <thead>
+      <tr>
+        <th>Hôtel</th>
+        <th>Inscrit le</th>
+        <th>Formule</th>
+        <th>Fin des droits</th>
+        <th>Abonnement</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (hotel of hotelsAffiches(); track hotel.idSociete) {
+        <tr class="cliquable" (click)="ouvrir(hotel)">
+          <td>
+            <strong>{{ hotel.designation }}</strong>
+            <small class="secondaire">{{ hotel.gerant }} · {{ hotel.telephone }}</small>
+          </td>
+          <td>{{ hotel.dateInscription | date: 'dd/MM/yyyy' }}</td>
+          <td>{{ hotel.abonnement.formule.designation }}</td>
+          <td>
+            {{ hotel.abonnement.dateFin | date: 'dd/MM/yyyy' }}
+            @if (hotel.abonnement.joursRestants !== null) {
+              <small class="secondaire">{{ hotel.abonnement.joursRestants }} jour(s) restant(s)</small>
+            }
+          </td>
+          <td>
+            @if (estSuspendu(hotel)) {
+              <span class="etat-abonnement SUSPENDU">Hôtel suspendu</span>
+            } @else {
+              <span [class]="classeEtat(hotel.abonnement.etat)">{{ hotel.abonnement.etatLibelle }}</span>
+            }
+          </td>
+        </tr>
+      } @empty {
+        @if (!chargement()) {
+          <tr><td class="vide" colspan="5">Aucun hôtel.</td></tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>

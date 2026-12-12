@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { connecteGuard, roleGuard, visiteurGuard } from './core/guards/authentification.guard';
+import { administrateurGuard, connecteGuard, roleGuard, visiteurGuard } from './core/guards/authentification.guard';
 import { RoleUtilisateur } from './core/models/enums';
 
 /**
@@ -20,6 +20,33 @@ export const routes: Routes = [
     title: 'Inscription · Gestion Hôtel',
     canActivate: [visiteurGuard],
     loadComponent: () => import('./modules/authentification/inscription/inscription').then((m) => m.Inscription),
+  },
+
+  // M7 : espace administrateur de la plateforme (session distincte de celle des hôtels)
+  {
+    path: 'admin/connexion',
+    title: 'Administration · Gestion Hôtel',
+    loadComponent: () => import('./modules/admin/admin-connexion/admin-connexion').then((m) => m.AdminConnexion),
+  },
+  {
+    path: 'admin',
+    canActivate: [administrateurGuard],
+    loadComponent: () =>
+      import('./modules/admin/admin-mise-en-page/admin-mise-en-page').then((m) => m.AdminMiseEnPage),
+    children: [
+      {
+        path: '',
+        title: 'Hôtels · Administration',
+        loadComponent: () =>
+          import('./modules/admin/admin-hotel-liste/admin-hotel-liste').then((m) => m.AdminHotelListe),
+      },
+      {
+        path: 'hotels/:idSociete',
+        title: 'Hôtel · Administration',
+        loadComponent: () =>
+          import('./modules/admin/admin-hotel-detail/admin-hotel-detail').then((m) => m.AdminHotelDetail),
+      },
+    ],
   },
 
   // Utilisateurs connectés : pages affichées dans la mise en page (menu + barre du haut)
@@ -99,6 +126,14 @@ export const routes: Routes = [
         data: { roles: [RoleUtilisateur.GERANT] },
         loadComponent: () =>
           import('./modules/utilisateur/utilisateur-liste/utilisateur-liste').then((m) => m.UtilisateurListe),
+      },
+      // M7 : abonnement de l'hôtel
+      {
+        path: 'abonnement',
+        title: 'Abonnement · Gestion Hôtel',
+        canActivate: [roleGuard],
+        data: { roles: [RoleUtilisateur.GERANT] },
+        loadComponent: () => import('./modules/abonnement/abonnement-page/abonnement-page').then((m) => m.AbonnementPage),
       },
       {
         path: 'compte',
