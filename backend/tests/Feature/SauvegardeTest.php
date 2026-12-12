@@ -13,6 +13,7 @@ use App\Models\hotel\Client;
 use App\Services\SauvegardeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -219,6 +220,24 @@ class SauvegardeTest extends TestCase
             ->expectsChoice('Sauvegarde à restaurer', $nom, [$nom])
             ->expectsConfirmation('Continuer ?', 'yes')
             ->expectsOutputToContain('Restauration terminée')
+            ->assertSuccessful();
+
+        $societe->run(fn () => $this->assertSame(1, Client::query()->count()));
+    }
+
+    public function test_la_restauration_recree_la_base_d_un_hotel_disparue(): void
+    {
+        $societe = $this->inscrireHotel()->societe;
+        $this->remplirHotel($societe);
+        $nom = app(SauvegardeService::class)->sauvegarderHotel($societe)['nom'];
+
+        // Serveur reinstalle : l'hotel existe dans la base centrale, mais plus sa base.
+        DB::purge('tenant');
+        File::delete(database_path($societe->database()->getName()));
+        $this->assertFileDoesNotExist(database_path($societe->database()->getName()));
+
+        $this->artisan('gestionhotel:restaurer', ['--hotel' => $societe->idSociete, '--fichier' => $nom])
+            ->expectsConfirmation('Continuer ?', 'yes')
             ->assertSuccessful();
 
         $societe->run(fn () => $this->assertSame(1, Client::query()->count()));

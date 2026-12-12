@@ -172,6 +172,7 @@ class SauvegardeService
 
         return $this->avecVerrou($this->cleVerrou($societe), 0, function () use ($societe, $chemin) {
             $this->verifierArchive($chemin, $societe);
+            $this->creerBaseSiAbsente($societe);
             $securite = $this->creerSauvegardeHotel($societe, TypeSauvegarde::AVANT_RESTAURATION);
 
             try {
@@ -383,6 +384,19 @@ class SauvegardeService
         }
     }
 
+    /**
+     * Serveur reinstalle : apres la restauration de la base centrale, les hotels existent mais pas leurs bases.
+     * On cree alors une base vide, que la restauration remplit.
+     */
+    private function creerBaseSiAbsente(Societe $societe): void
+    {
+        $gestionnaire = $societe->database()->manager();
+
+        if (! $gestionnaire->databaseExists((string) $societe->database()->getName())) {
+            $gestionnaire->createDatabase($societe);
+        }
+    }
+
     private function appliquerHotel(Societe $societe, string $chemin): void
     {
         $zip = $this->ouvrirArchive($chemin);
@@ -532,6 +546,9 @@ class SauvegardeService
         if (! $obtenu) {
             abort(Response::HTTP_CONFLICT, 'Une sauvegarde ou une restauration est déjà en cours. Réessayez dans quelques minutes.');
         }
+
+        // Sous PHP-FPM, un script est arrete apres 30 s par defaut : trop court pour un gros hotel.
+        @set_time_limit(self::DUREE_VERROU_SECONDES);
 
         try {
             return $action();
