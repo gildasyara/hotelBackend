@@ -533,7 +533,7 @@ Remarques :
 | M4 | Réservations | ✅ |
 | M5 | Occupations (check-in, check-out, facture, fiche de police) | ✅ |
 | M6 | Tableau de bord et états | ✅ |
-| M7 | Abonnements SaaS (formules, paiements, blocage si expiré) | |
+| M7 | Abonnements SaaS (formules, paiements, blocage si expiré) | ✅ |
 | M8 | Sauvegarde/restauration par hôtel, mise en production | |
 
 ### Branches Git
