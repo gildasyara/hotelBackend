@@ -71,7 +71,10 @@ class Installer extends Command
         }
 
         $this->newLine();
-        $this->info('Installation terminee. Lancez le serveur avec : php artisan serve');
+        // En production, Nginx et PHP-FPM servent l'application : seule la mise en cache reste a faire.
+        $this->info(app()->environment('production')
+            ? 'Installation terminee. Mettez la configuration en cache avec : php artisan optimize'
+            : 'Installation terminee. Lancez le serveur avec : php artisan serve');
 
         return self::SUCCESS;
     }
