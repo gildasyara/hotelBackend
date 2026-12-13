@@ -67,15 +67,6 @@ class HotelAdminController extends Controller
     }
 
     /**
-     * GET /api/admin/formules
-     */
-    public function formules(): JsonResponse
-    {
-        return response()->json(Formule::query()->orderBy('prixMensuel')->get()
-            ->map(fn (Formule $formule) => $this->abonnements->formuleEnTableau($formule)));
-    }
-
-    /**
      * POST /api/admin/hotels/{idSociete}/paiements : { idFormule, nombreMois, montant?, modePaiement, reference? }
      */
     public function enregistrerPaiement(Request $request, int $idSociete): JsonResponse

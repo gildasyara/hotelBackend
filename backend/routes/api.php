@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AbonnementController;
 use App\Http\Controllers\admin\AdministrateurController;
+use App\Http\Controllers\admin\FormuleAdminController;
 use App\Http\Controllers\admin\HotelAdminController;
 use App\Http\Controllers\admin\SauvegardeAdminController;
 use App\Http\Controllers\AuthentificationController;
@@ -175,7 +176,8 @@ Route::pattern('nom', '[0-9A-Z_-]+\.zip');
 Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
     Route::get('/moi', [AdministrateurController::class, 'moi']);
     Route::post('/deconnexion', [AuthentificationController::class, 'deconnecter']);
-    Route::get('/formules', [HotelAdminController::class, 'formules']);
+    Route::get('/formules', [FormuleAdminController::class, 'index']);
+    Route::put('/formules/{idFormule}', [FormuleAdminController::class, 'modifier'])->whereNumber('idFormule');
     Route::get('/hotels', [HotelAdminController::class, 'index']);
     Route::get('/hotels/{idSociete}', [HotelAdminController::class, 'show'])->whereNumber('idSociete');
     Route::post('/hotels/{idSociete}/paiements', [HotelAdminController::class, 'enregistrerPaiement'])->whereNumber('idSociete');

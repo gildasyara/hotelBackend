@@ -60,7 +60,7 @@ class Installer extends Command
             'Connexion a MySQL' => fn () => $this->verifierConnexionMysql(),
             'Base centrale' => fn () => $this->creerBaseCentrale(),
             'Migrations centrales' => fn () => $this->executer('migrate', ['--force' => true]),
-            'Formules d\'abonnement' => fn () => $this->executer('db:seed', ['--force' => true], 'Formules a jour'),
+            'Formules d\'abonnement' => fn () => $this->executer('db:seed', ['--force' => true], 'Formules presentes (prix et limites conserves)'),
             'Bases des hotels' => fn () => $this->migrerBasesHotel(),
             'Abonnements' => fn () => $this->demarrerEssaisManquants(),
         ];

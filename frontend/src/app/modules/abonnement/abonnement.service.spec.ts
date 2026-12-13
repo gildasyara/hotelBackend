@@ -55,6 +55,14 @@ describe('AbonnementService', () => {
     requete.flush({});
   });
 
+  it("modifie le prix et les limites d'une formule", () => {
+    service.modifierFormule(2, { prixMensuel: 40000, nombreChambresMax: null, nombreUtilisateursMax: 6 }).subscribe();
+    const requete = http.expectOne(`${environment.apiUrl}/admin/formules/2`);
+    expect(requete.request.method).toBe('PUT');
+    expect(requete.request.body).toEqual({ prixMensuel: 40000, nombreChambresMax: null, nombreUtilisateursMax: 6 });
+    requete.flush({});
+  });
+
   it("suspend un hôtel", () => {
     service.suspendre(4).subscribe();
     const requete = http.expectOne(`${environment.apiUrl}/admin/hotels/4/suspendre`);

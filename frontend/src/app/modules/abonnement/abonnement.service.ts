@@ -3,11 +3,13 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import {
+  DonneesFormule,
   DonneesPaiementAbonnement,
   FicheHotelAdmin,
-  Formule,
+  FormuleAdmin,
   HotelAdmin,
   PageAbonnement,
+  ReponseModificationFormule,
   SituationAbonnement,
 } from '../../core/models/abonnement';
 import { ApiService } from '../../core/services/api.service';
@@ -35,8 +37,14 @@ export class AbonnementService {
     return this.api.get<FicheHotelAdmin>(`admin/hotels/${idSociete}`);
   }
 
-  formules(): Observable<Formule[]> {
-    return this.api.get<Formule[]>('admin/formules');
+  /** Formules, du moins cher au plus cher, avec le nombre d'hôtels qui les utilisent. */
+  formules(): Observable<FormuleAdmin[]> {
+    return this.api.get<FormuleAdmin[]>('admin/formules');
+  }
+
+  /** Prix et limites d'une formule ; renvoie aussi les hôtels qui dépassent déjà ses limites. */
+  modifierFormule(idFormule: number, donnees: DonneesFormule): Observable<ReponseModificationFormule> {
+    return this.api.put<ReponseModificationFormule>(`admin/formules/${idFormule}`, donnees);
   }
 
   enregistrerPaiement(idSociete: number, donnees: DonneesPaiementAbonnement): Observable<{ situation: SituationAbonnement }> {
