@@ -100,6 +100,52 @@ Cela évite deux problèmes : les blocages CORS, et le cas de Windows où `local
 l'adresse IPv6 `::1`, sur laquelle `php artisan serve` n'écoute pas. En production, l'API est
 servie sous `/api` sur le même domaine.
 
+### Tester après un clone
+
+Marche à suivre pour vérifier, depuis un clone neuf, que tout fonctionne comme chez un nouvel utilisateur.
+
+**1. Une base à part, si une autre installation utilise déjà le même MySQL.** Avant de lancer
+l'installateur, changez ces deux lignes dans `backend/.env` :
+
+```
+DB_DATABASE=essai_central
+TENANCY_DB_PREFIX=essai_hotel_
+```
+
+Sinon, le clone partagerait les données de l'autre installation et la modifierait. Les deux lignes
+vont ensemble : les bases des hôtels s'appellent `<préfixe><numéro>` (par exemple
+`gestionhotel_hotel_1`) ; sans préfixe différent, le premier hôtel du clone tomberait sur la base d'un
+hôtel de l'autre installation. Sur un MySQL utilisé uniquement par ce clone, gardez les valeurs de
+`.env.example`.
+
+**2. Installer et lancer**, dans deux terminaux :
+
+```bash
+# terminal 1
+cd backend
+composer setup                       # ou php artisan gestionhotel:installer (voir l'encadré « Identifiants MySQL »)
+php artisan gestionhotel:admin       # une seule fois : compte de l'administrateur de la plateforme
+php artisan serve
+
+# terminal 2
+cd frontend
+npm ci
+npm start
+```
+
+**3. Parcours de test** dans le navigateur :
+
+| Étape | Adresse | Résultat attendu |
+|---|---|---|
+| Connexion administrateur | http://localhost:4200/admin/connexion | Liste des hôtels, vide sur une base neuve |
+| Inscription d'un hôtel | http://localhost:4200/inscription | L'hôtel est créé, le gérant est connecté |
+| Paramétrage de l'hôtel | Menu de l'hôtel | Catégories, chambres, puis un client, une réservation et un séjour |
+| Suivi par l'administrateur | http://localhost:4200/admin (actualiser) | L'hôtel apparaît, en période d'essai de 30 jours |
+| Fiche de l'hôtel | Clic sur l'hôtel dans la liste | Enregistrer un paiement, puis « Sauvegarder maintenant » |
+| Connexion d'un hôtel | http://localhost:4200/connexion | Réservée aux gérants et employés ; un identifiant administrateur y est refusé |
+
+Le guide détaillé des écrans est dans [documentation/guide-utilisation.md](documentation/guide-utilisation.md).
+
 ### Après chaque `git pull`
 
 ```bash
