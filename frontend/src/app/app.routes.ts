@@ -1,6 +1,12 @@
 import { Routes } from '@angular/router';
 
-import { administrateurGuard, connecteGuard, roleGuard, visiteurGuard } from './core/guards/authentification.guard';
+import {
+  administrateurGuard,
+  connecteGuard,
+  motDePasseChoisiGuard,
+  roleGuard,
+  visiteurGuard,
+} from './core/guards/authentification.guard';
 import { RoleUtilisateur } from './core/models/enums';
 
 /**
@@ -65,6 +71,7 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./core/layout/mise-en-page/mise-en-page').then((m) => m.MiseEnPage),
     canActivate: [connecteGuard],
+    canActivateChild: [motDePasseChoisiGuard],
     children: [
       {
         path: '',

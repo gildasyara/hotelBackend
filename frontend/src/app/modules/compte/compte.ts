@@ -4,10 +4,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { Router } from '@angular/router';
 
 import { ApiService } from '../../core/services/api.service';
 import { AuthentificationService } from '../../core/services/authentification.service';
 import { NotificationService } from '../../core/services/notification.service';
+import { HotelService } from '../hotel/hotel.service';
 import {
   appliquerErreursServeur,
   champsIdentiques,
@@ -27,6 +29,8 @@ import {
 export class Compte {
   private readonly api = inject(ApiService);
   private readonly notification = inject(NotificationService);
+  private readonly router = inject(Router);
+  private readonly hotelService = inject(HotelService);
   protected readonly authentification = inject(AuthentificationService);
 
   protected readonly formulaire = inject(NonNullableFormBuilder).group(
@@ -56,6 +60,12 @@ export class Compte {
         this.envoiEnCours.set(false);
         directive.resetForm();
         this.notification.succes(reponse.message);
+        // Mot de passe provisoire remplacé : l'accès au logiciel est rétabli.
+        if (this.authentification.utilisateur()?.motDePasseProvisoire) {
+          this.authentification.marquerMotDePasseChoisi();
+          this.hotelService.chargerLogo();
+          void this.router.navigate(['/']);
+        }
       },
       error: (erreur: unknown) => {
         this.envoiEnCours.set(false);

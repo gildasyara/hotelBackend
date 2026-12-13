@@ -86,15 +86,32 @@
   />
 
   <h2>Utilisateurs</h2>
+  <p class="aide">
+    Un gérant qui a oublié son mot de passe est débloqué ici. Les autres comptes sont réinitialisés par le gérant
+    lui-même, dans son écran « Utilisateurs ».
+  </p>
   <div class="tableau">
     <table>
       <tbody>
-        @for (u of h.utilisateurs; track u.login) {
+        @for (u of h.utilisateurs; track u.idUtilisateur) {
           <tr [class.inactif]="!u.actif">
             <td>{{ u.nomPrenom }}</td>
             <td>{{ u.login }}</td>
             <td>{{ u.roleLibelle }}</td>
-            <td>{{ u.actif ? 'Actif' : 'Désactivé' }}</td>
+            <td>
+              {{ u.actif ? 'Actif' : 'Désactivé' }}
+              @if (u.motDePasseProvisoire) {
+                · mot de passe à changer
+              }
+            </td>
+            <td class="actions">
+              @if (u.role === GERANT) {
+                <button mat-stroked-button (click)="reinitialiserMotDePasse(h, u)">
+                  <mat-icon>lock_reset</mat-icon>
+                  Réinitialiser le mot de passe
+                </button>
+              }
+            </td>
           </tr>
         }
       </tbody>

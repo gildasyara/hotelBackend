@@ -15,10 +15,18 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * 1. L'utilisateur est identifie dans la base centrale (jeton Sanctum).
  * 2. On verifie que son compte et sa societe sont actifs.
- * 3. tenancy()->initialize() : la connexion par defaut devient celle de sa base (Societe.nomBase).
+ * 3. Mot de passe provisoire : seules les routes de son compte (/api/moi...) restent permises,
+ *    pour qu'il choisisse son propre mot de passe.
+ * 4. tenancy()->initialize() : la connexion par defaut devient celle de sa base (Societe.nomBase).
  */
 class InitialiserHotel
 {
+    /** Routes permises avec un mot de passe provisoire : session et changement du mot de passe. */
+    private const CHEMINS_MOT_DE_PASSE_PROVISOIRE = ['api/moi', 'api/moi/*'];
+
+    public const MESSAGE_MOT_DE_PASSE_PROVISOIRE = 'Votre mot de passe est provisoire : choisissez-en un nouveau '
+        .'dans « Mon compte » avant de continuer.';
+
     public function handle(Request $request, Closure $next): Response
     {
         /** @var Utilisateur|null $utilisateur */
@@ -41,6 +49,10 @@ class InitialiserHotel
 
         if ($societe === null || ! $societe->estActive()) {
             abort(Response::HTTP_FORBIDDEN, 'Cet hôtel est suspendu. Contactez le support.');
+        }
+
+        if ($utilisateur->motDePasseProvisoire && ! $request->is(...self::CHEMINS_MOT_DE_PASSE_PROVISOIRE)) {
+            abort(Response::HTTP_FORBIDDEN, self::MESSAGE_MOT_DE_PASSE_PROVISOIRE);
         }
 
         tenancy()->initialize($societe);

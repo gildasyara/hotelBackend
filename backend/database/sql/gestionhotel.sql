@@ -43,6 +43,7 @@ CREATE TABLE `gestionhotel_central`.`utilisateur` (
   `nomPrenom` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
   `login` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
   `motDePasse` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `motDePasseProvisoire` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'Vrai tant que l''utilisateur n''a pas choisi son propre mot de passe',
   `role` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Enum RoleUtilisateur',
   `actif` tinyint(1) NOT NULL DEFAULT '1',
   `idSociete` bigint unsigned NOT NULL,

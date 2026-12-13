@@ -8,6 +8,7 @@ import {
   FicheHotelAdmin,
   FormuleAdmin,
   HotelAdmin,
+  MotDePasseProvisoire,
   PageAbonnement,
   ReponseModificationFormule,
   SituationAbonnement,
@@ -53,6 +54,14 @@ export class AbonnementService {
 
   annulerPaiement(idSociete: number, idPaiementAbonnement: number): Observable<{ situation: SituationAbonnement }> {
     return this.api.delete<{ situation: SituationAbonnement }>(`admin/hotels/${idSociete}/paiements/${idPaiementAbonnement}`);
+  }
+
+  /** Gérant bloqué : génère un mot de passe provisoire, renvoyé une seule fois. */
+  reinitialiserMotDePasse(idSociete: number, idUtilisateur: number): Observable<MotDePasseProvisoire> {
+    return this.api.post<MotDePasseProvisoire>(
+      `admin/hotels/${idSociete}/utilisateurs/${idUtilisateur}/reinitialiser-mot-de-passe`,
+      {},
+    );
   }
 
   suspendre(idSociete: number): Observable<HotelAdmin> {
