@@ -140,6 +140,10 @@ Créer le compte de l'administrateur de la plateforme (le mot de passe est tapé
 sudo -u www-data -H php artisan gestionhotel:admin
 ```
 
+Ce compte se connecte sur `https://hotel.exemple.com/admin/connexion` (avec votre domaine). Aucun lien
+n'y mène depuis la page de connexion des hôtels : ajoutez cette adresse aux favoris de votre navigateur.
+Pour un mot de passe oublié, relancez la même commande avec le même identifiant.
+
 ## 6. Compiler le frontend (Angular)
 
 ```bash
