@@ -76,7 +76,8 @@ php artisan serve               # http://localhost:8000
 > Le fichier `.env` contient les identifiants MySQL : il n'est **jamais** versionné.
 > Seul `.env.example` (sans mot de passe) est dans Git.
 
-Pour accéder à l'espace administrateur de la plateforme (`/admin/connexion`), créez d'abord
+Pour accéder à l'espace administrateur de la plateforme, à l'adresse
+http://localhost:4200/admin/connexion (aucun lien n'y mène depuis la page de connexion des hôtels), créez d'abord
 un compte administrateur ; le mot de passe est saisi dans le terminal, jamais dans un fichier :
 
 ```bash
