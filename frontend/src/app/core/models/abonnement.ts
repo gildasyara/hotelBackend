@@ -1,4 +1,4 @@
-import { ModePaiement, StatutSociete } from './enums';
+import { ModePaiement, RoleUtilisateur, StatutSociete } from './enums';
 
 /** État d'un hôtel vis-à-vis de son abonnement (AbonnementService côté backend). */
 export type EtatAbonnement = 'ESSAI' | 'ACTIF' | 'GRACE' | 'EXPIRE';
@@ -126,7 +126,7 @@ export interface FicheHotelAdmin extends HotelAdmin {
   email: string | null;
   adresse: string | null;
   utilisation: UtilisationFormule;
-  utilisateurs: { nomPrenom: string; login: string; roleLibelle: string; actif: boolean }[];
+  utilisateurs: UtilisateurHotelAdmin[];
   historique: PeriodeAbonnement[];
 }
 
@@ -143,4 +143,21 @@ export interface DonneesPaiementAbonnement {
 /** Limite affichée : « 12 / 15 » ou « 12 / illimité ». */
 export function libelleLimite(utilise: number, maximum: number | null): string {
   return `${utilise} / ${maximum === null ? 'illimité' : maximum}`;
+}
+
+/** Compte d'un hôtel, vu par l'administrateur (fiche de l'hôtel). */
+export interface UtilisateurHotelAdmin {
+  idUtilisateur: number;
+  nomPrenom: string;
+  login: string;
+  role: RoleUtilisateur;
+  roleLibelle: string;
+  actif: boolean;
+  motDePasseProvisoire: boolean;
+}
+
+/** Réponse de la réinitialisation : le mot de passe provisoire n'est donné qu'une fois. */
+export interface MotDePasseProvisoire {
+  login: string;
+  motDePasseProvisoire: string;
 }

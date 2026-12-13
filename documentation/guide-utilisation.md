@@ -28,7 +28,8 @@ Le menu de gauche n'affiche que les pages autorisées pour le rôle connecté.
 4. **Chambres** : bouton **Ajouter** pour chaque chambre : numéro, catégorie, nombre de lits,
    capacité, équipements et prix de la nuitée.
 5. **Utilisateurs** : bouton **Ajouter** pour créer les comptes des réceptionnistes et du comptable,
-   puis leur communiquer leur identifiant et leur mot de passe.
+   puis leur communiquer leur identifiant et leur mot de passe. Ce mot de passe est provisoire : à leur
+   première connexion, ils doivent choisir le leur.
 
 ---
 
@@ -106,6 +107,10 @@ puis l'afficher à l'écran ou l'exporter en **PDF** ou **Excel**.
 
 - Un utilisateur n'est jamais supprimé : on le **désactive**, pour garder la trace de ce qu'il a saisi.
 - Le gérant peut réinitialiser le mot de passe d'un utilisateur ; ses sessions ouvertes sont alors fermées.
+- Un mot de passe fixé par le gérant (nouveau compte ou réinitialisation) est **provisoire** : la liste
+  affiche « Mot de passe à changer ». À sa connexion, l'utilisateur arrive sur **Mon compte** et doit
+  choisir son propre mot de passe avant de pouvoir utiliser le logiciel. Personne ne connaît donc le mot de
+  passe d'un autre.
 - Chacun change son propre mot de passe dans **Mon compte**.
 
 ### Abonnement
@@ -165,6 +170,15 @@ de celle des hôtels : un identifiant d'hôtel est refusé ici, et inversement.
     dépasse déjà garde ses chambres et ses comptes, mais ne peut plus en ajouter. Ces hôtels sont listés
     après l'enregistrement, avec un lien vers leur fiche.
   - Les formules ne se créent ni ne se suppriment, et leur nom ne change pas.
+- **Utilisateurs** (fiche d'un hôtel) : comptes de l'hôtel, en lecture. Pour un **gérant** qui a oublié son
+  mot de passe, bouton **Réinitialiser le mot de passe** :
+  - vérifiez d'abord que c'est bien lui qui le demande (par exemple en rappelant le numéro de l'hôtel) ;
+  - un mot de passe provisoire est créé et affiché **une seule fois**, avec un bouton pour le copier :
+    transmettez-le au gérant par téléphone ou SMS ;
+  - son ancien mot de passe ne fonctionne plus et ses sessions sont fermées ; à sa connexion, il choisit
+    le sien dans **Mon compte**.
+
+  Les autres comptes de l'hôtel sont réinitialisés par le gérant lui-même.
 - **Sauvegardes** (barre du haut) : sauvegardes de la base centrale (hôtels, comptes, abonnements).
   Elles se restaurent uniquement sur le serveur (voir le [guide d'installation](installation-production.md#11-sauvegardes)).
 
@@ -174,7 +188,7 @@ de celle des hôtels : un identifiant d'hôtel est refusé ici, et inversement.
 
 | Question | Réponse |
 |---|---|
-| J'ai oublié mon mot de passe. | Le gérant le réinitialise dans **Utilisateurs**. Un gérant qui a oublié le sien s'adresse à un autre gérant de l'hôtel : il est donc prudent d'avoir deux comptes gérant. |
+| J'ai oublié mon mot de passe. | Le gérant le réinitialise dans **Utilisateurs**. Un gérant qui a oublié le sien s'adresse à un autre gérant de l'hôtel, ou à l'administrateur de la plateforme, qui lui donne un mot de passe provisoire. |
 | « Session expirée » | Reconnectez-vous : par sécurité, une session ne reste pas ouverte indéfiniment. |
 | Impossible de créer une chambre ou un utilisateur. | La limite de la formule est atteinte : passer à une formule supérieure (page **Abonnement**). |
 | Plus rien ne s'enregistre, un bandeau rouge s'affiche. | L'abonnement est expiré : l'hôtel est en consultation seule jusqu'au paiement. |

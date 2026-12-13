@@ -17,6 +17,7 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property string $login
  * @property RoleUtilisateur $role
  * @property bool $actif
+ * @property bool $motDePasseProvisoire vrai tant que l'utilisateur n'a pas choisi son propre mot de passe
  * @property int $idSociete
  * @property-read Societe $societe
  */
@@ -42,6 +43,7 @@ class Utilisateur extends Authenticatable
         'nomPrenom',
         'login',
         'motDePasse',
+        'motDePasseProvisoire',
         'role',
         'actif',
         'idSociete',
@@ -53,6 +55,7 @@ class Utilisateur extends Authenticatable
 
     protected $attributes = [
         'actif' => true,
+        'motDePasseProvisoire' => false,
     ];
 
     protected function casts(): array
@@ -61,6 +64,7 @@ class Utilisateur extends Authenticatable
             'motDePasse' => 'hashed',
             'role' => RoleUtilisateur::class,
             'actif' => 'boolean',
+            'motDePasseProvisoire' => 'boolean',
         ];
     }
 

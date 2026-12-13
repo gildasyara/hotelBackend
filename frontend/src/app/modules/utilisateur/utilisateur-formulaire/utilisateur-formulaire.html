@@ -55,6 +55,13 @@
         <input matInput formControlName="confirmationMotDePasse" type="password" autocomplete="new-password" />
         <mat-error>{{ messageErreur(formulaire.controls.confirmationMotDePasse) }}</mat-error>
       </mat-form-field>
+
+      @if (!estMoiMeme) {
+        <p class="information">
+          Ce mot de passe est provisoire : communiquez-le à la personne. Elle devra choisir le sien à sa prochaine
+          connexion.
+        </p>
+      }
     }
   </mat-dialog-content>
 

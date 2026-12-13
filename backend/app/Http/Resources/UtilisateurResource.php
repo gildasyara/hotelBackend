@@ -22,6 +22,8 @@ class UtilisateurResource extends JsonResource
             'role' => $this->role->value,
             'roleLibelle' => $this->role->libelle(),
             'actif' => $this->actif,
+            // Vrai : l'utilisateur doit choisir son propre mot de passe avant de continuer.
+            'motDePasseProvisoire' => $this->motDePasseProvisoire,
             'dateCreation' => $this->dateCreation?->toIso8601String(),
         ];
     }

@@ -63,6 +63,13 @@ describe('AbonnementService', () => {
     requete.flush({});
   });
 
+  it("réinitialise le mot de passe d'un gérant", () => {
+    service.reinitialiserMotDePasse(4, 7).subscribe();
+    const requete = http.expectOne(`${environment.apiUrl}/admin/hotels/4/utilisateurs/7/reinitialiser-mot-de-passe`);
+    expect(requete.request.method).toBe('POST');
+    requete.flush({ login: 'gerant', motDePasseProvisoire: 'Ab3dEf5hJk' });
+  });
+
   it("suspend un hôtel", () => {
     service.suspendre(4).subscribe();
     const requete = http.expectOne(`${environment.apiUrl}/admin/hotels/4/suspendre`);

@@ -267,6 +267,11 @@ GestionHotel/
 - Il n'y a **pas de suppression** : un utilisateur est désactivé, pour garder l'historique de ce
   qu'il a enregistré.
 - Désactiver un compte ou réinitialiser son mot de passe **ferme ses sessions ouvertes**.
+- **Mot de passe provisoire** (colonne `utilisateur.motDePasseProvisoire`) : un mot de passe fixé par
+  quelqu'un d'autre (compte créé ou mot de passe réinitialisé par le gérant, réinitialisation par
+  l'administrateur) l'est toujours. Tant qu'il l'est, l'API refuse tout (403) sauf `/api/moi` et
+  `/api/moi/mot-de-passe`, et le frontend n'ouvre que **Mon compte**. Le gérant qui change son propre mot
+  de passe, et l'inscription, ne donnent pas de mot de passe provisoire.
 - Un gérant ne peut ni se désactiver, ni changer son propre rôle, et l'hôtel garde toujours
   **au moins un gérant actif**.
 
@@ -434,6 +439,7 @@ Sans `format`, l'état est renvoyé en JSON (affiché à l'écran) ; `format=pdf
 | `GET /api/admin/hotels`, `GET /api/admin/hotels/{id}` | administrateur | Hôtels inscrits, situation de leur abonnement, utilisateurs, historique |
 | `POST /api/admin/hotels/{id}/paiements` | administrateur | Paiement `{ idFormule, nombreMois, montant?, modePaiement, reference? }` : nouvelle période |
 | `DELETE /api/admin/hotels/{id}/paiements/{idPaiement}` | administrateur | Annule le dernier paiement (saisie erronée) |
+| `POST /api/admin/hotels/{id}/utilisateurs/{idUtilisateur}/reinitialiser-mot-de-passe` | administrateur | Gérant uniquement : génère un mot de passe provisoire, renvoyé une seule fois `{ login, motDePasseProvisoire }` |
 | `PATCH /api/admin/hotels/{id}/suspendre`, `.../reactiver` | administrateur | Suspension : plus aucune connexion, sessions fermées |
 | `GET /api/admin/formules` | administrateur | Formules, du moins cher au plus cher, avec le nombre d'hôtels qui les utilisent |
 | `PUT /api/admin/formules/{id}` | administrateur | `{ prixMensuel, nombreChambresMax (null = illimité), nombreUtilisateursMax }` ; renvoie aussi `hotelsAuDessus` |

@@ -19,6 +19,7 @@ const REPONSE_SESSION: ReponseSession = {
     role: RoleUtilisateur.GERANT,
     roleLibelle: 'Gérant',
     actif: true,
+    motDePasseProvisoire: false,
     dateCreation: null,
   },
   hotel: {

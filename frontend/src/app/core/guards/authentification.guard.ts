@@ -20,6 +20,18 @@ export const connecteGuard: CanActivateFn = (_route, etat) => {
 };
 
 /**
+ * Mot de passe provisoire (fixé par le gérant ou l'administrateur) : seule la page « Mon compte »
+ * est accessible, jusqu'à ce que l'utilisateur choisisse son propre mot de passe.
+ */
+export const motDePasseChoisiGuard: CanActivateFn = (_route, etat) => {
+  const authentification = inject(AuthentificationService);
+  const router = inject(Router);
+
+  const provisoire = authentification.utilisateur()?.motDePasseProvisoire === true;
+  return provisoire && !etat.url.startsWith('/compte') ? router.createUrlTree(['/compte']) : true;
+};
+
+/**
  * Pages réservées aux visiteurs non connectés (connexion, inscription).
  * Un utilisateur déjà connecté est envoyé vers l'accueil.
  */

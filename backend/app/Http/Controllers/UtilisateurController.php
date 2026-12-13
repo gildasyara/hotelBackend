@@ -39,6 +39,8 @@ class UtilisateurController extends Controller
 
     /**
      * POST /api/utilisateurs
+     * Le mot de passe est choisi par le gerant : il est provisoire, la personne en choisit un autre
+     * a sa premiere connexion.
      */
     public function store(UtilisateurRequest $request, AbonnementService $abonnements): UtilisateurResource
     {
@@ -50,6 +52,7 @@ class UtilisateurController extends Controller
         $utilisateur = Utilisateur::create([
             ...$request->safe()->only(['nomPrenom', 'login', 'role', 'motDePasse']),
             'actif' => $request->validated('actif', true),
+            'motDePasseProvisoire' => true,
             'idSociete' => $request->user()->idSociete,
         ]);
 
@@ -89,6 +92,8 @@ class UtilisateurController extends Controller
         $motDePasseReinitialise = $request->filled('motDePasse');
         if ($motDePasseReinitialise) {
             $utilisateur->motDePasse = $request->validated('motDePasse');
+            // Fixe par le gerant pour quelqu'un d'autre : provisoire. Pour lui-meme : c'est son choix.
+            $utilisateur->motDePasseProvisoire = $utilisateur->isNot($request->user());
         }
 
         $utilisateur->save();
