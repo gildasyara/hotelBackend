@@ -137,8 +137,13 @@ l'administrateur de la plateforme peut remettre les données d'une date précéd
 
 ## 6. Espace administrateur de la plateforme
 
-Adresse : `/admin` (par exemple `https://hotel.exemple.com/admin`). Le compte est créé sur le serveur
-avec `php artisan gestionhotel:admin`. Cette session est distincte de celle des hôtels.
+Adresse de connexion : `/admin/connexion` (par exemple `https://hotel.exemple.com/admin/connexion`).
+Aucun lien n'y mène depuis la page de connexion des hôtels, réservée aux gérants et aux employés :
+ajoutez cette adresse aux favoris de votre navigateur. En développement, l'adresse est
+`http://localhost:4200/admin/connexion`.
+
+Le compte est créé sur le serveur avec `php artisan gestionhotel:admin`. Cette session est distincte
+de celle des hôtels : un identifiant d'hôtel est refusé ici, et inversement.
 
 - **Liste des hôtels** : recherche, et filtres **À relancer** (fin des droits proche ou dépassée)
   et **Suspendus**.
