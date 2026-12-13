@@ -247,7 +247,7 @@ GestionHotel/
 | Méthode et adresse | Accès | Rôle |
 |---|---|---|
 | `POST /api/inscription` | public (5 par heure et par IP) | Crée l'hôtel, sa base et le gérant ; renvoie un jeton |
-| `POST /api/connexion` | public (5 essais par minute) | `{ login, motDePasse }` → `{ jeton, expiration, utilisateur, hotel }` |
+| `POST /api/connexion` | public (5 essais par minute) | Envoi `{ login, motDePasse }`, réponse `{ jeton, expiration, utilisateur, hotel }` |
 | `POST /api/deconnexion` | connecté | Révoque le jeton courant |
 | `GET /api/moi` | connecté | Utilisateur et hôtel courants |
 | `PUT /api/moi/mot-de-passe` | connecté | Change son mot de passe et ferme ses autres sessions |
@@ -355,8 +355,8 @@ La liste paginée a la forme `{ data: [...], meta: { current_page, per_page, tot
 | `GET /api/reservations/chambres-disponibles?dateArriveePrevue=&dateDepartPrevue=&nombrePersonnes=&idReservation=` | connecté | Chambres libres et assez grandes sur la période |
 | `GET /api/reservations/{id}` | connecté | Une réservation, avec son client et sa chambre |
 | `POST /api/reservations`, `PUT /api/reservations/{id}` | gérant, réceptionniste | Crée ou modifie (en attente ou confirmée seulement) |
-| `PATCH /api/reservations/{id}/confirmer` | gérant, réceptionniste | En attente → Confirmée |
-| `PATCH /api/reservations/{id}/annuler` | gérant, réceptionniste | En attente ou Confirmée → Annulée |
+| `PATCH /api/reservations/{id}/confirmer` | gérant, réceptionniste | Passe de En attente à Confirmée |
+| `PATCH /api/reservations/{id}/annuler` | gérant, réceptionniste | Passe de En attente ou Confirmée à Annulée |
 
 #### Règles
 
@@ -545,12 +545,13 @@ n'est donc jamais réutilisée ni effacée.
 
 ### Connexion et bascule sur la base de l'hôtel
 
-```
-Angular ──(Authorization: Bearer <jeton>)──▶ API
-   1. auth:sanctum  → jeton vérifié dans la base CENTRALE → Utilisateur
-   2. hotel         → Utilisateur → Societe (actif ? active ?) → tenancy()->initialize()
-   3. contrôleur    → les modèles "hotel" lisent/écrivent dans la base de CET hôtel
-```
+Angular envoie chaque requête à l'API avec l'en-tête `Authorization: Bearer <jeton>`. L'API la traite
+en trois étapes :
+
+1. **auth:sanctum** : le jeton est vérifié dans la base **centrale**, ce qui donne l'utilisateur.
+2. **hotel** : à partir de l'utilisateur, on retrouve sa société (hôtel) ; on vérifie que le compte est
+   actif et que l'hôtel n'est pas suspendu, puis `tenancy()->initialize()` bascule sur la base de l'hôtel.
+3. **contrôleur** : les modèles « hotel » lisent et écrivent dans la base de **cet** hôtel uniquement.
 
 Routes métier d'un hôtel :
 
@@ -643,15 +644,15 @@ Remarques :
 
 | Module | Contenu | État |
 |---|---|---|
-| M0 | Socle technique | ✅ |
-| M1 | Inscription d'un hôtel, authentification, utilisateurs et rôles | ✅ |
-| M2 | Paramétrage de l'hôtel (infos, catégories, chambres) | ✅ |
-| M3 | Clients | ✅ |
-| M4 | Réservations | ✅ |
-| M5 | Occupations (check-in, check-out, facture, fiche de police) | ✅ |
-| M6 | Tableau de bord et états | ✅ |
-| M7 | Abonnements SaaS (formules, paiements, blocage si expiré) | ✅ |
-| M8 | Sauvegarde/restauration par hôtel, mise en production | ✅ |
+| M0 | Socle technique | Terminé |
+| M1 | Inscription d'un hôtel, authentification, utilisateurs et rôles | Terminé |
+| M2 | Paramétrage de l'hôtel (infos, catégories, chambres) | Terminé |
+| M3 | Clients | Terminé |
+| M4 | Réservations | Terminé |
+| M5 | Occupations (check-in, check-out, facture, fiche de police) | Terminé |
+| M6 | Tableau de bord et états | Terminé |
+| M7 | Abonnements SaaS (formules, paiements, blocage si expiré) | Terminé |
+| M8 | Sauvegarde/restauration par hôtel, mise en production | Terminé |
 
 ### Branches Git
 
