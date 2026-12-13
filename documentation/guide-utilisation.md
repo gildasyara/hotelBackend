@@ -157,6 +157,14 @@ de celle des hôtels : un identifiant d'hôtel est refusé ici, et inversement.
   - **Sauvegardes** : sauvegarder maintenant, télécharger, ou **restaurer**. Pour restaurer, il faut taper
     le nom exact de l'hôtel. L'état actuel est d'abord sauvegardé (« Avant restauration ») : on peut
     toujours revenir en arrière. Les comptes et l'abonnement ne sont pas modifiés.
+- **Formules** (barre du haut) : prix par mois, nombre maximum de chambres (ou illimité) et d'utilisateurs
+  actifs de chaque formule (Basique, Standard, Premium), avec le nombre d'hôtels qui l'utilisent. Bouton
+  **Modifier** sur chaque ligne.
+  - Un nouveau prix vaut pour les prochains paiements ; les paiements déjà enregistrés gardent leur montant.
+  - Les hôtels voient les nouvelles limites tout de suite. Si une limite est abaissée, un hôtel qui la
+    dépasse déjà garde ses chambres et ses comptes, mais ne peut plus en ajouter. Ces hôtels sont listés
+    après l'enregistrement, avec un lien vers leur fiche.
+  - Les formules ne se créent ni ne se suppriment, et leur nom ne change pas.
 - **Sauvegardes** (barre du haut) : sauvegardes de la base centrale (hôtels, comptes, abonnements).
   Elles se restaurent uniquement sur le serveur (voir le [guide d'installation](installation-production.md#11-sauvegardes)).
 

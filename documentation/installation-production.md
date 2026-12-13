@@ -128,7 +128,8 @@ sudo -u www-data -H php artisan optimize
 ```
 
 L'installateur vérifie PHP et MySQL, génère la clé de l'application (`APP_KEY`), crée la base centrale,
-lance les migrations et enregistre les formules d'abonnement. Il doit se terminer par
+lance les migrations et enregistre les formules d'abonnement (à la première installation seulement : ensuite,
+les prix et limites réglés par l'administrateur sont conservés). Il doit se terminer par
 « Installation terminee ».
 
 > `php artisan optimize` met la configuration en cache. **Après toute modification de `.env`**, relancez-le,

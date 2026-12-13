@@ -12,6 +12,30 @@ export interface Formule {
   nombreUtilisateursMax: number;
 }
 
+/** Formule vue par l'administrateur : avec le nombre d'hôtels qui l'utilisent aujourd'hui. */
+export interface FormuleAdmin extends Formule {
+  nombreHotels: number;
+}
+
+/** Réglages d'une formule modifiables par l'administrateur (le nom ne change pas). */
+export interface DonneesFormule {
+  prixMensuel: number;
+  nombreChambresMax: number | null;
+  nombreUtilisateursMax: number;
+}
+
+/** Hôtel qui dépasse déjà une limite abaissée : il garde tout, mais ne peut plus rien ajouter. */
+export interface HotelAuDessus {
+  idSociete: number;
+  designation: string;
+  chambres: number;
+  utilisateurs: number;
+}
+
+export interface ReponseModificationFormule extends Formule {
+  hotelsAuDessus: HotelAuDessus[];
+}
+
 /** Situation de l'abonnement, renvoyée avec la session (/moi) et par /abonnement. */
 export interface SituationAbonnement {
   etat: EtatAbonnement;

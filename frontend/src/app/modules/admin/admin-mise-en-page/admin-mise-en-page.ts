@@ -19,6 +19,10 @@ import { SessionAdministrateurService } from '../../../core/services/session-adm
         Administration · Gestion Hôtel
       </a>
       <span class="espace"></span>
+      <a mat-button routerLink="/admin/formules">
+        <mat-icon>sell</mat-icon>
+        <span class="libelle">Formules</span>
+      </a>
       <a mat-button routerLink="/admin/sauvegardes">
         <mat-icon>backup</mat-icon>
         <span class="libelle">Sauvegardes</span>
