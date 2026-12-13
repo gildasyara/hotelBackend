@@ -9,6 +9,8 @@ export interface Utilisateur {
   role: RoleUtilisateur;
   roleLibelle: string;
   actif: boolean;
+  /** Mot de passe fixé par quelqu'un d'autre : l'utilisateur doit en choisir un avant de continuer. */
+  motDePasseProvisoire: boolean;
   dateCreation: string | null;
 }
 

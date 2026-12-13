@@ -42,6 +42,9 @@
           <mat-chip [class.inactif]="!utilisateur.actif" disableRipple>
             {{ utilisateur.actif ? 'Actif' : 'Désactivé' }}
           </mat-chip>
+          @if (utilisateur.motDePasseProvisoire) {
+            <mat-chip disableRipple>Mot de passe à changer</mat-chip>
+          }
         </mat-chip-set>
       </td>
     </ng-container>

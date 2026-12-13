@@ -89,6 +89,11 @@ export class AuthentificationService {
     this.abonnementCourant.set(abonnement);
   }
 
+  /** Après le changement de son mot de passe dans « Mon compte » : il n'est plus provisoire. */
+  marquerMotDePasseChoisi(): void {
+    this.utilisateurCourant.update((utilisateur) => (utilisateur ? { ...utilisateur, motDePasseProvisoire: false } : null));
+  }
+
   /** Après une modification des informations de l'hôtel (M2) : met à jour la session affichée. */
   mettreAJourHotel(hotel: Hotel): void {
     this.hotelCourant.set(hotel);

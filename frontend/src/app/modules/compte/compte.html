@@ -1,5 +1,13 @@
 <h1>Mon compte</h1>
 
+@if (authentification.utilisateur()?.motDePasseProvisoire) {
+  <p class="provisoire" role="alert">
+    Votre mot de passe est provisoire : il a été fixé par votre gérant ou par l'administrateur de la plateforme.
+    Choisissez votre propre mot de passe ci-dessous pour accéder au logiciel. Le mot de passe actuel est celui qui
+    vous a été communiqué.
+  </p>
+}
+
 <div class="grille">
   @if (authentification.utilisateur(); as utilisateur) {
     <mat-card appearance="outlined">

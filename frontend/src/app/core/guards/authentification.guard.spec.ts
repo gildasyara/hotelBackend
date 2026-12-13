@@ -3,11 +3,12 @@ import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, provideRo
 
 import { RoleUtilisateur } from '../models/enums';
 import { AuthentificationService } from '../services/authentification.service';
-import { connecteGuard, roleGuard, visiteurGuard } from './authentification.guard';
+import { connecteGuard, motDePasseChoisiGuard, roleGuard, visiteurGuard } from './authentification.guard';
 
 describe('Gardes de navigation', () => {
   let connecte: boolean;
   let roleCourant: RoleUtilisateur;
+  let provisoire: boolean;
 
   const executer = (garde: typeof connecteGuard, donnees: Record<string, unknown> = {}, url = '/utilisateurs') =>
     TestBed.runInInjectionContext(() =>
@@ -19,6 +20,7 @@ describe('Gardes de navigation', () => {
   beforeEach(() => {
     connecte = false;
     roleCourant = RoleUtilisateur.RECEPTIONNISTE;
+    provisoire = false;
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -27,6 +29,7 @@ describe('Gardes de navigation', () => {
           useValue: {
             estConnecte: () => connecte,
             aLeRole: (...roles: RoleUtilisateur[]) => connecte && roles.includes(roleCourant),
+            utilisateur: () => (connecte ? { motDePasseProvisoire: provisoire } : null),
           },
         },
       ],
@@ -56,5 +59,17 @@ describe('Gardes de navigation', () => {
     connecte = true;
     roleCourant = RoleUtilisateur.GERANT;
     expect(executer(roleGuard, { roles: [RoleUtilisateur.GERANT] })).toBe(true);
+  });
+
+  it("n'ouvre que « Mon compte » tant que le mot de passe est provisoire", () => {
+    connecte = true;
+    provisoire = true;
+    expect(urlDe(executer(motDePasseChoisiGuard, {}, '/chambres'))).toBe('/compte');
+    expect(executer(motDePasseChoisiGuard, {}, '/compte')).toBe(true);
+  });
+
+  it('laisse passer partout un mot de passe choisi', () => {
+    connecte = true;
+    expect(executer(motDePasseChoisiGuard, {}, '/chambres')).toBe(true);
   });
 });

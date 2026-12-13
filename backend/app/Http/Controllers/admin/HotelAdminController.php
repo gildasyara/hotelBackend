@@ -12,6 +12,7 @@ use App\Models\central\PaiementAbonnement;
 use App\Models\central\Societe;
 use App\Models\central\Utilisateur;
 use App\Services\AbonnementService;
+use App\Support\MotDePasseProvisoire;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -55,10 +56,13 @@ class HotelAdminController extends Controller
             'utilisation' => $this->abonnements->utilisation($societe),
             'utilisateurs' => $societe->utilisateurs()->orderByDesc('actif')->orderBy('nomPrenom')->get()
                 ->map(fn (Utilisateur $u) => [
+                    'idUtilisateur' => $u->idUtilisateur,
                     'nomPrenom' => $u->nomPrenom,
                     'login' => $u->login,
+                    'role' => $u->role->value,
                     'roleLibelle' => $u->role->libelle(),
                     'actif' => $u->actif,
+                    'motDePasseProvisoire' => $u->motDePasseProvisoire,
                 ]),
             'historique' => AbonnementResource::collection(
                 $societe->abonnements()->with(['formule', 'paiements.administrateur'])->orderByDesc('dateFin')->get()
@@ -101,6 +105,34 @@ class HotelAdminController extends Controller
         $this->abonnements->annulerPaiement($societe, $paiement);
 
         return response()->json(['situation' => $this->abonnements->situation($societe)]);
+    }
+
+    /**
+     * POST /api/admin/hotels/{idSociete}/utilisateurs/{idUtilisateur}/reinitialiser-mot-de-passe
+     *
+     * Gerant qui a oublie son mot de passe : un mot de passe provisoire est genere et renvoye UNE fois
+     * (il n'est conserve que chiffre). L'administrateur le transmet au gerant, qui doit en choisir
+     * un nouveau a sa connexion. Ses sessions ouvertes sont fermees.
+     * Les autres comptes de l'hotel sont reinitialises par le gerant lui-meme.
+     */
+    public function reinitialiserMotDePasse(int $idSociete, int $idUtilisateur): JsonResponse
+    {
+        $societe = Societe::query()->findOrFail($idSociete);
+        $utilisateur = $societe->utilisateurs()->findOrFail($idUtilisateur);
+
+        if (! $utilisateur->aLeRole(RoleUtilisateur::GERANT)) {
+            abort(Response::HTTP_UNPROCESSABLE_ENTITY, 'Seul le mot de passe d\'un gérant se réinitialise ici. '
+                .'Les autres comptes sont réinitialisés par le gérant de l\'hôtel, dans « Utilisateurs ».');
+        }
+
+        $motDePasse = MotDePasseProvisoire::generer();
+        $utilisateur->update(['motDePasse' => $motDePasse, 'motDePasseProvisoire' => true]);
+        $utilisateur->tokens()->delete();
+
+        return response()->json([
+            'login' => $utilisateur->login,
+            'motDePasseProvisoire' => $motDePasse,
+        ]);
     }
 
     /**

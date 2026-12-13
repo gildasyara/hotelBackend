@@ -183,6 +183,8 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::post('/hotels/{idSociete}/paiements', [HotelAdminController::class, 'enregistrerPaiement'])->whereNumber('idSociete');
     Route::delete('/hotels/{idSociete}/paiements/{idPaiementAbonnement}', [HotelAdminController::class, 'annulerPaiement'])
         ->whereNumber(['idSociete', 'idPaiementAbonnement']);
+    Route::post('/hotels/{idSociete}/utilisateurs/{idUtilisateur}/reinitialiser-mot-de-passe',
+        [HotelAdminController::class, 'reinitialiserMotDePasse'])->whereNumber(['idSociete', 'idUtilisateur']);
     Route::patch('/hotels/{idSociete}/suspendre', [HotelAdminController::class, 'suspendre'])->whereNumber('idSociete');
     Route::patch('/hotels/{idSociete}/reactiver', [HotelAdminController::class, 'reactiver'])->whereNumber('idSociete');
 

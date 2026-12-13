@@ -20,7 +20,11 @@ class CompteController extends Controller
         /** @var Utilisateur $utilisateur */
         $utilisateur = $request->user();
 
-        $utilisateur->update(['motDePasse' => $request->validated('nouveauMotDePasse')]);
+        // Choisi par l'utilisateur lui-meme : il n'est plus provisoire.
+        $utilisateur->update([
+            'motDePasse' => $request->validated('nouveauMotDePasse'),
+            'motDePasseProvisoire' => false,
+        ]);
 
         $utilisateur->tokens()
             ->whereKeyNot($utilisateur->currentAccessToken()->getKey())

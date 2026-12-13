@@ -66,9 +66,12 @@ export class HotelService {
     );
   }
 
-  /** Télécharge le logo de l'hôtel courant (s'il en a un) pour l'afficher. */
+  /**
+   * Télécharge le logo de l'hôtel courant (s'il en a un) pour l'afficher.
+   * Pas avec un mot de passe provisoire : le serveur refuserait (il est rechargé après le changement).
+   */
   chargerLogo(): void {
-    if (!this.authentification.hotel()?.possedeLogo) {
+    if (!this.authentification.hotel()?.possedeLogo || this.authentification.utilisateur()?.motDePasseProvisoire) {
       this.definirUrlLogo(null);
       return;
     }

@@ -7,9 +7,15 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { forkJoin, of, switchMap } from 'rxjs';
 
-import { FicheHotelAdmin, Formule, PaiementAbonnement, libelleLimite } from '../../../core/models/abonnement';
+import {
+  FicheHotelAdmin,
+  Formule,
+  PaiementAbonnement,
+  UtilisateurHotelAdmin,
+  libelleLimite,
+} from '../../../core/models/abonnement';
 import { Sauvegarde } from '../../../core/models/sauvegarde';
-import { StatutSociete } from '../../../core/models/enums';
+import { RoleUtilisateur, StatutSociete } from '../../../core/models/enums';
 import { NotificationService } from '../../../core/services/notification.service';
 import { demanderConfirmation } from '../../../shared/confirmation/confirmation';
 import { telechargerFichier } from '../../../shared/fichiers/fichiers';
@@ -19,6 +25,10 @@ import {
   DonneesFormulairePaiementAbonnement,
   PaiementAbonnementFormulaire,
 } from '../paiement-abonnement-formulaire/paiement-abonnement-formulaire';
+import {
+  DonneesMotDePasseProvisoire,
+  MotDePasseProvisoireDialogue,
+} from '../mot-de-passe-provisoire-dialogue/mot-de-passe-provisoire-dialogue';
 import { DonneesRestauration, RestaurationDialogue } from '../restauration-dialogue/restauration-dialogue';
 import { SauvegardesListe } from '../sauvegardes-liste/sauvegardes-liste';
 import { SauvegardeService, nomFichierSauvegarde } from '../../sauvegarde/sauvegarde.service';
@@ -49,6 +59,8 @@ export class AdminHotelDetail implements OnInit {
   protected readonly sauvegardes = signal<Sauvegarde[]>([]);
   /** Sauvegarde ou restauration en cours : boutons désactivés. */
   protected readonly operationEnCours = signal<'sauvegarde' | 'restauration' | null>(null);
+
+  protected readonly GERANT = RoleUtilisateur.GERANT;
 
   private formules: Formule[] = [];
 
@@ -103,6 +115,36 @@ export class AdminHotelDetail implements OnInit {
           this.notification.succes('Le paiement est annulé.');
           this.recharger();
         }
+      });
+  }
+
+  /** Gérant qui a oublié son mot de passe : mot de passe provisoire, affiché une seule fois. */
+  protected reinitialiserMotDePasse(hotel: FicheHotelAdmin, utilisateur: UtilisateurHotelAdmin): void {
+    demanderConfirmation(this.dialogue, {
+      titre: `Réinitialiser le mot de passe de ${utilisateur.nomPrenom} ?`,
+      message:
+        'Un mot de passe provisoire va être créé et affiché une seule fois. Son mot de passe actuel ne ' +
+        'fonctionnera plus et ses sessions ouvertes seront fermées. À sa connexion, il devra choisir le sien. ' +
+        "Vérifiez d'abord que c'est bien lui qui le demande (rappel au numéro de l'hôtel, par exemple).",
+      boutonConfirmer: 'Réinitialiser',
+      danger: true,
+    })
+      .pipe(
+        switchMap((confirme) =>
+          confirme ? this.abonnementService.reinitialiserMotDePasse(hotel.idSociete, utilisateur.idUtilisateur) : of(null),
+        ),
+      )
+      .subscribe((resultat) => {
+        if (!resultat) {
+          return;
+        }
+        this.dialogue
+          .open<MotDePasseProvisoireDialogue, DonneesMotDePasseProvisoire>(MotDePasseProvisoireDialogue, {
+            data: { ...resultat, nomPrenom: utilisateur.nomPrenom },
+            disableClose: true,
+          })
+          .afterClosed()
+          .subscribe(() => this.recharger());
       });
   }
 
