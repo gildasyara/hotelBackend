@@ -6,13 +6,14 @@ use App\Models\central\Formule;
 use Illuminate\Database\Seeder;
 
 /**
- * Formules d'abonnement proposees par la plateforme (base CENTRALE).
- * Idempotent : peut etre relance sans creer de doublons.
+ * Formules d'abonnement proposees par la plateforme (base CENTRALE), avec leurs valeurs de depart.
+ * Une formule n'est creee que si elle n'existe pas : le prix et les limites reglees ensuite par
+ * l'administrateur (ecran Formules) ne sont jamais ecrases, meme si l'installateur est relance.
  */
 class FormuleSeeder extends Seeder
 {
     /**
-     * designation => [prixMensuel (FCFA), nombreChambresMax (null = illimite), nombreUtilisateursMax]
+     * designation => [prixMensuel (FCFA), nombreChambresMax (null = illimite), nombreUtilisateursMax], a la creation
      */
     private const FORMULES = [
         'Basique' => [15000, 15, 2],
@@ -23,7 +24,7 @@ class FormuleSeeder extends Seeder
     public function run(): void
     {
         foreach (self::FORMULES as $designation => [$prixMensuel, $nombreChambresMax, $nombreUtilisateursMax]) {
-            Formule::updateOrCreate(
+            Formule::firstOrCreate(
                 ['designation' => $designation],
                 [
                     'prixMensuel' => $prixMensuel,

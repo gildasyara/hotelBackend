@@ -142,6 +142,7 @@ npm start
 | Paramétrage de l'hôtel | Menu de l'hôtel | Catégories, chambres, puis un client, une réservation et un séjour |
 | Suivi par l'administrateur | http://localhost:4200/admin (actualiser) | L'hôtel apparaît, en période d'essai de 30 jours |
 | Fiche de l'hôtel | Clic sur l'hôtel dans la liste | Enregistrer un paiement, puis « Sauvegarder maintenant » |
+| Formules | http://localhost:4200/admin/formules | Modifier un prix : il est proposé au paiement suivant, les anciens paiements ne changent pas |
 | Connexion d'un hôtel | http://localhost:4200/connexion | Réservée aux gérants et employés ; un identifiant administrateur y est refusé |
 
 Le guide détaillé des écrans est dans [documentation/guide-utilisation.md](documentation/guide-utilisation.md).
@@ -434,13 +435,22 @@ Sans `format`, l'état est renvoyé en JSON (affiché à l'écran) ; `format=pdf
 | `POST /api/admin/hotels/{id}/paiements` | administrateur | Paiement `{ idFormule, nombreMois, montant?, modePaiement, reference? }` : nouvelle période |
 | `DELETE /api/admin/hotels/{id}/paiements/{idPaiement}` | administrateur | Annule le dernier paiement (saisie erronée) |
 | `PATCH /api/admin/hotels/{id}/suspendre`, `.../reactiver` | administrateur | Suspension : plus aucune connexion, sessions fermées |
+| `GET /api/admin/formules` | administrateur | Formules, du moins cher au plus cher, avec le nombre d'hôtels qui les utilisent |
+| `PUT /api/admin/formules/{id}` | administrateur | `{ prixMensuel, nombreChambresMax (null = illimité), nombreUtilisateursMax }` ; renvoie aussi `hotelsAuDessus` |
 
 #### Règles
 
 - À l'inscription : **30 jours d'essai** avec les limites de la formule **Standard**.
-- Formules : Basique (15 chambres, 2 utilisateurs, 15 000 F/mois), Standard (50 chambres, 5 utilisateurs,
-  35 000 F/mois), Premium (chambres illimitées, 20 utilisateurs, 75 000 F/mois). On ne peut pas créer plus
-  de chambres, ni avoir plus d'utilisateurs **actifs** (gérant compris), que la formule en vigueur ne le permet.
+- Formules, valeurs de départ : Basique (15 chambres, 2 utilisateurs, 15 000 F/mois), Standard (50 chambres,
+  5 utilisateurs, 35 000 F/mois), Premium (chambres illimitées, 20 utilisateurs, 75 000 F/mois). On ne peut pas
+  créer plus de chambres, ni avoir plus d'utilisateurs **actifs** (gérant compris), que la formule en vigueur
+  ne le permet.
+- **L'administrateur règle le prix et les limites** des formules (écran **Formules**). Il ne les crée ni ne les
+  supprime, et leur nom ne change pas (l'essai utilise « Standard »). Un nouveau prix vaut pour les paiements
+  suivants : chaque paiement garde son montant. Une limite abaissée ne retire rien : un hôtel qui la dépasse
+  déjà ne peut simplement plus rien ajouter ; ces hôtels sont listés après l'enregistrement.
+- Le seeder `FormuleSeeder` crée une formule seulement si elle n'existe pas : relancer l'installateur
+  n'écrase jamais les réglages de l'administrateur.
 - L'hôtel paie hors du logiciel (Orange Money, Moov Money, espèces) ; **l'administrateur enregistre le
   paiement**. La nouvelle période commence le lendemain de la fin des droits (aucun jour perdu), ou le jour
   même si les droits sont déjà terminés.
