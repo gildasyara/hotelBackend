@@ -5,6 +5,7 @@ import { Observable, map } from 'rxjs';
 import { Occupation } from '../../core/models/occupation';
 import { Reservation } from '../../core/models/reservation';
 import { NotificationService } from '../../core/services/notification.service';
+import { FENETRE_FORMULAIRE } from '../../shared/fenetre/fenetre';
 import { ouvrirPdf } from '../../shared/fichiers/fichiers';
 import { DocumentSejour, OccupationService } from './occupation.service';
 import { DonneesPaiement, PaiementFormulaire } from './paiement-formulaire/paiement-formulaire';
@@ -80,9 +81,8 @@ export class OccupationActionsService {
   private ouvrirSejour(donnees: DonneesFormulaireSejour): Observable<Occupation | undefined> {
     return this.dialogue
       .open<SejourFormulaire, DonneesFormulaireSejour, Occupation>(SejourFormulaire, {
+        ...FENETRE_FORMULAIRE,
         data: donnees,
-        autoFocus: 'first-tabbable',
-        maxHeight: '90vh',
       })
       .afterClosed();
   }

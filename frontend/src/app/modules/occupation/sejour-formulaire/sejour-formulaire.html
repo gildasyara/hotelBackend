@@ -14,64 +14,66 @@
 
     @if (estArrivee) {
       <h3>Client</h3>
-      @if (!reservationImposee) {
-        <mat-form-field appearance="outline">
-          <mat-label>Réservation</mat-label>
-          <mat-select formControlName="idReservation" (selectionChange)="reservationSelectionnee($event.value)">
-            <mat-option [value]="null">Sans réservation</mat-option>
-            @for (r of reservationsDuJour(); track r.idReservation) {
-              <mat-option [value]="r.idReservation">
-                {{ r.numeroReservation }} · {{ r.client?.nomPrenom }} · chambre {{ r.chambre?.numeroChambre }}
-              </mat-option>
-            }
-          </mat-select>
-          <mat-hint>{{ reservationsDuJour().length }} réservation(s) attendue(s) aujourd'hui</mat-hint>
-          <mat-error>{{ messageErreur(formulaire.controls.idReservation) }}</mat-error>
-        </mat-form-field>
-      } @else {
-        <p class="rappel">
-          <mat-icon>event</mat-icon>
-          Réservation {{ reservationImposee.numeroReservation }} du
-          {{ reservationImposee.dateArriveePrevue | date: 'dd/MM/yyyy' }} au {{ reservationImposee.dateDepartPrevue | date: 'dd/MM/yyyy' }}
-        </p>
-      }
-
-      <div class="ligne-client">
-        <mat-form-field appearance="outline">
-          <mat-label>Client</mat-label>
-          <mat-icon matPrefix>search</mat-icon>
-          <input matInput formControlName="idClient" [matAutocomplete]="listeClients" placeholder="Nom, téléphone ou numéro de pièce" />
-          <mat-autocomplete #listeClients [displayWith]="afficherClient" autoActiveFirstOption>
-            @for (client of suggestionsClients(); track client.idClient) {
-              <mat-option [value]="client">
-                <strong>{{ client.nomPrenom }}</strong>
-                <small> · {{ client.typePieceLibelle }} {{ client.numeroPiece }}</small>
-              </mat-option>
-            }
-          </mat-autocomplete>
-          <mat-error>
-            @if (formulaire.controls.idClient.hasError('serveur')) {
-              {{ messageErreur(formulaire.controls.idClient) }}
-            } @else {
-              Choisissez un client dans la liste ou créez-le.
-            }
-          </mat-error>
-        </mat-form-field>
-        @if (!reservationChoisie()) {
-          <button mat-stroked-button type="button" (click)="nouveauClient()">
-            <mat-icon>person_add</mat-icon>
-            Nouveau client
-          </button>
+      <div class="ligne">
+        @if (!reservationImposee) {
+          <mat-form-field appearance="outline">
+            <mat-label>Réservation</mat-label>
+            <mat-select formControlName="idReservation" (selectionChange)="reservationSelectionnee($event.value)">
+              <mat-option [value]="null">Sans réservation</mat-option>
+              @for (r of reservationsDuJour(); track r.idReservation) {
+                <mat-option [value]="r.idReservation">
+                  {{ r.numeroReservation }} · {{ r.client?.nomPrenom }} · chambre {{ r.chambre?.numeroChambre }}
+                </mat-option>
+              }
+            </mat-select>
+            <mat-hint>{{ reservationsDuJour().length }} réservation(s) attendue(s) aujourd'hui</mat-hint>
+            <mat-error>{{ messageErreur(formulaire.controls.idReservation) }}</mat-error>
+          </mat-form-field>
+        } @else {
+          <p class="rappel">
+            <mat-icon>event</mat-icon>
+            Réservation {{ reservationImposee.numeroReservation }} du
+            {{ reservationImposee.dateArriveePrevue | date: 'dd/MM/yyyy' }} au {{ reservationImposee.dateDepartPrevue | date: 'dd/MM/yyyy' }}
+          </p>
         }
+
+        <div class="ligne-client">
+          <mat-form-field appearance="outline">
+            <mat-label>Client</mat-label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input matInput formControlName="idClient" [matAutocomplete]="listeClients" placeholder="Nom, téléphone ou numéro de pièce" />
+            <mat-autocomplete #listeClients [displayWith]="afficherClient" autoActiveFirstOption>
+              @for (client of suggestionsClients(); track client.idClient) {
+                <mat-option [value]="client">
+                  <strong>{{ client.nomPrenom }}</strong>
+                  <small> · {{ client.typePieceLibelle }} {{ client.numeroPiece }}</small>
+                </mat-option>
+              }
+            </mat-autocomplete>
+            <mat-error>
+              @if (formulaire.controls.idClient.hasError('serveur')) {
+                {{ messageErreur(formulaire.controls.idClient) }}
+              } @else {
+                Choisissez un client dans la liste ou créez-le.
+              }
+            </mat-error>
+          </mat-form-field>
+          @if (!reservationChoisie()) {
+            <button mat-stroked-button type="button" (click)="nouveauClient()">
+              <mat-icon>person_add</mat-icon>
+              Nouveau client
+            </button>
+          }
+        </div>
       </div>
     }
 
     <h3>Séjour</h3>
-    <div class="ligne">
+    <div class="ligne" [class.quatre]="estArrivee" [class.trois]="!estArrivee">
       <mat-form-field appearance="outline">
         <mat-label>Nombre de nuitées prévues</mat-label>
         <input matInput formControlName="nombreNuitees" type="number" [min]="nuiteesMin" max="365" />
-        <mat-hint>Départ prévu le {{ departPrevu() | date: 'EEEE d MMMM' }}</mat-hint>
+        <mat-hint>Départ le {{ departPrevu() | date: 'EEE d MMM' }}</mat-hint>
         <mat-error>{{ messageErreur(formulaire.controls.nombreNuitees) || 'Au moins ' + nuiteesMin + ' nuitée(s).' }}</mat-error>
       </mat-form-field>
 
@@ -80,9 +82,7 @@
         <input matInput formControlName="nombrePersonnes" type="number" min="1" max="20" />
         <mat-error>{{ messageErreur(formulaire.controls.nombrePersonnes) || 'Entre 1 et 20 personnes.' }}</mat-error>
       </mat-form-field>
-    </div>
 
-    <div class="ligne">
       @if (estArrivee) {
         <mat-form-field appearance="outline">
           <mat-label>Chambre</mat-label>
@@ -94,7 +94,7 @@
           @if (chambreReserveeIndisponible()) {
             <mat-hint class="avertissement">{{ chambreReserveeIndisponible() }}</mat-hint>
           } @else {
-            <mat-hint>{{ chambresProposees().length }} chambre(s) libre(s) et assez grande(s)</mat-hint>
+            <mat-hint>{{ chambresProposees().length }} chambre(s) libre(s)</mat-hint>
           }
           <mat-error>{{ messageErreur(formulaire.controls.idChambre) || 'Choisissez une chambre libre.' }}</mat-error>
         </mat-form-field>
@@ -109,7 +109,7 @@
     </div>
 
     <h3>Fiche de police</h3>
-    <div class="ligne">
+    <div class="ligne trois">
       <mat-form-field appearance="outline">
         <mat-label>Venant de</mat-label>
         <input matInput formControlName="provenance" />
@@ -120,8 +120,6 @@
         <input matInput formControlName="destination" />
         <mat-error>{{ messageErreur(formulaire.controls.destination) }}</mat-error>
       </mat-form-field>
-    </div>
-    <div class="ligne">
       <mat-form-field appearance="outline">
         <mat-label>Motif du séjour</mat-label>
         <input matInput formControlName="motif" />
@@ -136,8 +134,6 @@
           }
         </mat-select>
       </mat-form-field>
-    </div>
-    <div class="ligne">
       <mat-form-field appearance="outline">
         <mat-label>Immatriculation du véhicule</mat-label>
         <input matInput formControlName="immatriculation" class="majuscules" />
