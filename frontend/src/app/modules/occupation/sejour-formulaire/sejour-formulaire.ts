@@ -17,6 +17,7 @@ import { EtatChambre, ModePaiement, MoyenTransport } from '../../../core/models/
 import { LIBELLES_MOYEN_TRANSPORT, Occupation } from '../../../core/models/occupation';
 import { LIBELLES_MODE_PAIEMENT, Reservation } from '../../../core/models/reservation';
 import { ajouterJours, aujourdHui, nombreNuits } from '../../../shared/dates/dates';
+import { FENETRE_FORMULAIRE } from '../../../shared/fenetre/fenetre';
 import { appliquerErreursServeur, messageErreur } from '../../../shared/formulaire/formulaire';
 import { ChambreService } from '../../chambre/chambre.service';
 import { ClientFormulaire } from '../../client/client-formulaire/client-formulaire';
@@ -206,7 +207,7 @@ export class SejourFormulaire implements OnInit {
 
   protected nouveauClient(): void {
     this.dialogue
-      .open<ClientFormulaire, Client | null, Client>(ClientFormulaire, { data: null, autoFocus: 'first-tabbable', maxHeight: '90vh' })
+      .open<ClientFormulaire, Client | null, Client>(ClientFormulaire, { ...FENETRE_FORMULAIRE, data: null })
       .afterClosed()
       .subscribe((client) => client && this.formulaire.controls.idClient.setValue(client));
   }
