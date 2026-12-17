@@ -16,6 +16,7 @@ import { RoleUtilisateur } from '../../../core/models/enums';
 import { AuthentificationService } from '../../../core/services/authentification.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { demanderConfirmation } from '../../../shared/confirmation/confirmation';
+import { FENETRE_FORMULAIRE } from '../../../shared/fenetre/fenetre';
 import { PaginateurFrancais } from '../../../shared/paginateur/paginateur-francais';
 import { ActionFicheClient, ClientFiche, DonneesFicheClient } from '../client-fiche/client-fiche';
 import { ClientFormulaire } from '../client-formulaire/client-formulaire';
@@ -134,9 +135,8 @@ export class ClientListe implements OnInit {
   protected ouvrirFormulaire(client: Client | null): void {
     this.dialogue
       .open<ClientFormulaire, Client | null, Client>(ClientFormulaire, {
+        ...FENETRE_FORMULAIRE,
         data: client,
-        autoFocus: 'first-tabbable',
-        maxHeight: '90vh',
       })
       .afterClosed()
       .subscribe((enregistre) => {

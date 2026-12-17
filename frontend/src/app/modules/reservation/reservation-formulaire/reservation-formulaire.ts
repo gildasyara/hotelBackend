@@ -17,6 +17,7 @@ import { Client } from '../../../core/models/client';
 import { ModePaiement } from '../../../core/models/enums';
 import { LIBELLES_MODE_PAIEMENT, Reservation } from '../../../core/models/reservation';
 import { ajouterJours, aujourdHui, nombreNuits } from '../../../shared/dates/dates';
+import { FENETRE_FORMULAIRE } from '../../../shared/fenetre/fenetre';
 import { appliquerErreursServeur, messageErreur } from '../../../shared/formulaire/formulaire';
 import { ClientFormulaire } from '../../client/client-formulaire/client-formulaire';
 import { ClientService } from '../../client/client.service';
@@ -173,9 +174,8 @@ export class ReservationFormulaire implements OnInit {
     const saisie = this.formulaire.controls.idClient.value;
     this.dialogue
       .open<ClientFormulaire, Client | null, Client>(ClientFormulaire, {
+        ...FENETRE_FORMULAIRE,
         data: null,
-        autoFocus: 'first-tabbable',
-        maxHeight: '90vh',
       })
       .afterClosed()
       .subscribe((client) => {

@@ -7,6 +7,7 @@ import { Observable, map, of, switchMap } from 'rxjs';
 import { Reservation } from '../../core/models/reservation';
 import { NotificationService } from '../../core/services/notification.service';
 import { demanderConfirmation } from '../../shared/confirmation/confirmation';
+import { FENETRE_FORMULAIRE } from '../../shared/fenetre/fenetre';
 import { OccupationActionsService } from '../occupation/occupation-actions.service';
 import { ActionFicheReservation, DonneesFicheReservation, ReservationFiche } from './reservation-fiche/reservation-fiche';
 import { DonneesFormulaireReservation, ReservationFormulaire } from './reservation-formulaire/reservation-formulaire';
@@ -55,9 +56,8 @@ export class ReservationActionsService {
   ouvrirFormulaire(donnees: DonneesFormulaireReservation): Observable<boolean> {
     return this.dialogue
       .open<ReservationFormulaire, DonneesFormulaireReservation, Reservation>(ReservationFormulaire, {
+        ...FENETRE_FORMULAIRE,
         data: donnees,
-        autoFocus: 'first-tabbable',
-        maxHeight: '90vh',
       })
       .afterClosed()
       .pipe(

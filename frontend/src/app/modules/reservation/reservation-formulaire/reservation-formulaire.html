@@ -44,7 +44,7 @@
     </div>
 
     <h3>Séjour prévu</h3>
-    <div class="ligne">
+    <div class="ligne quatre">
       <mat-form-field appearance="outline">
         <mat-label>Arrivée le</mat-label>
         <input matInput formControlName="dateArriveePrevue" type="date" [min]="arriveeMin" />
@@ -55,9 +55,6 @@
         <input matInput formControlName="heureArriveePrevue" type="time" />
         <mat-error>{{ messageErreur(formulaire.controls.heureArriveePrevue) }}</mat-error>
       </mat-form-field>
-    </div>
-
-    <div class="ligne">
       <mat-form-field appearance="outline">
         <mat-label>Départ le</mat-label>
         <input matInput formControlName="dateDepartPrevue" type="date" [min]="departMin()" />
@@ -100,7 +97,7 @@
     </div>
 
     <h3>Paiement</h3>
-    <div class="ligne">
+    <div class="ligne trois">
       <mat-form-field appearance="outline">
         <mat-label>Prix de la nuitée</mat-label>
         <input matInput formControlName="prixNuitee" type="number" min="0" step="500" />
@@ -115,19 +112,19 @@
         <span matTextSuffix>F</span>
         <mat-error>{{ messageErreur(formulaire.controls.avancePayee) }}</mat-error>
       </mat-form-field>
-    </div>
 
-    @if (avance() > 0) {
-      <mat-form-field appearance="outline" class="mode-paiement">
-        <mat-label>Mode de paiement de l'avance</mat-label>
-        <mat-select formControlName="modePaiement">
-          @for (mode of modesPaiement; track mode.valeur) {
-            <mat-option [value]="mode.valeur">{{ mode.libelle }}</mat-option>
-          }
-        </mat-select>
-        <mat-error>{{ messageErreur(formulaire.controls.modePaiement) }}</mat-error>
-      </mat-form-field>
-    }
+      @if (avance() > 0) {
+        <mat-form-field appearance="outline">
+          <mat-label>Mode de paiement de l'avance</mat-label>
+          <mat-select formControlName="modePaiement">
+            @for (mode of modesPaiement; track mode.valeur) {
+              <mat-option [value]="mode.valeur">{{ mode.libelle }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ messageErreur(formulaire.controls.modePaiement) }}</mat-error>
+        </mat-form-field>
+      }
+    </div>
 
     <div class="recapitulatif" aria-live="polite">
       <div>

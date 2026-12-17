@@ -47,6 +47,18 @@ app-root {
   height: 100%;
 }
 
+// Grandes fenetres de saisie (FENETRE_FORMULAIRE, shared/fenetre/fenetre.ts) : le contenu
+// peut occuper presque toute la hauteur de l'ecran au lieu des 65 % d'Angular Material.
+// 140px : titre et boutons de la fenetre.
+.fenetre-formulaire {
+  // Champs un peu moins hauts (48px au lieu de 56px) : plus de champs visibles d'un coup.
+  @include mat.form-field-density(-2);
+
+  .mat-mdc-dialog-content {
+    max-height: calc(95vh - 140px);
+  }
+}
+
 // Message d'erreur general en haut d'un formulaire.
 .message-erreur {
   margin: 0 0 8px;

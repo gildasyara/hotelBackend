@@ -1,10 +1,9 @@
 .champs {
   display: flex;
   flex-direction: column;
-  min-width: min(560px, 85vw);
 
   h3 {
-    margin: 8px 0 12px;
+    margin: 4px 0 8px;
     font: var(--mat-sys-title-small);
     color: var(--mat-sys-primary);
   }
@@ -15,8 +14,35 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 16px;
 
+  &.trois {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  &.quatre {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .deux-colonnes {
+    grid-column: span 2;
+  }
+
+  @media (max-width: 900px) {
+    &.trois,
+    &.quatre {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   @media (max-width: 600px) {
-    grid-template-columns: minmax(0, 1fr);
+    &,
+    &.trois,
+    &.quatre {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .deux-colonnes {
+      grid-column: auto;
+    }
   }
 }
 

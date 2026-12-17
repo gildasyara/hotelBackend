@@ -7,13 +7,13 @@
     }
 
     <h3>Identité</h3>
-    <mat-form-field appearance="outline" class="large">
-      <mat-label>Nom et prénom</mat-label>
-      <input matInput formControlName="nomPrenom" cdkFocusInitial />
-      <mat-error>{{ messageErreur(formulaire.controls.nomPrenom) }}</mat-error>
-    </mat-form-field>
+    <div class="ligne trois">
+      <mat-form-field appearance="outline" class="deux-colonnes">
+        <mat-label>Nom et prénom</mat-label>
+        <input matInput formControlName="nomPrenom" cdkFocusInitial />
+        <mat-error>{{ messageErreur(formulaire.controls.nomPrenom) }}</mat-error>
+      </mat-form-field>
 
-    <div class="ligne">
       <mat-form-field appearance="outline">
         <mat-label>Date de naissance</mat-label>
         <input matInput formControlName="dateNaissance" type="date" [max]="aujourdHui" />
@@ -25,9 +25,7 @@
         <input matInput formControlName="lieuNaissance" />
         <mat-error>{{ messageErreur(formulaire.controls.lieuNaissance) }}</mat-error>
       </mat-form-field>
-    </div>
 
-    <div class="ligne">
       <mat-form-field appearance="outline">
         <mat-label>Nationalité</mat-label>
         <input matInput formControlName="nationalite" [matAutocomplete]="listeNationalites" (blur)="corrigerNationalite()" />
@@ -36,7 +34,7 @@
             <mat-option [value]="nationalite">{{ nationalite }}</mat-option>
           }
         </mat-autocomplete>
-        <mat-hint>Tapez les premières lettres, ou saisissez librement</mat-hint>
+        <mat-hint>Liste ou saisie libre</mat-hint>
         <mat-error>{{ messageErreur(formulaire.controls.nationalite) }}</mat-error>
       </mat-form-field>
 
@@ -63,7 +61,7 @@
     </div>
 
     <h3>Pièce d'identité</h3>
-    <div class="ligne">
+    <div class="ligne quatre">
       <mat-form-field appearance="outline">
         <mat-label>Type de pièce</mat-label>
         <mat-select formControlName="typePiece">
@@ -79,9 +77,7 @@
         <input matInput formControlName="numeroPiece" autocomplete="off" class="majuscules" />
         <mat-error>{{ messageErreur(formulaire.controls.numeroPiece) }}</mat-error>
       </mat-form-field>
-    </div>
 
-    <div class="ligne">
       <mat-form-field appearance="outline">
         <mat-label>Délivrée le</mat-label>
         <input matInput formControlName="dateDelivrancePiece" type="date" [max]="aujourdHui" />
