@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 
 import {
   DonneesFormule,
+  DonneesPaiementEnLigne,
   DonneesPaiementAbonnement,
   FicheHotelAdmin,
   FormuleAdmin,
@@ -11,6 +12,7 @@ import {
   MotDePasseProvisoire,
   PageAbonnement,
   ReponseModificationFormule,
+  ReponsePaiementEnLigne,
   SituationAbonnement,
 } from '../../core/models/abonnement';
 import { ApiService } from '../../core/services/api.service';
@@ -25,6 +27,11 @@ export class AbonnementService {
   /** Abonnement de l'hôtel connecté (gérant). */
   lire(): Observable<PageAbonnement> {
     return this.api.get<PageAbonnement>('abonnement');
+  }
+
+  /** Paiement en ligne par le gérant, avec le code OTP généré sur son téléphone. */
+  payerEnLigne(donnees: DonneesPaiementEnLigne): Observable<ReponsePaiementEnLigne> {
+    return this.api.post<ReponsePaiementEnLigne>('abonnement/paiement-en-ligne', donnees);
   }
 
   // --- Espace administrateur ------------------------------------------------

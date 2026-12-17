@@ -56,7 +56,10 @@ export const erreurInterceptor: HttpInterceptorFn = (requete, suivant) => {
           break;
 
         default:
-          if (erreur.status >= HttpStatusCode.InternalServerError) {
+          if (erreur.status === HttpStatusCode.BadGateway && message) {
+            // Service extérieur sans réponse (paiement en ligne) : le message du serveur dit quoi faire.
+            notification.erreur(message);
+          } else if (erreur.status >= HttpStatusCode.InternalServerError) {
             notification.erreur('Une erreur inattendue est survenue. Réessayez dans un instant.');
           } else if (erreur.error instanceof Blob) {
             // Téléchargement (PDF, Excel, sauvegarde) : le message JSON du serveur arrive sous forme de fichier.

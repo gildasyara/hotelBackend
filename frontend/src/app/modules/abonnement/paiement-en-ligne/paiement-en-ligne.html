@@ -1,0 +1,87 @@
+<h2 mat-dialog-title>Payer mon abonnement</h2>
+
+<form [formGroup]="formulaire" (ngSubmit)="payer()" novalidate>
+  <mat-dialog-content class="champs" #contenu>
+    @if (informations.simulation) {
+      <p class="essai">
+        <mat-icon>science</mat-icon>
+        <span>
+          Mode essai : aucun argent ne circule. Utilisez le code <strong>{{ informations.codeEssai }}</strong>
+          pour un paiement accepté.
+        </span>
+      </p>
+    }
+
+    @if (messageGeneral()) {
+      <p class="message-erreur" role="alert">{{ messageGeneral() }}</p>
+    }
+
+    <div class="ligne">
+      <mat-form-field appearance="outline">
+        <mat-label>Formule</mat-label>
+        <mat-select formControlName="idFormule">
+          @for (f of page.formules; track f.idFormule) {
+            <mat-option [value]="f.idFormule" [disabled]="tropPetite(f)">
+              {{ f.designation }} · {{ f.prixMensuel | number: '1.0-0' }} F / mois
+              @if (tropPetite(f)) {
+                (trop petite pour votre hôtel)
+              }
+            </mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ messageErreur(formulaire.controls.idFormule) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Durée</mat-label>
+        <mat-select formControlName="nombreMois">
+          @for (mois of durees; track mois) {
+            <mat-option [value]="mois">{{ mois }} mois</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ messageErreur(formulaire.controls.nombreMois) }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <p class="montant">
+      Montant à payer : <strong>{{ montant() | number: '1.0-0' }} F</strong>
+      <small>Nouvelle période à partir du {{ debut() | date: 'dd/MM/yyyy' }}</small>
+    </p>
+
+    <mat-radio-group formControlName="operateur" class="operateurs" aria-label="Opérateur">
+      @for (o of informations.operateurs; track o.valeur) {
+        <mat-radio-button [value]="o.valeur">{{ o.libelle }}</mat-radio-button>
+      }
+    </mat-radio-group>
+
+    <p class="instruction">
+      <span class="etape">1</span>
+      <span>{{ instruction() }}</span>
+    </p>
+    <p class="instruction">
+      <span class="etape">2</span>
+      <span>Saisissez ci-dessous le numéro qui a généré le code, puis le code reçu.</span>
+    </p>
+
+    <div class="ligne">
+      <mat-form-field appearance="outline">
+        <mat-label>Numéro de téléphone</mat-label>
+        <input matInput formControlName="numeroTelephone" type="tel" inputmode="tel" autocomplete="tel" placeholder="70 00 00 00" />
+        <mat-error>{{ messageErreur(formulaire.controls.numeroTelephone) || 'Numéro à 8 chiffres.' }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Code de paiement reçu</mat-label>
+        <input matInput formControlName="codeOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" />
+        <mat-error>{{ messageErreur(formulaire.controls.codeOtp) || 'Code de 4 à 8 chiffres.' }}</mat-error>
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Annuler</button>
+    <button mat-flat-button type="submit" [disabled]="envoiEnCours()">
+      {{ envoiEnCours() ? 'Paiement en cours…' : 'Payer ' + (montant() | number: '1.0-0') + ' F' }}
+    </button>
+  </mat-dialog-actions>
+</form>

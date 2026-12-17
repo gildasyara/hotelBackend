@@ -4,6 +4,7 @@ namespace App\Models\central;
 
 use App\Enums\ModePaiement;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -15,7 +16,8 @@ use Illuminate\Support\Carbon;
  * @property ModePaiement $modePaiement
  * @property string|null $reference
  * @property int $idAbonnement
- * @property int|null $idAdministrateur administrateur qui a saisi le paiement
+ * @property int|null $idAdministrateur administrateur qui a saisi le paiement (null : paye en ligne)
+ * @property-read TransactionPaiement|null $transaction paiement en ligne d'origine
  */
 class PaiementAbonnement extends ModeleCentral
 {
@@ -44,6 +46,11 @@ class PaiementAbonnement extends ModeleCentral
     public function abonnement(): BelongsTo
     {
         return $this->belongsTo(Abonnement::class, 'idAbonnement', 'idAbonnement');
+    }
+
+    public function transaction(): HasOne
+    {
+        return $this->hasOne(TransactionPaiement::class, 'idPaiementAbonnement', 'idPaiementAbonnement');
     }
 
     public function administrateur(): BelongsTo

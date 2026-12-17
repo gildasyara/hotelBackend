@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\Response;
  * Abonnements des hotels a la plateforme (M7).
  *
  * - A l'inscription : periode d'essai de 30 jours, avec les limites de la formule Standard.
- * - Un paiement (saisi par l'administrateur) cree une nouvelle periode, qui commence apres la
+ * - Un paiement (saisi par l'administrateur ou paye en ligne par le gerant) cree une nouvelle periode, qui commence apres la
  *   fin des droits en cours : l'hotel ne perd aucun jour deja paye ou offert.
  * - Apres la fin des droits : 7 jours de grace (tout fonctionne, avec un avertissement),
  *   puis consultation seule (lecture, impression ; aucun enregistrement).
@@ -123,7 +123,7 @@ class AbonnementService
             'lectureSeule' => $etat === self::EXPIRE,
             'alerte' => in_array($etat, [self::GRACE, self::EXPIRE], true)
                 || ($joursRestants !== null && $joursRestants < self::JOURS_ALERTE),
-            'message' => $this->message($etat, $fin, $finGrace, $joursRestants),
+            'message' => $this->message($etat, $fin, $finGrace, $joursRestants, $courant?->dateFin),
             'dateFin' => $fin?->toDateString(),
             'joursRestants' => $joursRestants,
             'finGrace' => $etat === self::GRACE ? $finGrace->toDateString() : null,
@@ -192,12 +192,14 @@ class AbonnementService
     }
 
     /**
-     * Paiement d'un abonnement, saisi par l'administrateur : nouvelle periode de $nombreMois mois,
-     * qui commence le lendemain de la fin des droits (ou aujourd'hui s'ils sont termines).
+     * Paiement d'un abonnement : nouvelle periode de $nombreMois mois, qui commence le lendemain de
+     * la fin des droits (ou aujourd'hui s'ils sont termines).
+     * Saisi par l'administrateur, ou paye en ligne par le gerant ($administrateur null,
+     * voir PaiementEnLigneService).
      *
      * @param  array{idFormule: int, nombreMois: int, montant?: ?float, modePaiement: string, reference?: ?string}  $donnees
      */
-    public function enregistrerPaiement(Societe $societe, array $donnees, Administrateur $administrateur): PaiementAbonnement
+    public function enregistrerPaiement(Societe $societe, array $donnees, ?Administrateur $administrateur): PaiementAbonnement
     {
         return DB::connection(config('tenancy.database.central_connection'))->transaction(function () use ($societe, $donnees, $administrateur) {
             // Deux paiements saisis en meme temps pour le meme hotel se suivent au lieu de se chevaucher.
@@ -227,7 +229,7 @@ class AbonnementService
                 'montant' => round((float) ($donnees['montant'] ?? $formule->prixMensuel * $nombreMois), 2),
                 'modePaiement' => ModePaiement::from($donnees['modePaiement']),
                 'reference' => $donnees['reference'] ?? null,
-                'idAdministrateur' => $administrateur->idAdministrateur,
+                'idAdministrateur' => $administrateur?->idAdministrateur,
             ])->load('abonnement.formule');
         });
     }
@@ -295,13 +297,19 @@ class AbonnementService
             ?? Formule::query()->orderBy('prixMensuel')->firstOrFail();
     }
 
-    private function message(string $etat, ?Carbon $fin, ?Carbon $finGrace, ?int $joursRestants): ?string
+    /**
+     * @param  Carbon|null  $finPeriode  fin de la periode en cours (l'essai, s'il est deja suivi d'une periode payee)
+     */
+    private function message(string $etat, ?Carbon $fin, ?Carbon $finGrace, ?int $joursRestants, ?Carbon $finPeriode = null): ?string
     {
         $date = fn (?Carbon $jour) => $jour?->format('d/m/Y');
         $reste = $joursRestants === 0 ? 'se termine aujourd\'hui' : "se termine dans {$joursRestants} jour(s), le {$date($fin)}";
 
         return match ($etat) {
-            self::ESSAI => "Période d'essai gratuite : elle {$reste}.",
+            // Essai deja suivi d'une periode payee (paiement pendant l'essai) : les deux dates.
+            self::ESSAI => $finPeriode !== null && $fin !== null && $fin->gt($finPeriode)
+                ? "Période d'essai gratuite jusqu'au {$date($finPeriode)}, puis abonnement payé jusqu'au {$date($fin)}."
+                : "Période d'essai gratuite : elle {$reste}.",
             self::ACTIF => $joursRestants !== null && $joursRestants < self::JOURS_ALERTE
                 ? "Votre abonnement {$reste}. Pensez à le renouveler."
                 : null,

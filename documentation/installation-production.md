@@ -116,6 +116,11 @@ PLATEFORME_TELEPHONE="+226 .. .. .. .."
 PLATEFORME_EMAIL=contact@exemple.com
 ```
 
+> **Paiement en ligne.** Laissez `PAIEMENT_PASSERELLE` vide : en production, le paiement en ligne reste
+> désactivé et les hôtels paient auprès de la plateforme. Le mode essai (`simulation`) est toujours ignoré en
+> production. Le paiement en ligne s'active quand la passerelle du vrai opérateur (Orange Money, Moov Money) est
+> branchée : voir la section « Paiement en ligne » du README.
+
 > **`APP_DEBUG=false` est obligatoire en production** : sinon, une erreur afficherait des détails techniques
 > (chemins, requêtes) à n'importe quel visiteur.
 
