@@ -20,6 +20,7 @@ return [
         // Comment le client obtient son code de paiement ; {montant} est remplace par le montant.
         'instructions' => [
             'ORANGE_MONEY' => env('PAIEMENT_INSTRUCTION_ORANGE', 'Composez *144*4*6*{montant}# sur votre téléphone Orange : vous recevez un code de paiement par SMS.'),
+            // Moov Money n'est pas encore propose (voir PaiementEnLigneService::OPERATEURS).
             'MOOV_MONEY' => env('PAIEMENT_INSTRUCTION_MOOV', 'Générez un code de paiement de {montant} F depuis le menu Moov Money de votre téléphone.'),
         ],
     ],

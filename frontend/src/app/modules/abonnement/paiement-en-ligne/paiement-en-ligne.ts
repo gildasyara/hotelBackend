@@ -24,8 +24,8 @@ const DUREES_MOIS = [1, 3, 6, 12];
 const MOTIF_NUMERO = /^\s*(?:(?:\+|00)226)?[\s.-]*(?:\d[\s.-]*){8}$/;
 
 /**
- * Paiement en ligne de l'abonnement par le gérant : formule, durée, opérateur (Orange Money ou
- * Moov Money), puis numéro et code de paiement (OTP) généré sur le téléphone.
+ * Paiement en ligne de l'abonnement par le gérant : formule, durée, opérateur (ceux que propose le
+ * serveur : Orange Money aujourd'hui), puis numéro et code de paiement (OTP) généré sur le téléphone.
  * Le montant affiché est indicatif : le serveur le recalcule.
  * Se ferme en renvoyant la réponse du serveur si le paiement est accepté.
  */
@@ -58,7 +58,8 @@ export class PaiementEnLigne {
   protected readonly formulaire = inject(NonNullableFormBuilder).group({
     idFormule: [this.formuleProposee(), Validators.required],
     nombreMois: [1, Validators.required],
-    operateur: [ModePaiement.ORANGE_MONEY, Validators.required],
+    // Premier opérateur proposé par le serveur (Orange Money aujourd'hui).
+    operateur: [this.page.paiementEnLigne.operateurs[0]?.valeur ?? ModePaiement.ORANGE_MONEY, Validators.required],
     numeroTelephone: ['', [Validators.required, Validators.pattern(MOTIF_NUMERO)]],
     codeOtp: ['', [Validators.required, Validators.pattern(/^\s*\d{4,8}\s*$/)]],
   });

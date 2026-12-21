@@ -50,7 +50,7 @@ class PaiementEnLigneRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'operateur.in' => 'Choisissez Orange Money ou Moov Money.',
+            'operateur.in' => 'Le paiement en ligne se fait par Orange Money.',
             'numeroTelephone.regex' => 'Le numéro doit avoir 8 chiffres.',
             'codeOtp.regex' => 'Le code de paiement est fait de 4 à 8 chiffres.',
         ];

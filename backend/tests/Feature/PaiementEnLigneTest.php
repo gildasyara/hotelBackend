@@ -64,8 +64,7 @@ class PaiementEnLigneTest extends TestCase
             ->assertJsonPath('paiementEnLigne.simulation', true)
             ->assertJsonPath('paiementEnLigne.codeEssai', '123456')
             ->assertJsonPath('paiementEnLigne.operateurs.0.valeur', 'ORANGE_MONEY')
-            ->assertJsonPath('paiementEnLigne.operateurs.1.valeur', 'MOOV_MONEY')
-            ->assertJsonCount(2, 'paiementEnLigne.operateurs');
+            ->assertJsonCount(1, 'paiementEnLigne.operateurs');
     }
 
     public function test_un_paiement_accepte_prolonge_l_abonnement_apres_l_essai(): void
@@ -111,9 +110,9 @@ class PaiementEnLigneTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['codeOtp' => 'invalide ou expiré']);
 
-        $this->postJson('/api/abonnement/paiement-en-ligne', $this->donnees(['codeOtp' => '000000', 'operateur' => 'MOOV_MONEY']), $this->entetes($gerant))
+        $this->postJson('/api/abonnement/paiement-en-ligne', $this->donnees(['codeOtp' => '000000']), $this->entetes($gerant))
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['codeOtp' => 'Solde insuffisant sur le compte Moov Money']);
+            ->assertJsonValidationErrors(['codeOtp' => 'Solde insuffisant sur le compte Orange Money']);
 
         $this->assertSame(0, PaiementAbonnement::query()->count());
         $this->assertSame(1, Abonnement::query()->where('idSociete', $gerant->idSociete)->count());
@@ -169,6 +168,11 @@ class PaiementEnLigneTest extends TestCase
         ]), $this->entetes($gerant))
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['operateur', 'numeroTelephone', 'codeOtp', 'nombreMois']);
+
+        // Moov Money n'est pas encore propose.
+        $this->postJson('/api/abonnement/paiement-en-ligne', $this->donnees(['operateur' => ModePaiement::MOOV_MONEY->value]), $this->entetes($gerant))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['operateur' => 'Orange Money']);
 
         $this->assertSame(0, TransactionPaiement::query()->count());
     }

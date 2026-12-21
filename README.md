@@ -436,7 +436,7 @@ Sans `format`, l'état est renvoyé en JSON (affiché à l'écran) ; `format=pdf
 |---|---|---|
 | `GET /api/moi` et `POST /api/connexion` | connecté | Renvoient aussi `abonnement` : état (essai, actif, grâce, expiré), formule, fin des droits, message à afficher |
 | `GET /api/abonnement` | gérant | Situation, utilisation des limites, formules, coordonnées pour payer, paiement en ligne (`paiementEnLigne`), historique des paiements |
-| `POST /api/abonnement/paiement-en-ligne` | gérant | `{ idFormule, nombreMois, operateur, numeroTelephone, codeOtp }` : paiement Orange Money ou Moov Money ; possible même en consultation seule ; 5 essais par minute |
+| `POST /api/abonnement/paiement-en-ligne` | gérant | `{ idFormule, nombreMois, operateur, numeroTelephone, codeOtp }` : paiement Orange Money (Moov Money plus tard) ; possible même en consultation seule ; 5 essais par minute |
 | `POST /api/admin/connexion` | public | Connexion de l'administrateur de la plateforme |
 | `GET /api/admin/hotels`, `GET /api/admin/hotels/{id}` | administrateur | Hôtels inscrits, situation de leur abonnement, utilisateurs, historique, tentatives de paiement en ligne (`paiementsEnLigne`) |
 | `POST /api/admin/hotels/{id}/paiements` | administrateur | Paiement `{ idFormule, nombreMois, montant?, modePaiement, reference? }` : nouvelle période |
@@ -470,7 +470,11 @@ Sans `format`, l'état est renvoyé en JSON (affiché à l'écran) ; `format=pdf
 - Les administrateurs (table `administrateur`) n'appartiennent à aucun hôtel ; leur session est distincte
   de celle des hôtels. Compte créé par `php artisan gestionhotel:admin`.
 
-#### Paiement en ligne (Orange Money, Moov Money)
+#### Paiement en ligne (Orange Money)
+
+Seul Orange Money est proposé pour le moment. Moov Money viendra avec sa documentation : le code de paiement
+y est souvent envoyé par Moov après la demande, ce qui demandera une étape de plus. Pour l'ajouter, le mettre
+dans `PaiementEnLigneService::OPERATEURS`.
 
 Le gérant paie depuis la page **Abonnement**, avec un code de paiement (OTP) généré sur son téléphone :
 

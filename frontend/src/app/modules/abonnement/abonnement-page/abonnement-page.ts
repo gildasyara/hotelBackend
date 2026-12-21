@@ -36,6 +36,11 @@ export class AbonnementPage implements OnInit {
     this.charger();
   }
 
+  /** « Orange Money », ou « Orange Money ou Moov Money » si plusieurs opérateurs sont proposés. */
+  protected operateursEnLigne(page: PageAbonnement): string {
+    return page.paiementEnLigne.operateurs.map((o) => o.libelle).join(' ou ');
+  }
+
   protected payerEnLigne(page: PageAbonnement): void {
     this.dialogue
       .open<PaiementEnLigne, PageAbonnement, ReponsePaiementEnLigne>(PaiementEnLigne, {

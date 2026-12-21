@@ -46,7 +46,7 @@
     @if (p.paiementEnLigne.disponible) {
       <div class="en-ligne">
         <p>
-          Payez directement ici par Orange Money ou Moov Money, avec le code de paiement reçu sur votre
+          Payez directement ici par {{ operateursEnLigne(p) }}, avec le code de paiement reçu sur votre
           téléphone. L'abonnement est prolongé dès que le paiement est accepté.
         </p>
         <button mat-flat-button (click)="payerEnLigne(p)">

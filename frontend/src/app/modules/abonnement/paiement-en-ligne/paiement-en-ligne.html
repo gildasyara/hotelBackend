@@ -48,11 +48,15 @@
       <small>Nouvelle période à partir du {{ debut() | date: 'dd/MM/yyyy' }}</small>
     </p>
 
-    <mat-radio-group formControlName="operateur" class="operateurs" aria-label="Opérateur">
-      @for (o of informations.operateurs; track o.valeur) {
-        <mat-radio-button [value]="o.valeur">{{ o.libelle }}</mat-radio-button>
-      }
-    </mat-radio-group>
+    @if (informations.operateurs.length > 1) {
+      <mat-radio-group formControlName="operateur" class="operateurs" aria-label="Opérateur">
+        @for (o of informations.operateurs; track o.valeur) {
+          <mat-radio-button [value]="o.valeur">{{ o.libelle }}</mat-radio-button>
+        }
+      </mat-radio-group>
+    } @else {
+      <p class="operateur-unique">Paiement par <strong>{{ informations.operateurs[0]?.libelle }}</strong></p>
+    }
 
     <p class="instruction">
       <span class="etape">1</span>

@@ -32,8 +32,11 @@ use Throwable;
  */
 class PaiementEnLigneService
 {
-    /** Operateurs proposes aux hotels. */
-    public const OPERATEURS = [ModePaiement::ORANGE_MONEY, ModePaiement::MOOV_MONEY];
+    /**
+     * Operateurs proposes aux hotels. Moov Money viendra quand sa documentation sera connue
+     * (le code y est souvent envoye par Moov apres la demande : paiement en deux etapes).
+     */
+    public const OPERATEURS = [ModePaiement::ORANGE_MONEY];
 
     /** Une transaction en attente plus recente que ce delai bloque un nouveau paiement (double clic, deux onglets). */
     public const DELAI_TRANSACTION_EN_COURS_MINUTES = 2;

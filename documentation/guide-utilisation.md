@@ -120,8 +120,8 @@ utilisateurs) et l'historique des paiements.
 
 - **Payer en ligne** (bouton sur la page, s'il est proposé) :
   1. Choisir la formule et la durée : le montant s'affiche.
-  2. Choisir Orange Money ou Moov Money, puis suivre l'instruction affichée pour recevoir un code de
-     paiement sur son téléphone (chez Orange : composer `*144*4*6*montant#`).
+  2. Le paiement en ligne se fait par Orange Money : composer `*144*4*6*montant#` sur son téléphone
+     (la fenêtre affiche le montant exact) pour recevoir un code de paiement par SMS.
   3. Saisir le numéro qui a reçu le code, puis le code, et cliquer sur **Payer**.
 
   Dès que l'opérateur accepte, les droits sont prolongés et le paiement apparaît dans l'historique avec la
