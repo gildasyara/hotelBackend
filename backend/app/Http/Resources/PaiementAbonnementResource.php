@@ -23,6 +23,8 @@ class PaiementAbonnementResource extends JsonResource
             'modePaiementLibelle' => $this->modePaiement->libelle(),
             'reference' => $this->reference,
             'saisiPar' => $this->whenLoaded('administrateur', fn () => $this->administrateur?->nomPrenom),
+            // Paye en ligne par le gerant (Orange Money, Moov Money).
+            'enLigne' => $this->whenLoaded('transaction', fn () => $this->transaction !== null),
         ];
     }
 }

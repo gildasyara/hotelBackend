@@ -77,3 +77,32 @@ table {
     color: var(--mat-sys-on-surface-variant);
   }
 }
+
+table.paiements-en-ligne {
+  small {
+    display: block;
+    font: var(--mat-sys-body-small);
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .droite {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .statut {
+    font-weight: 500;
+
+    &.REUSSIE {
+      color: #1b5e20;
+    }
+
+    &.ECHOUEE {
+      color: var(--mat-sys-on-surface-variant);
+    }
+
+    &.EN_ATTENTE {
+      color: var(--mat-sys-error);
+    }
+  }
+}

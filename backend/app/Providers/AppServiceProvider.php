@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Models\central\JetonAcces;
+use App\Services\paiement\PasserelleAucune;
+use App\Services\paiement\PasserellePaiement;
+use App\Services\paiement\PasserelleSimulation;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -22,9 +25,17 @@ class AppServiceProvider extends ServiceProvider
     /** Sauvegardes telechargees par un meme gerant (M8) : chacune exporte toute la base. */
     private const SAUVEGARDES_PAR_HEURE = 10;
 
+    /** Paiements en ligne tentes par un meme gerant en une minute (codes OTP faux en serie). */
+    private const PAIEMENTS_PAR_MINUTE = 5;
+
     public function register(): void
     {
-        //
+        // Paiement en ligne de l'abonnement. La simulation n'est jamais active en production :
+        // sinon un hotel pourrait prolonger son abonnement avec le code d'essai.
+        $this->app->bind(PasserellePaiement::class, fn () => match (config('gestionhotel.paiementEnLigne.passerelle')) {
+            'simulation' => $this->app->isProduction() ? new PasserelleAucune : new PasserelleSimulation,
+            default => new PasserelleAucune,
+        });
     }
 
     public function boot(): void
@@ -51,6 +62,10 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('inscription', fn (Request $request) => Limit::perHour(self::INSCRIPTIONS_PAR_HEURE)
             ->by($request->ip()));
+
+        // Paiement en ligne : quelques essais de code OTP par minute et par gerant.
+        RateLimiter::for('paiement', fn (Request $request) => Limit::perMinute(self::PAIEMENTS_PAR_MINUTE)
+            ->by((string) $request->user()?->getAuthIdentifier()));
 
         RateLimiter::for('sauvegarde', fn (Request $request) => Limit::perHour(self::SAUVEGARDES_PAR_HEURE)
             ->by((string) $request->user()?->getAuthIdentifier()));

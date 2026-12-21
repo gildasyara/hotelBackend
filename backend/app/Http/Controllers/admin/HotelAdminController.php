@@ -10,6 +10,7 @@ use App\Http\Resources\PaiementAbonnementResource;
 use App\Models\central\Formule;
 use App\Models\central\PaiementAbonnement;
 use App\Models\central\Societe;
+use App\Models\central\TransactionPaiement;
 use App\Models\central\Utilisateur;
 use App\Services\AbonnementService;
 use App\Support\MotDePasseProvisoire;
@@ -23,6 +24,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class HotelAdminController extends Controller
 {
+    /** Tentatives de paiement en ligne affichees sur la fiche d'un hotel. */
+    private const PAIEMENTS_EN_LIGNE_AFFICHES = 20;
+
     public function __construct(private readonly AbonnementService $abonnements) {}
 
     /**
@@ -65,8 +69,28 @@ class HotelAdminController extends Controller
                     'motDePasseProvisoire' => $u->motDePasseProvisoire,
                 ]),
             'historique' => AbonnementResource::collection(
-                $societe->abonnements()->with(['formule', 'paiements.administrateur'])->orderByDesc('dateFin')->get()
+                $societe->abonnements()->with(['formule', 'paiements.administrateur', 'paiements.transaction'])->orderByDesc('dateFin')->get()
             ),
+            // Tentatives de paiement en ligne, reussies ou non (les plus recentes d'abord).
+            'paiementsEnLigne' => TransactionPaiement::query()->with('formule')
+                ->where('idSociete', $societe->idSociete)
+                ->orderByDesc('idTransactionPaiement')
+                ->limit(self::PAIEMENTS_EN_LIGNE_AFFICHES)
+                ->get()
+                ->map(fn (TransactionPaiement $t) => [
+                    'idTransactionPaiement' => $t->idTransactionPaiement,
+                    'date' => $t->dateCreation->toIso8601String(),
+                    'reference' => $t->reference,
+                    'referenceOperateur' => $t->referenceOperateur,
+                    'operateurLibelle' => $t->operateur->libelle(),
+                    'numeroTelephone' => $t->numeroTelephone,
+                    'formule' => $t->formule->designation,
+                    'nombreMois' => $t->nombreMois,
+                    'montant' => (float) $t->montant,
+                    'statut' => $t->statut->value,
+                    'statutLibelle' => $t->statut->libelle(),
+                    'message' => $t->message,
+                ]),
         ]);
     }
 

@@ -28,7 +28,9 @@
                 @if (paiement.reference) {
                   · réf. {{ paiement.reference }}
                 }
-                @if (administration() && paiement.saisiPar) {
+                @if (paiement.enLigne) {
+                  <small class="secondaire">Payé en ligne</small>
+                } @else if (administration() && paiement.saisiPar) {
                   <small class="secondaire">Saisi par {{ paiement.saisiPar }}</small>
                 }
               </div>

@@ -64,6 +64,8 @@ export interface PaiementAbonnement {
   reference: string | null;
   /** Espace administrateur seulement. */
   saisiPar?: string | null;
+  /** Payé en ligne par le gérant (Orange Money, Moov Money). */
+  enLigne?: boolean;
 }
 
 /** Période d'abonnement : essai offert ou période payée. */
@@ -91,6 +93,60 @@ export interface PageAbonnement {
   historique: PeriodeAbonnement[];
   formules: Formule[];
   contact: { nom: string; telephone: string | null; email: string | null };
+  paiementEnLigne: InformationsPaiementEnLigne;
+}
+
+// ---------------------------------------------------------------------
+// Paiement en ligne de l'abonnement (Orange Money, Moov Money, code OTP)
+// ---------------------------------------------------------------------
+
+export interface OperateurPaiementEnLigne {
+  valeur: ModePaiement;
+  libelle: string;
+  /** Comment obtenir le code de paiement ; « {montant} » est à remplacer par le montant. */
+  instruction: string;
+}
+
+export interface InformationsPaiementEnLigne {
+  disponible: boolean;
+  /** Mode essai : aucun argent ne circule. */
+  simulation: boolean;
+  /** Code accepté en mode essai (null sinon). */
+  codeEssai: string | null;
+  operateurs: OperateurPaiementEnLigne[];
+}
+
+/** Corps de POST /abonnement/paiement-en-ligne : le montant est calculé par le serveur. */
+export interface DonneesPaiementEnLigne {
+  idFormule: number;
+  nombreMois: number;
+  operateur: ModePaiement;
+  numeroTelephone: string;
+  codeOtp: string;
+}
+
+export interface ReponsePaiementEnLigne {
+  reference: string;
+  referenceOperateur: string | null;
+  paiement: PaiementAbonnement;
+  situation: SituationAbonnement;
+}
+
+/** Tentative de paiement en ligne, vue par l'administrateur (fiche de l'hôtel). */
+export interface TransactionPaiementAdmin {
+  idTransactionPaiement: number;
+  /** Date et heure ISO 8601. */
+  date: string;
+  reference: string;
+  referenceOperateur: string | null;
+  operateurLibelle: string;
+  numeroTelephone: string;
+  formule: string;
+  nombreMois: number;
+  montant: number;
+  statut: 'EN_ATTENTE' | 'REUSSIE' | 'ECHOUEE';
+  statutLibelle: string;
+  message: string | null;
 }
 
 // ---------------------------------------------------------------------
@@ -128,6 +184,7 @@ export interface FicheHotelAdmin extends HotelAdmin {
   utilisation: UtilisationFormule;
   utilisateurs: UtilisateurHotelAdmin[];
   historique: PeriodeAbonnement[];
+  paiementsEnLigne: TransactionPaiementAdmin[];
 }
 
 /** Corps de POST /admin/hotels/{id}/paiements. */

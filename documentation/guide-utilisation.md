@@ -118,8 +118,18 @@ puis l'afficher à l'écran ou l'exporter en **PDF** ou **Excel**.
 La page **Abonnement** affiche la formule, la date de fin des droits, les limites (chambres et
 utilisateurs) et l'historique des paiements.
 
-- **Payer** : l'hôtel paie la plateforme (Orange Money, Moov Money ou espèces) avec les coordonnées
-  indiquées sur la page ; l'administrateur enregistre le paiement et les droits sont prolongés.
+- **Payer en ligne** (bouton sur la page, s'il est proposé) :
+  1. Choisir la formule et la durée : le montant s'affiche.
+  2. Le paiement en ligne se fait par Orange Money : composer `*144*4*6*montant#` sur son téléphone
+     (la fenêtre affiche le montant exact) pour recevoir un code de paiement par SMS.
+  3. Saisir le numéro qui a reçu le code, puis le code, et cliquer sur **Payer**.
+
+  Dès que l'opérateur accepte, les droits sont prolongés et le paiement apparaît dans l'historique avec la
+  mention « Payé en ligne ». Si le code est refusé, le motif s'affiche en haut de la fenêtre : générer un
+  nouveau code et recommencer. Le paiement en ligne reste possible quand l'hôtel est en consultation seule.
+- **Payer auprès de la plateforme** : l'hôtel paie (Orange Money, Moov Money ou espèces) avec les
+  coordonnées indiquées sur la page ; l'administrateur enregistre le paiement et les droits sont prolongés.
+- Dans les deux cas, la nouvelle période commence à la fin de la période en cours : aucun jour n'est perdu.
 - Un bandeau en haut de l'écran prévient quand la fin approche.
 - Après la fin des droits, **7 jours de grâce** : tout fonctionne encore.
 - Ensuite, **consultation seule** : on peut tout consulter et imprimer, mais plus rien enregistrer,
@@ -157,6 +167,10 @@ de celle des hôtels : un identifiant d'hôtel est refusé ici, et inversement.
     mode et référence du paiement. La nouvelle période commence le lendemain de la fin des droits,
     ou le jour même s'ils sont déjà terminés.
   - Annuler le **dernier** paiement, en cas d'erreur de saisie.
+  - **Paiements en ligne** : toutes les tentatives du gérant, avec l'opérateur, le numéro, les références et
+    le résultat (Réussie, Échouée avec le motif, ou En attente). Une tentative **En attente** est restée sans
+    réponse de l'opérateur : vérifier auprès de lui avec la référence, puis enregistrer le paiement à la main
+    s'il a bien été reçu.
   - **Suspendre** : plus personne de l'hôtel ne peut se connecter (les données sont conservées).
     **Réactiver** rétablit l'accès.
   - **Sauvegardes** : sauvegarder maintenant, télécharger, ou **restaurer**. Pour restaurer, il faut taper
@@ -192,5 +206,7 @@ de celle des hôtels : un identifiant d'hôtel est refusé ici, et inversement.
 | « Session expirée » | Reconnectez-vous : par sécurité, une session ne reste pas ouverte indéfiniment. |
 | Impossible de créer une chambre ou un utilisateur. | La limite de la formule est atteinte : passer à une formule supérieure (page **Abonnement**). |
 | Plus rien ne s'enregistre, un bandeau rouge s'affiche. | L'abonnement est expiré : l'hôtel est en consultation seule jusqu'au paiement. |
+| Le paiement en ligne est refusé. | Le motif s'affiche en haut de la fenêtre (code faux ou expiré, solde insuffisant). Générer un nouveau code et recommencer. |
+| Mon compte a été débité mais l'abonnement n'est pas prolongé. | L'opérateur n'a pas répondu à temps. Contacter la plateforme en donnant la référence affichée (elle commence par GH) : l'administrateur vérifie et enregistre le paiement. |
 | La chambre ne peut pas être choisie pour une arrivée. | Elle n'est pas **Libre** (à nettoyer, en maintenance) ou elle est réservée par un autre client sur ces dates. |
 | Le PDF ne s'ouvre pas. | Autorisez les fenêtres surgissantes (pop-ups) pour le site dans le navigateur. |

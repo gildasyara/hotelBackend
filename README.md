@@ -141,7 +141,8 @@ npm start
 | Inscription d'un hôtel | http://localhost:4200/inscription | L'hôtel est créé, le gérant est connecté |
 | Paramétrage de l'hôtel | Menu de l'hôtel | Catégories, chambres, puis un client, une réservation et un séjour |
 | Suivi par l'administrateur | http://localhost:4200/admin (actualiser) | L'hôtel apparaît, en période d'essai de 30 jours |
-| Fiche de l'hôtel | Clic sur l'hôtel dans la liste | Enregistrer un paiement, puis « Sauvegarder maintenant » |
+| Paiement en ligne (mode essai) | Menu de l'hôtel, **Abonnement**, **Payer en ligne** | Un code autre que 123456 est refusé ; avec 123456, le paiement est accepté et l'abonnement prolongé |
+| Fiche de l'hôtel | Clic sur l'hôtel dans la liste | Le paiement en ligne apparaît (« Payé en ligne » et « Paiements en ligne ») ; enregistrer un paiement, puis « Sauvegarder maintenant » |
 | Formules | http://localhost:4200/admin/formules | Modifier un prix : il est proposé au paiement suivant, les anciens paiements ne changent pas |
 | Connexion d'un hôtel | http://localhost:4200/connexion | Réservée aux gérants et employés ; un identifiant administrateur y est refusé |
 
@@ -434,9 +435,10 @@ Sans `format`, l'état est renvoyé en JSON (affiché à l'écran) ; `format=pdf
 | Méthode et adresse | Accès | Rôle |
 |---|---|---|
 | `GET /api/moi` et `POST /api/connexion` | connecté | Renvoient aussi `abonnement` : état (essai, actif, grâce, expiré), formule, fin des droits, message à afficher |
-| `GET /api/abonnement` | gérant | Situation, utilisation des limites, formules, coordonnées pour payer, historique des paiements |
+| `GET /api/abonnement` | gérant | Situation, utilisation des limites, formules, coordonnées pour payer, paiement en ligne (`paiementEnLigne`), historique des paiements |
+| `POST /api/abonnement/paiement-en-ligne` | gérant | `{ idFormule, nombreMois, operateur, numeroTelephone, codeOtp }` : paiement Orange Money (Moov Money plus tard) ; possible même en consultation seule ; 5 essais par minute |
 | `POST /api/admin/connexion` | public | Connexion de l'administrateur de la plateforme |
-| `GET /api/admin/hotels`, `GET /api/admin/hotels/{id}` | administrateur | Hôtels inscrits, situation de leur abonnement, utilisateurs, historique |
+| `GET /api/admin/hotels`, `GET /api/admin/hotels/{id}` | administrateur | Hôtels inscrits, situation de leur abonnement, utilisateurs, historique, tentatives de paiement en ligne (`paiementsEnLigne`) |
 | `POST /api/admin/hotels/{id}/paiements` | administrateur | Paiement `{ idFormule, nombreMois, montant?, modePaiement, reference? }` : nouvelle période |
 | `DELETE /api/admin/hotels/{id}/paiements/{idPaiement}` | administrateur | Annule le dernier paiement (saisie erronée) |
 | `POST /api/admin/hotels/{id}/utilisateurs/{idUtilisateur}/reinitialiser-mot-de-passe` | administrateur | Gérant uniquement : génère un mot de passe provisoire, renvoyé une seule fois `{ login, motDePasseProvisoire }` |
@@ -457,15 +459,52 @@ Sans `format`, l'état est renvoyé en JSON (affiché à l'écran) ; `format=pdf
   déjà ne peut simplement plus rien ajouter ; ces hôtels sont listés après l'enregistrement.
 - Le seeder `FormuleSeeder` crée une formule seulement si elle n'existe pas : relancer l'installateur
   n'écrase jamais les réglages de l'administrateur.
-- L'hôtel paie hors du logiciel (Orange Money, Moov Money, espèces) ; **l'administrateur enregistre le
-  paiement**. La nouvelle période commence le lendemain de la fin des droits (aucun jour perdu), ou le jour
-  même si les droits sont déjà terminés.
+- Deux façons de payer : **en ligne** par le gérant (voir ci-dessous), ou hors du logiciel (Orange Money,
+  Moov Money, espèces) puis **l'administrateur enregistre le paiement**. Dans les deux cas, la nouvelle
+  période commence le lendemain de la fin des droits (aucun jour perdu), ou le jour même si les droits sont
+  déjà terminés.
 - Après la fin des droits : **7 jours de grâce** (tout fonctionne, avec un avertissement), puis
   **consultation seule** : lecture et impressions possibles, toute modification est refusée (code 402).
 - Coordonnées affichées aux hôtels pour payer : `PLATEFORME_NOM`, `PLATEFORME_TELEPHONE`,
   `PLATEFORME_EMAIL` dans `backend/.env`.
 - Les administrateurs (table `administrateur`) n'appartiennent à aucun hôtel ; leur session est distincte
   de celle des hôtels. Compte créé par `php artisan gestionhotel:admin`.
+
+#### Paiement en ligne (Orange Money)
+
+Seul Orange Money est proposé pour le moment. Moov Money viendra avec sa documentation : le code de paiement
+y est souvent envoyé par Moov après la demande, ce qui demandera une étape de plus. Pour l'ajouter, le mettre
+dans `PaiementEnLigneService::OPERATEURS`.
+
+Le gérant paie depuis la page **Abonnement**, avec un code de paiement (OTP) généré sur son téléphone :
+
+1. Il choisit la formule et la durée. Le montant est calculé par le serveur (prix mensuel x nombre de mois),
+   jamais repris du navigateur. Une formule trop petite pour l'hôtel (chambres ou utilisateurs actifs) est refusée.
+2. Il génère le code sur son téléphone (chez Orange : `*144*4*6*montant#`), puis saisit son numéro et le code.
+3. Le serveur crée une transaction `EN_ATTENTE` (table `transactionpaiement`) et transmet le numéro, le code
+   et le montant à l'opérateur par la **passerelle**.
+4. Paiement accepté : il est enregistré comme un paiement saisi par l'administrateur, et la transaction
+   devient `REUSSIE`. Refusé : elle devient `ECHOUEE`, avec le motif. Sans réponse de l'opérateur : elle reste
+   `EN_ATTENTE` et le gérant reçoit la référence à donner à la plateforme ; l'administrateur vérifie auprès de
+   l'opérateur, puis enregistre le paiement à la main s'il a été reçu.
+
+Protections : le code OTP n'est jamais enregistré ; une transaction en attente de moins de 2 minutes bloque
+un second paiement de l'hôtel (double clic, deux onglets) ; 5 essais par minute et par gérant.
+
+**Passerelle** (`backend/app/Services/paiement/`), choisie par `PAIEMENT_PASSERELLE` dans `backend/.env` :
+
+| Valeur | Effet |
+|---|---|
+| vide | `simulation` en développement, `aucune` en production |
+| `simulation` | Essais sans argent réel : code `123456` accepté, `000000` refusé pour solde insuffisant, tout autre code refusé. **Ignorée en production** (`APP_ENV=production`) : personne ne peut prolonger un abonnement avec le code d'essai |
+| `aucune` | Paiement en ligne masqué : les hôtels paient hors du logiciel, l'administrateur enregistre |
+
+Pour brancher le vrai opérateur, une fois le compte marchand et l'accès à son API obtenus : écrire une classe
+qui implémente `PasserellePaiement` (méthode `payer`, qui envoie la `DemandePaiement` et renvoie un
+`ResultatPaiement` accepté ou refusé), l'ajouter dans `AppServiceProvider`, puis mettre ses identifiants
+dans `backend/.env`. Le reste (écrans, enregistrement, règles) ne change pas. Les phrases qui expliquent
+comment obtenir le code se règlent avec `PAIEMENT_INSTRUCTION_ORANGE` et `PAIEMENT_INSTRUCTION_MOOV`
+(`{montant}` est remplacé par le montant).
 
 ### Sauvegarde, restauration et mise en production (module M8)
 
@@ -512,7 +551,7 @@ Sans `format`, l'état est renvoyé en JSON (affiché à l'écran) ; `format=pdf
 
 | Base | Nom | Contenu |
 |---|---|---|
-| **Centrale** (une seule) | `gestionhotel_central` | `societe`, `utilisateur`, `formule`, `abonnement`, `paiementabonnement`, jetons Sanctum |
+| **Centrale** (une seule) | `gestionhotel_central` | `societe`, `utilisateur`, `administrateur`, `formule`, `abonnement`, `paiementabonnement`, `transactionpaiement`, jetons Sanctum |
 | **Hôtel** (une par société) | `gestionhotel_hotel_<idSociete>` | `categoriechambre`, `chambre`, `client`, `reservation`, `occupation`, `paiementoccupation` |
 
 Le nom de la base d'un hôtel est stocké dans `societe.nomBase`.
