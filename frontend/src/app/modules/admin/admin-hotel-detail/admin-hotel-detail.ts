@@ -38,7 +38,7 @@ import { SauvegardeService, nomFichierSauvegarde } from '../../sauvegarde/sauveg
  */
 @Component({
   selector: 'app-admin-hotel-detail',
-  imports: [DatePipe, HistoriqueAbonnement, MatButtonModule, MatIconModule, MatProgressBarModule, RouterLink, SauvegardesListe],
+  imports: [DatePipe, DecimalPipe, HistoriqueAbonnement, MatButtonModule, MatIconModule, MatProgressBarModule, RouterLink, SauvegardesListe],
   templateUrl: './admin-hotel-detail.html',
   styleUrl: './admin-hotel-detail.scss',
 })

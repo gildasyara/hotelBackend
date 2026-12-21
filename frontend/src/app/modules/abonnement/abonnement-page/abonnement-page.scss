@@ -67,6 +67,22 @@ h2 {
     margin: 0 0 8px;
   }
 
+  .en-ligne {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+    margin-bottom: 16px;
+    padding: 16px;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: 12px;
+
+    p {
+      flex: 1 1 320px;
+      margin: 0;
+    }
+  }
+
   .contact {
     display: flex;
     flex-wrap: wrap;

@@ -63,6 +63,37 @@
   <h2>Abonnements et paiements</h2>
   <app-historique-abonnement [historique]="h.historique" [administration]="true" (annuler)="annulerPaiement(h, $event)" />
 
+  @if (h.paiementsEnLigne.length > 0) {
+    <h2>Paiements en ligne</h2>
+    <p class="aide">
+      Toutes les tentatives du gérant, acceptées ou non. Une tentative « En attente » est restée sans réponse de
+      l'opérateur : vérifiez auprès de lui avec la référence, puis enregistrez le paiement à la main s'il a été reçu.
+    </p>
+    <div class="tableau">
+      <table class="paiements-en-ligne">
+        <tbody>
+          @for (t of h.paiementsEnLigne; track t.idTransactionPaiement) {
+            <tr>
+              <td>{{ t.date | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                {{ t.operateurLibelle }} · {{ t.numeroTelephone }}
+                <small class="secondaire">Réf. {{ t.reference }}{{ t.referenceOperateur ? ' · opérateur ' + t.referenceOperateur : '' }}</small>
+              </td>
+              <td>{{ t.formule }} · {{ t.nombreMois }} mois</td>
+              <td class="droite">{{ t.montant | number: '1.0-0' }} F</td>
+              <td>
+                <span [class]="'statut ' + t.statut">{{ t.statutLibelle }}</span>
+                @if (t.message) {
+                  <small class="secondaire">{{ t.message }}</small>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
   <div class="titre-section">
     <h2>Sauvegardes</h2>
     <button mat-stroked-button (click)="sauvegarder(h)" [disabled]="operationEnCours() !== null">

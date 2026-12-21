@@ -160,6 +160,7 @@ Route::middleware(['auth:sanctum', 'hotel', 'abonnement'])->group(function () {
 
 Route::middleware(['auth:sanctum', 'hotel', 'role:GERANT'])->group(function () {
     Route::get('/abonnement', [AbonnementController::class, 'show']);
+    Route::post('/abonnement/paiement-en-ligne', [AbonnementController::class, 'payerEnLigne'])->middleware('throttle:paiement');
     Route::get('/sauvegarde', [SauvegardeController::class, 'telecharger'])->middleware('throttle:sauvegarde');
 });
 

@@ -43,10 +43,27 @@
 
   <h2>Comment payer</h2>
   <div class="paiement">
+    @if (p.paiementEnLigne.disponible) {
+      <div class="en-ligne">
+        <p>
+          Payez directement ici par {{ operateursEnLigne(p) }}, avec le code de paiement reçu sur votre
+          téléphone. L'abonnement est prolongé dès que le paiement est accepté.
+        </p>
+        <button mat-flat-button (click)="payerEnLigne(p)">
+          <mat-icon>phone_iphone</mat-icon>
+          Payer en ligne
+        </button>
+      </div>
+    }
     <p>
-      Réglez votre abonnement par Orange Money, Moov Money ou en espèces auprès de
+      @if (p.paiementEnLigne.disponible) {
+        Vous pouvez aussi régler
+      } @else {
+        Réglez votre abonnement
+      }
+      par Orange Money, Moov Money ou en espèces auprès de
       <strong>{{ p.contact.nom }}</strong>, en indiquant le nom de votre hôtel. Le paiement est enregistré par
-      la plateforme : la nouvelle période commence à la fin de la période en cours, sans perte de jours.
+      la plateforme. Dans tous les cas, la nouvelle période commence à la fin de la période en cours, sans perte de jours.
     </p>
     @if (p.contact.telephone || p.contact.email) {
       <p class="contact">

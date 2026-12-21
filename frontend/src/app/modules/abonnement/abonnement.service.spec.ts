@@ -1,11 +1,14 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { environment } from '../../../environments/environment';
 import { libelleLimite } from '../../core/models/abonnement';
 import { ModePaiement } from '../../core/models/enums';
+import { erreurInterceptor } from '../../core/interceptors/erreur.interceptor';
 import { jetonInterceptor } from '../../core/interceptors/jeton.interceptor';
+import { NotificationService } from '../../core/services/notification.service';
 import { JetonService, espaceDeLaRequete } from '../../core/services/jeton.service';
 import { AbonnementService } from './abonnement.service';
 
@@ -55,6 +58,25 @@ describe('AbonnementService', () => {
     requete.flush({});
   });
 
+  it("paie l'abonnement en ligne avec le jeton de l'hôtel, sans envoyer de montant", () => {
+    jetons.enregistrer('jeton-hotel', new Date(Date.now() + 86_400_000).toISOString());
+    service
+      .payerEnLigne({
+        idFormule: 2,
+        nombreMois: 1,
+        operateur: ModePaiement.MOOV_MONEY,
+        numeroTelephone: '70112233',
+        codeOtp: '123456',
+      })
+      .subscribe();
+    const requete = http.expectOne(`${environment.apiUrl}/abonnement/paiement-en-ligne`);
+    expect(requete.request.method).toBe('POST');
+    expect(requete.request.headers.get('Authorization')).toBe('Bearer jeton-hotel');
+    expect(requete.request.body.codeOtp).toBe('123456');
+    expect(requete.request.body.montant).toBeUndefined();
+    requete.flush({});
+  });
+
   it("modifie le prix et les limites d'une formule", () => {
     service.modifierFormule(2, { prixMensuel: 40000, nombreChambresMax: null, nombreUtilisateursMax: 6 }).subscribe();
     const requete = http.expectOne(`${environment.apiUrl}/admin/formules/2`);
@@ -89,5 +111,29 @@ describe('outils des abonnements', () => {
   it('affiche les limites de la formule', () => {
     expect(libelleLimite(12, 15)).toBe('12 / 15');
     expect(libelleLimite(40, null)).toBe('40 / illimité');
+  });
+});
+
+describe('erreurInterceptor et paiement en ligne', () => {
+  it("affiche le message du serveur quand l'opérateur ne répond pas (502)", () => {
+    const erreurs: string[] = [];
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([erreurInterceptor])),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: NotificationService, useValue: { erreur: (m: string) => erreurs.push(m), succes: () => undefined } },
+      ],
+    });
+    const service = TestBed.inject(AbonnementService);
+    const http = TestBed.inject(HttpTestingController);
+
+    service
+      .payerEnLigne({ idFormule: 2, nombreMois: 1, operateur: ModePaiement.ORANGE_MONEY, numeroTelephone: '70112233', codeOtp: '123456' })
+      .subscribe({ error: () => undefined });
+    const message = "L'opérateur n'a pas répondu. Si votre compte a été débité, contactez la plateforme en donnant la référence GH261217-ABCD.";
+    http.expectOne(`${environment.apiUrl}/abonnement/paiement-en-ligne`).flush({ message }, { status: 502, statusText: 'Bad Gateway' });
+
+    expect(erreurs).toEqual([message]);
   });
 });

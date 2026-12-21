@@ -109,6 +109,36 @@ CREATE TABLE `gestionhotel_central`.`paiementabonnement` (
   CONSTRAINT `paiementabonnement_idadministrateur_foreign` FOREIGN KEY (`idAdministrateur`) REFERENCES `gestionhotel_central`.`administrateur` (`idAdministrateur`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Paiement en ligne d'un abonnement par le gerant (Orange Money, Moov Money, code OTP).
+-- Chaque tentative est gardee ; le code OTP n'est jamais enregistre.
+CREATE TABLE `gestionhotel_central`.`transactionpaiement` (
+  `idTransactionPaiement` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `reference` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Reference de la plateforme, envoyee a l''operateur',
+  `idSociete` bigint unsigned NOT NULL,
+  `idUtilisateur` bigint unsigned DEFAULT NULL,
+  `idFormule` bigint unsigned NOT NULL,
+  `nombreMois` smallint unsigned NOT NULL,
+  `montant` decimal(12,2) NOT NULL,
+  `operateur` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Enum ModePaiement : ORANGE_MONEY ou MOOV_MONEY',
+  `numeroTelephone` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `statut` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Enum StatutTransaction',
+  `referenceOperateur` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Numero de transaction donne par l''operateur',
+  `message` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Motif du refus',
+  `idPaiementAbonnement` bigint unsigned DEFAULT NULL,
+  `dateCreation` timestamp NULL DEFAULT NULL,
+  `dateModification` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`idTransactionPaiement`),
+  UNIQUE KEY `transactionpaiement_reference_unique` (`reference`),
+  KEY `transactionpaiement_idutilisateur_foreign` (`idUtilisateur`),
+  KEY `transactionpaiement_idformule_foreign` (`idFormule`),
+  KEY `transactionpaiement_idpaiementabonnement_foreign` (`idPaiementAbonnement`),
+  KEY `transactionpaiement_idsociete_statut_index` (`idSociete`,`statut`),
+  CONSTRAINT `transactionpaiement_idsociete_foreign` FOREIGN KEY (`idSociete`) REFERENCES `gestionhotel_central`.`societe` (`idSociete`) ON DELETE RESTRICT,
+  CONSTRAINT `transactionpaiement_idutilisateur_foreign` FOREIGN KEY (`idUtilisateur`) REFERENCES `gestionhotel_central`.`utilisateur` (`idUtilisateur`) ON DELETE SET NULL,
+  CONSTRAINT `transactionpaiement_idformule_foreign` FOREIGN KEY (`idFormule`) REFERENCES `gestionhotel_central`.`formule` (`idFormule`) ON DELETE RESTRICT,
+  CONSTRAINT `transactionpaiement_idpaiementabonnement_foreign` FOREIGN KEY (`idPaiementAbonnement`) REFERENCES `gestionhotel_central`.`paiementabonnement` (`idPaiementAbonnement`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Formules proposees par defaut
 INSERT INTO `gestionhotel_central`.`formule` (`idFormule`, `designation`, `prixMensuel`, `nombreChambresMax`, `nombreUtilisateursMax`, `dateCreation`, `dateModification`) VALUES (1,'Basique',15000.00,15,2,'2026-12-02 22:59:04','2026-12-02 22:59:04'),(2,'Standard',35000.00,50,5,'2026-12-02 22:59:04','2026-12-02 22:59:04'),(3,'Premium',75000.00,NULL,20,'2026-12-02 22:59:04','2026-12-02 22:59:04');
 
